@@ -72,7 +72,7 @@ export function PlayersStrip({
               type="button"
               onClick={() => onPick(seat)}
               aria-label={`${seatName(seats, seat)}, ${TOKEN_NAMES[tokenOf(seat)]}: ${out ? "bankrupt" : naira(view.cash[seat] ?? 0)}${active ? ", playing now" : ""}`}
-              className={`flex items-center gap-1.5 rounded-control border bg-surface py-1 pr-2.5 pl-1 transition-colors duration-(--dur-turn) ${active ? "border-accent" : "border-line"} ${out ? "opacity-45" : ""}`}
+              className={`flex items-center gap-1.5 rounded-control border bg-surface py-1 pr-2.5 pl-1 shadow-sm transition-[border-color,box-shadow] duration-(--dur-turn) hover:border-line-edge ${active ? "border-accent ring-2 ring-accent/25" : "border-line"} ${out ? "opacity-45" : ""}`}
             >
               <span
                 className="relative shrink-0"
@@ -183,7 +183,7 @@ export function PlayerSheet({
                 <button
                   type="button"
                   onClick={() => onPlot(p)}
-                  className="flex w-full items-center gap-2 rounded-control border border-line px-2 py-1.5 text-left text-sm"
+                  className="flex w-full items-center gap-2 rounded-control border border-line bg-surface px-2.5 py-1.5 text-left text-sm transition-colors hover:border-line-edge hover:bg-paper"
                 >
                   <span
                     className="h-6 w-1.5 shrink-0 rounded-full"

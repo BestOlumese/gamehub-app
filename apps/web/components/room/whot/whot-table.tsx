@@ -188,7 +188,7 @@ export default function WhotTable({ snap, send }: Props) {
       <div className="h-11" aria-live="polite">
         {banner ? (
           <p
-            className={`flex h-11 items-center justify-center rounded-control px-4 text-center font-semibold ${banner.you ? (pick ? "bg-danger-soft text-danger-strong shadow-[0_3px_0_var(--color-danger)]" : "bg-accent text-ink") : "bg-surface text-ink-2 shadow-[0_2px_0_var(--color-line-edge)]"}`}
+            className={`flex h-11 items-center justify-center rounded-control border px-4 text-center font-semibold shadow-sm ${banner.you ? (pick ? "border-danger/45 bg-danger-soft text-danger-strong" : "border-accent/60 bg-accent-soft text-ink") : "border-line bg-surface text-ink-2"}`}
           >
             {banner.text}
           </p>
@@ -239,7 +239,7 @@ export default function WhotTable({ snap, send }: Props) {
             onPlay={(c) => play(c)}
           />
           <div
-            className={`rounded-card border bg-surface p-3 shadow-sm [@media(max-height:700px)]:py-1.5 ${myTurn ? "border-accent" : "border-line"}`}
+            className={`rounded-card border bg-surface p-3 shadow-sm transition-[border-color,box-shadow] duration-(--dur-turn) [@media(max-height:700px)]:py-1.5 ${myTurn ? "border-accent ring-2 ring-accent/20" : "border-line"}`}
           >
             {snap.seats[me] ? (
               <SeatChip

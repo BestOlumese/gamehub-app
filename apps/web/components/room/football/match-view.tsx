@@ -261,7 +261,7 @@ export function MatchView({
       ) : null}
 
       {atBreak && breakFor && mySide !== null ? (
-        <div className="rounded-card border border-accent bg-accent-soft p-3">
+        <div className="rounded-card border border-accent/50 bg-accent-soft p-3.5 shadow-sm">
           <p className="font-bold">
             {clock === "HT" ? "Half time" : "Break"} · {mmss(breakFor.endsAt - now)}
           </p>
@@ -303,7 +303,10 @@ export function MatchView({
       ) : null}
 
       {paused ? (
-        <div className="rounded-card border border-accent bg-accent-soft p-3" role="status">
+        <div
+          className="rounded-card border border-accent/50 bg-accent-soft p-3.5 shadow-sm"
+          role="status"
+        >
           <p className="font-bold">
             {canSkip ? "Paused" : `Timeout · ${mmss(paused.until - now)}`}
           </p>
@@ -382,7 +385,7 @@ export function MatchView({
       </ol>
 
       {mySide !== null && !ended && !atBreak && mine ? (
-        <div className="sticky bottom-0 mt-auto flex flex-col gap-1.5 bg-paper pt-2">
+        <div className="sticky bottom-0 mt-auto flex flex-col gap-1.5 rounded-t-card border border-b-0 border-line bg-surface/95 p-2.5 shadow-md backdrop-blur-md">
           <div className="grid grid-cols-4 gap-1.5" role="toolbar" aria-label="Shouts">
             {(Object.keys(SHOUTS) as Shout[]).map((s) => {
               const on = JSON.stringify(SHOUTS[s]) === JSON.stringify(mine.tactics);

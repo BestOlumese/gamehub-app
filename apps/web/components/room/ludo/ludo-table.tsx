@@ -164,7 +164,7 @@ export default function LudoTable({ snap, send }: Props) {
       <div className="h-11" aria-live="polite">
         {banner ? (
           <p
-            className={`flex h-11 items-center justify-center rounded-control px-4 text-center font-semibold ${banner.you ? "bg-accent text-ink shadow-[0_3px_0_#b9802a]" : "bg-surface text-ink-2 shadow-[0_2px_0_var(--color-line-edge)]"}`}
+            className={`flex h-11 items-center justify-center rounded-control border px-4 text-center font-semibold shadow-sm ${banner.you ? "border-accent/60 bg-accent-soft text-ink" : "border-line bg-surface text-ink-2"}`}
           >
             {banner.text}
           </p>

@@ -78,7 +78,7 @@ function OpponentSeat({
           </span>
         ) : null}
         <span
-          className={`absolute -right-1.5 -bottom-1 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[11px] font-bold tabular-nums ring-2 ring-paper ${info.place ? "bg-accent text-ink shadow-[0_3px_0_#b9802a]" : "bg-whot text-white"}`}
+          className={`absolute -right-1.5 -bottom-1 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[11px] font-bold tabular-nums shadow-sm ring-2 ring-paper ${info.place ? "bg-accent text-ink" : "bg-whot text-white"}`}
         >
           {info.place ?? info.count}
         </span>
@@ -118,7 +118,7 @@ export function DuelOpponent({
   const shown = Math.min(info.count, 8);
   return (
     <div
-      className={`flex items-center gap-3 rounded-card border bg-surface p-3 shadow-sm ${info.active ? "border-accent" : "border-line"}`}
+      className={`flex items-center gap-3 rounded-card border bg-surface p-3 shadow-sm transition-[border-color,box-shadow] duration-(--dur-turn) ${info.active ? "border-accent ring-2 ring-accent/20" : "border-line"}`}
     >
       <div className="min-w-0 flex-1">
         <SeatChip
@@ -192,7 +192,7 @@ export function TableSeats({ opponents, seats, offset, graceEndsAt, children }: 
           />
         ) : null}
         <div className="flex flex-1 flex-col justify-center">
-          <div className="flex min-h-40 items-center justify-center rounded-[44px] border border-line bg-board px-2 py-4 [@media(max-height:700px)]:min-h-0 [@media(max-height:700px)]:py-2">
+          <div className="flex min-h-40 items-center justify-center rounded-[44px] border border-line bg-board px-2 py-4 shadow-sm [@media(max-height:700px)]:min-h-0 [@media(max-height:700px)]:py-2">
             {children}
           </div>
         </div>

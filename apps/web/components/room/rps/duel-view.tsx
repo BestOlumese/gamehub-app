@@ -141,7 +141,7 @@ export function DuelView({
               type="button"
               disabled={!canThrow || phase.kind !== "idle"}
               onClick={() => onThrow(t)}
-              className={`flex aspect-square flex-col items-center justify-center gap-1 rounded-card border-2 bg-surface shadow-sm transition-[transform,border-color] duration-(--dur-press) active:scale-95 disabled:opacity-50 ${(match.mine ?? pendingPick) === t ? "border-brand bg-brand-soft" : "border-line hover:border-brand"}`}
+              className={`flex aspect-square flex-col items-center justify-center gap-1 rounded-card border bg-surface shadow-sm transition-[transform,border-color,box-shadow] duration-(--dur-press) active:scale-95 disabled:opacity-50 ${(match.mine ?? pendingPick) === t ? "border-brand bg-brand-soft/65 ring-2 ring-brand/20" : "border-line hover:border-line-edge hover:shadow-md"}`}
             >
               <ThrowArt pick={t} className="size-3/5" />
               <span className="text-sm font-bold">{THROW_LABEL[t]}</span>
@@ -149,7 +149,7 @@ export function DuelView({
           ))}
         </div>
         <div
-          className={`mt-3 rounded-card border bg-surface p-3 shadow-sm ${canThrow && phase.kind === "idle" ? "border-accent" : "border-line"}`}
+          className={`mt-3 rounded-card border bg-surface p-3 shadow-sm transition-[border-color,box-shadow] duration-(--dur-turn) ${canThrow && phase.kind === "idle" ? "border-accent ring-2 ring-accent/20" : "border-line"}`}
         >
           {seats[me] ? (
             <SeatChip

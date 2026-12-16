@@ -345,14 +345,14 @@ export default function DraughtsTable({ snap, send }: Props) {
       </p>
 
       <MoveStrip san={view.moves.map(notation)} viewing={viewing} onView={setViewing} />
-      <p className="-mt-1 text-center text-xs text-ink-3">
+      <p className="-mt-1 text-center text-xs font-medium text-ink-2">
         {draughtsVariantName(view)}
         {view.variant === "naija10" && rules.orientation === "naija" ? " · Naija board" : ""} ·{" "}
         {timeText(rules)}
       </p>
 
       {goneThem ? (
-        <div className="flex items-center gap-2 rounded-control bg-accent-soft px-3 py-2 text-sm font-semibold">
+        <div className="flex items-center gap-2 rounded-control border border-accent/45 bg-accent-soft px-3.5 py-2 text-sm font-semibold shadow-sm">
           <span className="flex-1">
             {seatName(snap.seats, seatOf(view, opp))} left. Claim the win?
           </span>
@@ -364,7 +364,7 @@ export default function DraughtsTable({ snap, send }: Props) {
           </Button>
         </div>
       ) : offerFromThem ? (
-        <div className="flex items-center gap-2 rounded-control bg-accent-soft px-3 py-2 text-sm font-semibold">
+        <div className="flex items-center gap-2 rounded-control border border-accent/45 bg-accent-soft px-3.5 py-2 text-sm font-semibold shadow-sm">
           <span className="flex-1">{seatName(snap.seats, seatOf(view, opp))} offers a draw</span>
           <Button size="md" onClick={() => act({ type: "accept_draw" })} disabled={!ready}>
             Accept
@@ -379,7 +379,7 @@ export default function DraughtsTable({ snap, send }: Props) {
           </Button>
         </div>
       ) : takebackFromThem ? (
-        <div className="flex items-center gap-2 rounded-control bg-accent-soft px-3 py-2 text-sm font-semibold">
+        <div className="flex items-center gap-2 rounded-control border border-accent/45 bg-accent-soft px-3.5 py-2 text-sm font-semibold shadow-sm">
           <span className="flex-1">
             {seatName(snap.seats, seatOf(view, opp))} wants to take back
           </span>

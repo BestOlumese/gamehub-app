@@ -137,7 +137,7 @@ export function RoomScreen({
       ) : (
         // The table cloth: the game's colour with its pattern, faint, under everything.
         <div className={`tone-${snap.room.game} cloth relative flex flex-1 flex-col`}>
-          <span aria-hidden="true" className="pat absolute inset-0" style={{ opacity: 0.07 }} />
+          <span aria-hidden="true" className="pat absolute inset-0" style={{ opacity: 0.055 }} />
           <div className="relative flex flex-1 flex-col">
             {snap.room.game === "rps" ? (
               <RpsTable snap={snap} send={send} />

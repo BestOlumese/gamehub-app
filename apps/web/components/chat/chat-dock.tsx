@@ -94,8 +94,8 @@ export default function ChatDock({
         aria-label={unread ? `Chat, ${unread} new` : "Chat"}
         className={
           inBar
-            ? "relative flex size-10 items-center justify-center rounded-control hover:bg-surface-2"
-            : `fixed right-4 z-30 grid size-12 place-items-center rounded-full border border-line-edge bg-surface text-ink shadow-lg transition-[bottom] duration-(--dur-sheet) hover:bg-surface-2 ${
+            ? "relative flex size-10 items-center justify-center rounded-control text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink"
+            : `fixed right-4 z-30 grid size-12 place-items-center rounded-full border border-line bg-surface text-ink shadow-md transition-[bottom,border-color,box-shadow,transform] duration-(--dur-sheet) hover:border-line-edge hover:shadow-lg active:scale-95 ${
                 lift
                   ? "bottom-[calc(env(safe-area-inset-bottom)+6.5rem)]"
                   : "bottom-[calc(env(safe-area-inset-bottom)+1rem)]"
@@ -132,7 +132,7 @@ function Bubbles() {
       {live.map((i) => (
         <p
           key={i.key}
-          className="max-w-sm truncate rounded-full border border-line bg-surface px-3 py-1.5 text-sm shadow-sm"
+          className="max-w-sm truncate rounded-full border border-line bg-surface/95 px-3.5 py-1.5 text-sm shadow-md backdrop-blur-sm"
         >
           <span className="font-semibold">{i.from.name}</span>{" "}
           {i.kind === "line" ? i.text : (EMOTE_LABEL.get(i.emote) ?? i.emote)}
@@ -188,10 +188,10 @@ function ChatSheet({ send, meId }: { send: (m: ChatOut) => void; meId: string })
         ref={list}
         role="log"
         aria-label="Messages"
-        className="max-h-[42dvh] min-h-32 space-y-2 overflow-y-auto rounded-control bg-surface-2 p-3"
+        className="max-h-[42dvh] min-h-32 space-y-2 overflow-y-auto rounded-[14px] border border-line bg-paper p-3.5"
       >
         {items.length === 0 ? (
-          <p className="py-8 text-center text-sm text-ink-3">No messages yet. Say hi.</p>
+          <p className="py-8 text-center text-sm text-ink-2">No messages yet. Say hi.</p>
         ) : (
           items.map((i) => (
             <p key={i.key} className="text-sm leading-snug">
@@ -224,7 +224,7 @@ function ChatSheet({ send, meId }: { send: (m: ChatOut) => void; meId: string })
             key={e.id}
             type="button"
             onClick={() => send({ t: "emote", id: e.id })}
-            className="shrink-0 rounded-full border border-line bg-surface px-3 py-1.5 text-sm font-semibold hover:bg-surface-2"
+            className="shrink-0 rounded-full border border-line bg-surface px-3 py-1.5 text-sm font-semibold shadow-sm transition-colors hover:border-line-edge hover:bg-paper active:scale-95"
           >
             {e.label}
           </button>

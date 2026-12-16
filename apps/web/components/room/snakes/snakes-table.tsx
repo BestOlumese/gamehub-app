@@ -132,7 +132,7 @@ export default function SnakesTable({ snap, send }: Props) {
 
       {meInfo && me !== null ? (
         <div
-          className={`flex items-center gap-3 rounded-card border bg-surface p-3 shadow-sm ${yourGo ? "border-accent" : "border-line"}`}
+          className={`flex items-center gap-3 rounded-card border bg-surface p-3 shadow-sm transition-[border-color,box-shadow] duration-(--dur-turn) ${yourGo ? "border-accent ring-2 ring-accent/20" : "border-line"}`}
         >
           <div className="relative shrink-0" style={{ width: 44, height: 44 }}>
             <div className="absolute inset-[5px]">

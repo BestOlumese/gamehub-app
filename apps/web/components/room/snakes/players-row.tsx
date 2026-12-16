@@ -54,7 +54,7 @@ export function PlayersRow({
         return (
           <li
             key={p.seat}
-            className={`flex min-w-0 items-center gap-1 rounded-control border bg-surface px-1 py-0.5 transition-colors duration-(--dur-turn) ${p.active ? "border-accent" : "border-line"}`}
+            className={`flex min-w-0 items-center gap-1 rounded-control border bg-surface px-1 py-0.5 shadow-sm transition-[border-color,box-shadow] duration-(--dur-turn) ${p.active ? "border-accent ring-1 ring-accent/35" : "border-line"}`}
             aria-label={`${seatName(seats, p.seat)}: ${p.place ? `finished ${p.place}` : p.square ? `square ${p.square}` : "not started"}${p.active ? ", playing now" : ""}`}
           >
             <div

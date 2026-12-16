@@ -409,10 +409,10 @@ export default function ChessTable({ snap, send }: Props) {
 
       <MoveStrip san={view.san} viewing={viewing} onView={setViewing} />
       {/* Says when time is added per move (Best, Oct 2026: a 5+3 clock looked like it reset). */}
-      <p className="-mt-1 text-center text-xs text-ink-3">{timeControlText(rules)}</p>
+      <p className="-mt-1 text-center text-xs font-medium text-ink-2">{timeControlText(rules)}</p>
 
       {goneThem && you ? (
-        <div className="flex items-center gap-2 rounded-control bg-accent-soft px-3 py-2 text-sm font-semibold">
+        <div className="flex items-center gap-2 rounded-control border border-accent/45 bg-accent-soft px-3.5 py-2 text-sm font-semibold shadow-sm">
           <span className="flex-1">
             {seatName(snap.seats, seatOf(view, opp as Side))} left. Claim the{" "}
             {canMate(view.fen, you) ? "win" : "draw"}?
@@ -431,7 +431,7 @@ export default function ChessTable({ snap, send }: Props) {
           </Button>
         </div>
       ) : offerFromThem ? (
-        <div className="flex items-center gap-2 rounded-control bg-accent-soft px-3 py-2 text-sm font-semibold">
+        <div className="flex items-center gap-2 rounded-control border border-accent/45 bg-accent-soft px-3.5 py-2 text-sm font-semibold shadow-sm">
           <span className="flex-1">
             {seatName(snap.seats, seatOf(view, opp as Side))} offers a draw
           </span>
@@ -448,7 +448,7 @@ export default function ChessTable({ snap, send }: Props) {
           </Button>
         </div>
       ) : takebackFromThem ? (
-        <div className="flex items-center gap-2 rounded-control bg-accent-soft px-3 py-2 text-sm font-semibold">
+        <div className="flex items-center gap-2 rounded-control border border-accent/45 bg-accent-soft px-3.5 py-2 text-sm font-semibold shadow-sm">
           <span className="flex-1">
             {seatName(snap.seats, seatOf(view, opp as Side))} wants to take back
           </span>

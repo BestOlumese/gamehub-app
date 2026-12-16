@@ -44,7 +44,7 @@ export function PlayerCard({
   const low = !!clock && clock.ms < 10_000;
   return (
     <div
-      className={`flex items-center gap-3 rounded-card border bg-surface px-3 py-2 shadow-sm transition-colors duration-(--dur-turn) ${toMove ? "border-accent" : "border-line"}`}
+      className={`flex items-center gap-3 rounded-card border bg-surface px-3 py-2 shadow-sm transition-[border-color,box-shadow] duration-(--dur-turn) ${toMove ? "border-accent ring-2 ring-accent/25" : "border-line"}`}
     >
       <div className={`relative shrink-0 ${away ? "opacity-40 grayscale" : ""}`}>
         {seat.userId ? (
@@ -80,7 +80,7 @@ export function PlayerCard({
       </div>
       {clock ? (
         <span
-          className={`min-w-20 rounded-control px-2.5 py-1 text-right font-display text-2xl font-bold tabular-nums transition-colors duration-(--dur-turn) ${low && clock.running ? "bg-danger-soft text-danger-strong shadow-[0_3px_0_var(--color-danger)]" : clock.running ? "bg-accent text-ink shadow-[0_3px_0_#b9802a]" : "bg-surface text-ink-2 shadow-[0_2px_0_var(--color-line-edge)]"}`}
+          className={`min-w-20 rounded-control border px-2.5 py-1 text-right font-display text-2xl font-bold tabular-nums transition-[background-color,border-color,color,box-shadow] duration-(--dur-turn) ${low && clock.running ? "border-danger/45 bg-danger-soft text-danger-strong ring-2 ring-danger/20" : clock.running ? "border-accent/60 bg-accent-soft text-ink shadow-sm" : "border-line bg-paper text-ink-2"}`}
           aria-label={`${isYou ? "Your" : `${label}'s`} clock: ${mmss(clock.ms)}`}
         >
           {clockText(clock.ms)}

@@ -49,7 +49,7 @@ export function Panel({
   const name = isYou ? "You" : seatName(seats, index).replace(/ \((Easy|Medium|Hard)\)$/, "");
   return (
     <div
-      className={`flex min-w-0 items-center gap-2 ${mirror ? "flex-row-reverse text-right" : ""}`}
+      className={`flex min-w-0 items-center gap-2 rounded-control border bg-surface/90 px-2 py-1.5 shadow-sm transition-[border-color,box-shadow] duration-(--dur-turn) ${mirror ? "flex-row-reverse text-right" : ""} ${active ? "border-accent ring-2 ring-accent/20" : "border-line"}`}
     >
       <div
         className={`relative shrink-0 transition-transform duration-(--dur-turn) ${active ? "scale-110" : ""}`}

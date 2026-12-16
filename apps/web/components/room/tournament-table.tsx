@@ -14,13 +14,13 @@ type Tour = NonNullable<Snapshot["room"]["tournament"]>;
 export function TableStrip({ tour, snap }: { tour: Tour; snap: Snapshot }) {
   const series = tour.bestOf > 1 && snap.seats.length === 2;
   return (
-    <div className="flex items-center justify-between gap-3 border-b border-line bg-accent-soft px-4 py-2 text-sm">
+    <div className="flex items-center justify-between gap-3 border-b border-accent/30 bg-accent-soft px-4 py-2 text-sm text-ink">
       <span className="flex min-w-0 items-center gap-2 font-semibold">
-        <Trophy size={16} aria-hidden="true" className="shrink-0 text-accent" />
+        <Trophy size={15} aria-hidden="true" className="shrink-0 text-accent" />
         <span className="truncate">{tour.label}</span>
       </span>
       {series ? (
-        <span className="shrink-0 font-display font-bold tabular-nums">
+        <span className="shrink-0 rounded-full border border-accent/35 bg-surface px-2.5 py-0.5 font-display text-xs font-bold text-ink tabular-nums">
           Best of {tour.bestOf} · {tour.wins[0] ?? 0}–{tour.wins[1] ?? 0}
         </span>
       ) : null}
@@ -104,7 +104,7 @@ export function TableDone({ tour, snap }: { tour: Tour; snap: Snapshot }) {
       <div
         role="dialog"
         aria-labelledby="table-done"
-        className="mx-auto max-w-md rounded-card border border-line bg-surface p-6 shadow-lg transition-[translate,opacity] duration-(--dur-sheet) ease-standard starting:translate-y-full starting:opacity-0"
+        className="mx-auto max-w-md rounded-[24px] border border-line bg-surface p-6 shadow-lg transition-[translate,opacity] duration-(--dur-sheet) ease-standard starting:translate-y-full starting:opacity-0"
       >
         <h2 id="table-done" className="font-display text-2xl font-extrabold tracking-tight">
           {tour.done ? "Table finished" : "Next game coming up"}
@@ -131,9 +131,11 @@ export function QuickStrip({ snap }: { snap: Snapshot }) {
   const q = snap.room.quick;
   if (!q) return null;
   return (
-    <div className="flex items-center justify-between gap-3 border-b border-line bg-brand-soft px-4 py-2 text-sm font-semibold">
+    <div className="flex items-center justify-between gap-3 border-b border-brand/20 bg-brand-soft/80 px-4 py-2 text-sm font-semibold text-ink">
       <span>Quick match{q.timeControl ? ` · ${q.timeControl}` : ""}</span>
-      <span className={q.ranked ? "text-brand-strong" : "text-ink-2"}>
+      <span
+        className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${q.ranked ? "bg-brand text-white" : "border border-line bg-surface text-ink-2"}`}
+      >
         {q.ranked ? "Ranked" : "Not ranked (bots)"}
       </span>
     </div>

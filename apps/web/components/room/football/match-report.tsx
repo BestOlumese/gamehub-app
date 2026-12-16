@@ -127,7 +127,7 @@ export function MatchReport({
             />
           ))}
         </svg>
-        <div className="mt-0.5 flex justify-between text-[10px] text-ink-3">
+        <div className="mt-0.5 flex justify-between text-[10px] font-medium text-ink-2">
           <span>0&apos;</span>
           <span>45&apos;</span>
           <span>90&apos;</span>
@@ -147,13 +147,13 @@ export function MatchReport({
                 .map((r) => (
                   <li key={r.id} className="flex items-center gap-1.5 text-sm">
                     <span
-                      className={`w-9 shrink-0 rounded px-1 text-center text-xs font-bold tabular-nums ${r.rating >= 7.5 ? "bg-brand text-white" : r.rating < 6 ? "bg-danger-soft text-danger-strong shadow-[0_3px_0_var(--color-danger)]" : "bg-surface-2"}`}
+                      className={`w-9 shrink-0 rounded px-1 text-center text-xs font-bold tabular-nums ${r.rating >= 7.5 ? "bg-brand text-white" : r.rating < 6 ? "border border-danger/35 bg-danger-soft text-danger-strong" : "bg-surface-2"}`}
                     >
                       {r.rating.toFixed(1)}
                     </span>
                     <span className="min-w-0 truncate">
                       {name(r.id)}
-                      {r.sub ? <span className="text-ink-3"> (sub)</span> : null}
+                      {r.sub ? <span className="text-ink-2"> (sub)</span> : null}
                     </span>
                     {best && r.id === best.id ? (
                       <span className="ml-auto shrink-0 rounded-full bg-accent px-1.5 text-[10px] font-bold">

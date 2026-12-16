@@ -131,7 +131,7 @@ export default function PlotsTable({ snap, send }: Props) {
 
         {/* Offers: yours to answer, yours waiting, and others negotiating (contents private). */}
         {incoming && me !== null ? (
-          <div className="flex items-center gap-2 rounded-control bg-accent-soft px-3 py-2 text-sm font-semibold">
+          <div className="flex items-center gap-2 rounded-control border border-accent/45 bg-accent-soft px-3.5 py-2 text-sm font-semibold shadow-sm">
             <span className="flex-1 truncate">
               {seatName(snap.seats, incoming.from)} sent you an offer
             </span>
@@ -140,7 +140,7 @@ export default function PlotsTable({ snap, send }: Props) {
             </Button>
           </div>
         ) : outgoing ? (
-          <div className="flex items-center gap-2 rounded-control bg-surface-2 px-3 py-2 text-sm font-semibold">
+          <div className="flex items-center gap-2 rounded-control border border-line bg-surface px-3.5 py-2 text-sm font-semibold shadow-sm">
             <span className="flex-1 truncate">
               Waiting for {seatName(snap.seats, outgoing.to)} (
               {Math.max(0, Math.ceil((outgoing.expiresAt - now) / 1000))} s)

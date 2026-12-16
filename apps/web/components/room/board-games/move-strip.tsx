@@ -21,9 +21,13 @@ export function MoveStrip({ san, viewing, onView }: Props) {
   }, [current, san.length]);
 
   if (!san.length)
-    return <p className="h-9 text-center text-sm leading-9 text-ink-3">No moves yet</p>;
+    return (
+      <p className="h-9 rounded-control border border-line/70 bg-surface/80 text-center text-sm leading-9 text-ink-2">
+        No moves yet
+      </p>
+    );
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-2 rounded-control border border-line bg-surface/90 px-2 shadow-sm">
       <ol
         ref={strip}
         className="flex h-9 min-w-0 flex-1 items-center gap-0.5 overflow-x-auto text-sm whitespace-nowrap [scrollbar-width:none]"
@@ -35,14 +39,16 @@ export function MoveStrip({ san, viewing, onView }: Props) {
           return (
             <li key={i} className="flex items-center">
               {i % 2 === 0 ? (
-                <span className="px-1 text-ink-3 tabular-nums">{i / 2 + 1}.</span>
+                <span className="px-1 text-xs font-medium text-ink-2 tabular-nums">
+                  {i / 2 + 1}.
+                </span>
               ) : null}
               <button
                 type="button"
                 data-ply={ply}
                 aria-current={on ? "step" : undefined}
                 onClick={() => onView(ply === san.length ? null : ply)}
-                className={`rounded px-1.5 py-0.5 font-semibold ${on ? "bg-accent text-ink shadow-[0_3px_0_#b9802a]" : "text-ink-2 hover:bg-surface-2"}`}
+                className={`rounded-md px-1.5 py-0.5 font-semibold transition-colors ${on ? "bg-accent-soft text-ink ring-1 ring-accent/60" : "text-ink-2 hover:bg-surface-2 hover:text-ink"}`}
               >
                 {m}
               </button>
@@ -54,7 +60,7 @@ export function MoveStrip({ san, viewing, onView }: Props) {
         <button
           type="button"
           onClick={() => onView(null)}
-          className="shrink-0 rounded-full bg-brand px-3 py-1 text-xs font-bold text-white"
+          className="shrink-0 rounded-full bg-brand px-3 py-1 text-xs font-semibold text-white shadow-sm hover:bg-brand-strong"
         >
           Back to game
         </button>
