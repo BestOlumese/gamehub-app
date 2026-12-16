@@ -89,7 +89,7 @@ export const GROUPS: readonly Group[] = [
 
 /** The cheapest a house can cost in each group (the real price follows the rent: `houseCost`). */
 export const BUILD_COST: Record<Group, number> = {
-  clay: 60,
+  clay: 40,
   sky: 60,
   coral: 110,
   sunset: 110,
@@ -153,10 +153,11 @@ export const RENT_PCT = 0.075;
 /** Multipliers on the base rent for 1–4 houses and a hotel. */
 export const HOUSE_MULTIPLIERS = [5, 14, 32, 42, 52] as const;
 /**
- * Rent boost per group, from the balance simulation: two-plot groups are landed on less, and
- * Clay is also the cheapest, so its rents need the biggest lift to be worth completing.
+ * Rent boost per group, from the balance simulation: Royal is a two-plot group bought late and
+ * dear, so it gets a lift. Clay (Ojo and Challenge) stays on the plain 7.5 % formula so the two
+ * cheapest starter plots keep the lowest rents on the board (Best, Dec 2026).
  */
-export const RENT_FACTOR: Partial<Record<Group, number>> = { clay: 3, royal: 1.5 };
+export const RENT_FACTOR: Partial<Record<Group, number>> = { royal: 1.5 };
 const to5 = (x: number) => Math.round(x / 5) * 5;
 
 /** Base rent of a plot: 7.5 % of the price (times its group's factor), at least ₦6k. */
@@ -196,10 +197,10 @@ export const PAYBACK_LANDINGS = 1.3;
 const to10 = (x: number) => Math.round(x / 10) * 10;
 
 /**
- * From the balance simulation: Royal plots are bought late and dear, so whoever completes Royal
- * has spent heavily just as the game is being decided. A discount on its houses evens that out.
+ * From the balance simulation: Royal plots are bought late and dear, and Clay is a two-plot
+ * starter group, so a discount on their houses keeps both worth building.
  */
-export const BUILD_FACTOR: Partial<Record<Group, number>> = { clay: 0.6, royal: 0.7 };
+export const BUILD_FACTOR: Partial<Record<Group, number>> = { clay: 0.8, royal: 0.7 };
 
 /** Each building level costs at least this much more than the one before. */
 export const LEVEL_STEP = 1.1;
@@ -229,8 +230,13 @@ export function buildingsCost(space: number, houses: number): number {
   return total;
 }
 
-/** Selling a building back returns half of what that level cost. */
-export const sellValue = (space: number, level: number) => Math.floor(houseCost(space, level) / 2);
+/**
+ * Selling a building back returns 90 % of what that level cost (10 % fee, matching mortgage
+ * interest and stopping free build-then-sell tricks; exact whole ₦1k on every house).
+ */
+export const SELL_RETURN_PCT = 90;
+export const sellValue = (space: number, level: number) =>
+  Math.round((houseCost(space, level) * SELL_RETURN_PCT) / 100);
 
 /** Transport rent by how many the owner has (1–4). */
 export const transportRent = (owned: number) => (owned > 0 ? 30 * 2 ** (owned - 1) : 0);

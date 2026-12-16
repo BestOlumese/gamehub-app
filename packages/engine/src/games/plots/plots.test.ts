@@ -2,7 +2,7 @@ import { fc, test } from "@fast-check/vitest";
 import { describe, expect, it } from "vitest";
 import { seededRng } from "../../rng";
 import type { Rng, SeatIndex } from "../../types";
-import { buildingsCost, houseCost, naira, plotRent, priceOf, SPACES } from "./board";
+import { buildingsCost, houseCost, naira, plotRent, priceOf, sellValue, SPACES } from "./board";
 import { netWorth, rentOf } from "./core";
 import { plots, plotsNaija, type PlotsRules } from "./index";
 import { checkInvariants, simulate, T0 } from "./sim";
@@ -52,14 +52,16 @@ const rollTo = (s: PlotsState, a: number, b: number, r = rules(), now = T0 + 100
 describe("board and money", () => {
   it("40 spaces; rents follow our formula (spot checks against the table in the docs)", () => {
     expect(SPACES).toHaveLength(40);
-    // Ojo (Clay: rent factor 3): 7.5 % × ₦80k × 3 = ₦18k.
-    expect([0, 1, 2, 3, 4, 5].map((h) => plotRent(1, h))).toEqual([18, 90, 250, 575, 755, 935]);
+    // Ojo (Clay, plain 7.5 % formula): 7.5 % × ₦80k = ₦6k; Challenge: 7.5 % × ₦90k ≈ ₦7k.
+    expect([0, 1, 2, 3, 4, 5].map((h) => plotRent(1, h))).toEqual([6, 30, 85, 190, 250, 310]);
+    expect([0, 1, 2, 3, 4, 5].map((h) => plotRent(3, h))).toEqual([7, 35, 100, 225, 295, 365]);
     // House prices follow the rent each one adds (1.3 landings' worth, weighted by how often the
-    // group is landed on; Clay ×0.6, Royal ×0.7), never below the group's floor, and each level at
+    // group is landed on; Clay ×0.8, Royal ×0.7), never below the group's floor, and each level at
     // least 10 % dearer than the one before: Banana Island to a hotel ₦3.11M.
     expect([1, 2, 3, 4, 5].map((l) => houseCost(39, l))).toEqual([210, 380, 760, 840, 920]);
     expect(buildingsCost(39, 5)).toBe(3110);
-    expect([1, 2, 3, 4, 5].map((l) => houseCost(1, l))).toEqual([60, 110, 220, 240, 260]);
+    expect([1, 2, 3, 4, 5].map((l) => houseCost(1, l))).toEqual([40, 50, 90, 100, 110]);
+    expect([1, 2, 3, 4, 5].map((l) => houseCost(3, l))).toEqual([40, 60, 110, 120, 130]);
     // Surulere (Sunset, three plots): 7.5 % × ₦220k = ₦17k (rounded).
     expect([0, 1, 5].map((h) => plotRent(16, h))).toEqual([17, 85, 885]);
     expect([naira(80), naira(1200), naira(2000), naira(1050)]).toEqual([
@@ -75,6 +77,31 @@ describe("board and money", () => {
       if (sp.kind !== "plot") return;
       for (let l = 2; l <= 5; l++)
         expect(houseCost(i, l), `${sp.name} level ${l}`).toBeGreaterThan(houseCost(i, l - 1));
+    });
+  });
+
+  it("Ojo and Challenge (lowest plots) have the lowest rents and building costs on the board", () => {
+    SPACES.forEach((sp, i) => {
+      if (sp.kind !== "plot" || sp.group === "clay") return;
+      for (let h = 0; h <= 5; h++) {
+        expect(plotRent(1, h), `Ojo rent h=${h} vs ${sp.name}`).toBeLessThan(plotRent(i, h));
+        expect(plotRent(3, h), `Challenge rent h=${h} vs ${sp.name}`).toBeLessThan(plotRent(i, h));
+      }
+      for (let l = 1; l <= 5; l++) {
+        expect(houseCost(1, l), `Ojo build l=${l} vs ${sp.name}`).toBeLessThan(houseCost(i, l));
+        expect(houseCost(3, l), `Challenge build l=${l} vs ${sp.name}`).toBeLessThan(
+          houseCost(i, l),
+        );
+      }
+    });
+  });
+
+  it("selling a building returns exactly 90 % of what that level cost on every plot", () => {
+    SPACES.forEach((sp, i) => {
+      if (sp.kind !== "plot") return;
+      for (let l = 1; l <= 5; l++) {
+        expect(sellValue(i, l) * 10, `${sp.name} level ${l}`).toBe(houseCost(i, l) * 9);
+      }
     });
   });
 
@@ -98,8 +125,8 @@ describe("turns", () => {
     expect([s.owner[3], s.cash[0], s.step]).toEqual([0, 1910, "manage"]);
     s = act(s, 0, { type: "end_turn" }).state;
     const res = rollTo(s, 2, 1); // seat 1: 0 → 3
-    expect(res.events).toContainEqual({ type: "rent", from: 1, to: 0, space: 3, amount: 20 });
-    expect([res.state.cash[0], res.state.cash[1]]).toEqual([1930, 1980]);
+    expect(res.events).toContainEqual({ type: "rent", from: 1, to: 0, space: 3, amount: 7 });
+    expect([res.state.cash[0], res.state.cash[1]]).toEqual([1917, 1993]);
   });
 
   it("doubles roll again; a third double goes to the Police Post", () => {
@@ -162,7 +189,7 @@ function owned(): PlotsState {
 describe("rent, building and mortgages", () => {
   it("full group doubles unbuilt rent; transport by count; utilities by dice", () => {
     const s = owned();
-    expect(rentOf(s, 1, 7, rules())).toBe(36);
+    expect(rentOf(s, 1, 7, rules())).toBe(12);
     expect(rentOf(s, 4, 7, rules())).toBe(60);
     const u = { ...s, owner: s.owner.map((o, i) => (i === 13 ? 1 : i === 27 ? 1 : o)) };
     expect(rentOf(u, 13, 7, rules())).toBe(84);
@@ -193,8 +220,8 @@ describe("rent, building and mortgages", () => {
     const res = act(s, 0, { type: "sell_building", space: 1 }, rules({ houseSupply: 2 }));
     expect(res.state.houses[1]).toBe(2);
     expect(res.state.bank).toEqual({ houses: 0, hotels: 11 });
-    // Half of what the hotel and the 4th and 3rd houses cost on Ojo: 130 + 120 + 110.
-    expect(res.state.cash[0]).toBe(2000 + 360);
+    // 90 % of what the hotel and the 4th and 3rd houses cost on Ojo: 99 + 90 + 81.
+    expect(res.state.cash[0]).toBe(2000 + 270);
   });
 
   it("mortgage for half the price; unmortgage with 10 % interest", () => {
@@ -305,13 +332,13 @@ describe("debts and bankruptcy", () => {
       ledger: { bankOut: 0, bankIn: 1995 },
     };
     s = { ...s, owner: s.owner.map((o, i) => (i === 3 ? 0 : o)) };
-    const owes = rollTo(s, 1, 2); // seat 1 lands on 3 (Clay, full group: ₦40k)
-    expect(owes.state.debts).toEqual([{ from: 1, to: 0, amount: 40 }]);
+    const owes = rollTo(s, 1, 2); // seat 1 lands on 3 (Clay, full group: ₦14k)
+    expect(owes.state.debts).toEqual([{ from: 1, to: 0, amount: 14 }]);
     expect(plots.currentSeats(owes.state)).toEqual([1]);
     expect(reject(owes.state, 1, { type: "end_turn" })).toBe("NOT_ALLOWED");
     const raised = act(owes.state, 1, { type: "mortgage", space: 4 });
     expect(raised.state.debts).toEqual([]);
-    expect(raised.state.cash[1]).toBe(5 + 110 - 40);
+    expect(raised.state.cash[1]).toBe(5 + 110 - 14);
     const broke = act(owes.state, 1, { type: "declare_bankruptcy" });
     expect(broke.state.out).toEqual([1]);
     expect(broke.state.owner[4]).toBe(0);
@@ -345,16 +372,16 @@ describe("room settings (Best, Oct 2026)", () => {
       owner: s.owner.map((o, i) => (i === 3 ? 0 : o)),
       turn: 1,
       step: "roll",
-      cash: [2000, 25, 2000],
+      cash: [2000, 10, 2000],
       pos: [0, 0, 0],
-      ledger: { bankOut: 25, bankIn: 2000 },
+      ledger: { bankOut: 10, bankIn: 2000 },
     };
     const r = rules({ bankruptTo: "bank" });
-    const owes = rollTo(s, 1, 2, r); // seat 1 lands on 3 (Clay, full group): owes seat 0 ₦40k
-    expect(owes.state.debts).toEqual([{ from: 1, to: 0, amount: 40 }]);
+    const owes = rollTo(s, 1, 2, r); // seat 1 lands on 3 (Clay, full group): owes seat 0 ₦14k
+    expect(owes.state.debts).toEqual([{ from: 1, to: 0, amount: 14 }]);
     const out = act(owes.state, 1, { type: "declare_bankruptcy" }, r);
     expect(out.state.out).toEqual([1]);
-    expect(out.state.cash[0]).toBe(2000 + 25); // all the cash seat 1 had, up to what was owed
+    expect(out.state.cash[0]).toBe(2000 + 10); // all the cash seat 1 had, up to what was owed
     expect(out.state.owner[4]).toBeNull(); // seat 1's transport goes up for auction
     expect(out.state.auction?.space).toBe(4);
     expect(out.state.auctionQueue).toEqual([14]);

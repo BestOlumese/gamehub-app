@@ -448,7 +448,7 @@ function movePlots(c: C, from: SeatIndex, to: SeatIndex, bundle: Bundle) {
 /** Out of the game: everything goes to the creditor (a player) or back to the bank (auctioned). */
 export function bankrupt(c: C, seat: SeatIndex, to: SeatIndex | "bank"): void {
   const { d, rules } = c;
-  // Buildings go back to the bank at half price first.
+  // Buildings go back to the bank at their sell value first.
   for (let i = 0; i < SPACES.length; i++) {
     if (d.owner[i] !== seat) continue;
     const h = d.houses[i] ?? 0;

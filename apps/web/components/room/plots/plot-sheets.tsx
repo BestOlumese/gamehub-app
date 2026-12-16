@@ -118,7 +118,7 @@ export function PlotCard({
           ))}
           <Row label="Mortgage value" value={naira(mortgageValue(space))} />
           <p className="mt-1 text-xs text-ink-2">
-            Selling a building back gives half of what that level cost.
+            Selling a building back gives 90% of what that level cost (10% fee).
           </p>
         </div>
       ) : sp.kind === "transport" ? (
