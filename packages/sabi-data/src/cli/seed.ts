@@ -34,14 +34,34 @@ function loadAllQuestions(): SabiQuestion[] {
   return [...byId.values()];
 }
 
+const REPO_ROOT = path.resolve(import.meta.dirname, "../../../..");
+if (!process.env.DATABASE_URL) {
+  for (const rel of ["packages/db/.env", "apps/web/.env.local", ".env"]) {
+    const file = path.join(REPO_ROOT, rel);
+    if (fs.existsSync(file)) {
+      process.loadEnvFile(file);
+      if (process.env.DATABASE_URL) break;
+    }
+  }
+}
+
+const dryRun = process.argv.includes("--dry-run");
+const all = loadAllQuestions();
+
+if (dryRun) {
+  console.log(`Dry run: ${all.length.toLocaleString()} valid Sabi questions ready to seed.`);
+  process.exit(0);
+}
+
 const url = process.env.DATABASE_URL;
 if (!url) {
-  console.error("Set DATABASE_URL before running sabi-data seed.");
+  console.error(
+    "Set DATABASE_URL (or place it in packages/db/.env or apps/web/.env.local) before running sabi-data seed.",
+  );
   process.exit(1);
 }
 
 const db = createDb(url);
-const all = loadAllQuestions();
 const BATCH = 400;
 let done = 0;
 
@@ -69,3 +89,4 @@ for (let i = 0; i < all.length; i += BATCH) {
 }
 
 console.log(`Finished seeding ${all.length} Sabi questions into Postgres.`);
+process.exit(0);

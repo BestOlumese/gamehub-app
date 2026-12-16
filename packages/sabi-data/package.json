@@ -18,7 +18,7 @@
     "ingest:opentdb": "node src/cli/ingest.ts opentdb",
     "ingest:wikidata": "node src/cli/ingest.ts wikidata",
     "ingest:all": "node src/cli/ingest.ts all",
-    "seed": "node src/cli/seed.ts"
+    "seed": "tsx src/cli/seed.ts"
   },
   "dependencies": {
     "zod": "catalog:"
@@ -28,6 +28,7 @@
     "@gamehub/db": "workspace:*",
     "@types/node": "catalog:",
     "eslint": "catalog:",
+    "tsx": "4.23.15",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }
