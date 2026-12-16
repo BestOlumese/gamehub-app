@@ -24,7 +24,7 @@ export function ChoiceCard({
 }: ChoiceCardProps) {
   return (
     <div
-      className={`rounded-card border-2 transition-colors duration-(--dur-press) ${checked ? "border-brand bg-brand-soft/40" : "border-line bg-surface hover:border-ink-3"} ${disabled ? "pointer-events-none opacity-50" : ""}`}
+      className={`rounded-card border transition-[border-color,background-color,box-shadow] duration-(--dur-press) ${checked ? "border-brand bg-brand-soft/45 shadow-sm ring-1 ring-brand/20" : "border-line bg-surface hover:border-line-edge"} ${disabled ? "pointer-events-none opacity-50" : ""}`}
     >
       <label className="flex cursor-pointer items-start gap-3 p-4 has-focus-visible:outline-2 has-focus-visible:outline-brand">
         <input

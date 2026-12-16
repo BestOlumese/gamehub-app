@@ -21,25 +21,33 @@ const steps = [
 
 export function HowItWorks() {
   return (
-    <section aria-labelledby="how-heading" className="border-y border-line bg-paper-2/70">
-      <div className="mx-auto max-w-content px-4 py-16 sm:px-8 sm:py-20">
+    <section
+      id="how-it-works"
+      aria-labelledby="how-heading"
+      className="scroll-mt-20 border-y border-line bg-surface"
+    >
+      <div className="mx-auto max-w-content px-4 py-16 sm:px-8 sm:py-24">
         <SectionHeading
           id="how-heading"
           eyebrow="How it works"
           title="From group chat to game in a minute"
+          lead="No app store, no waiting around for a missing seat."
         />
         <ol className="mt-10 grid gap-5 sm:grid-cols-3">
           {steps.map((s, i) => (
-            <li key={s.title} className="tile flex flex-col p-6">
+            <li
+              key={s.title}
+              className="flex flex-col rounded-card border border-line bg-paper p-6"
+            >
               <div className="flex items-center justify-between gap-3">
-                <span className="flex size-12 items-center justify-center rounded-control border border-brand/20 bg-brand-soft text-brand-strong">
-                  <s.icon size={22} aria-hidden="true" />
+                <span className="flex size-11 items-center justify-center rounded-control bg-surface text-brand shadow-sm ring-1 ring-line">
+                  <s.icon size={20} aria-hidden="true" />
                 </span>
-                <span className="rounded-full bg-surface-2 px-2.5 py-0.5 font-display text-xs font-extrabold text-ink-2 tabular-nums">
+                <span className="font-display text-xs font-extrabold tracking-widest text-ink-3 tabular-nums">
                   0{i + 1}
                 </span>
               </div>
-              <h3 className="mt-5 font-display text-lg font-extrabold">{s.title}</h3>
+              <h3 className="mt-6 font-display text-lg font-extrabold text-ink">{s.title}</h3>
               <p className="mt-1.5 text-sm leading-relaxed text-ink-2">{s.body}</p>
             </li>
           ))}

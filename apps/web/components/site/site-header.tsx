@@ -5,8 +5,8 @@ import Link from "next/link";
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 bg-paper/92 backdrop-blur">
-      <div className="mx-auto flex h-16 w-full max-w-content items-center justify-between px-4 sm:px-8">
+    <header className="sticky top-0 z-40 border-b border-line bg-surface/88 backdrop-blur-md">
+      <div className="mx-auto flex h-16 w-full max-w-content items-center justify-between gap-4 px-4 sm:px-8">
         <Link
           href="/"
           className="flex items-center gap-2.5 rounded-control"
@@ -15,11 +15,31 @@ export function SiteHeader() {
           <LogoMark className="size-8" />
           <Wordmark className="text-xl" />
         </Link>
-        <nav aria-label="Primary" className="flex items-center gap-1.5 sm:gap-2">
+        <nav
+          aria-label="Sections"
+          className="hidden items-center gap-1 text-sm font-semibold text-ink-2 md:flex"
+        >
           <Link
-            href="/join"
-            className={buttonClasses("ghost", "md", "max-sm:hidden text-ink-2 hover:text-ink")}
+            href="/#games"
+            className="rounded-control px-3 py-2 transition-colors hover:bg-surface-2 hover:text-ink"
           >
+            Games
+          </Link>
+          <Link
+            href="/#how-it-works"
+            className="rounded-control px-3 py-2 transition-colors hover:bg-surface-2 hover:text-ink"
+          >
+            How it works
+          </Link>
+          <Link
+            href="/#faq"
+            className="rounded-control px-3 py-2 transition-colors hover:bg-surface-2 hover:text-ink"
+          >
+            FAQ
+          </Link>
+        </nav>
+        <nav aria-label="Primary" className="flex items-center gap-2">
+          <Link href="/join" className={buttonClasses("ghost", "md", "max-sm:hidden")}>
             Join room
           </Link>
           <Link href="/login" className={buttonClasses("secondary", "md")}>
@@ -30,7 +50,6 @@ export function SiteHeader() {
           </Link>
         </nav>
       </div>
-      <div aria-hidden="true" className="strip" />
     </header>
   );
 }

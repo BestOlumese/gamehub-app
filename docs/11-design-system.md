@@ -294,11 +294,12 @@ Best: the layouts stay; the signed-in app looked "plain and AI" (every page the 
 - **Chat at the table.** In the lobby the chat button floats bottom right (above the Start bar). From the moment the game starts (and on the result screen) it sits in the top bar next to the menu, so it never covers a game's controls.
 - Room closed, 404 and the queue's waiting state carry a drawing.
 
-### Tactile Tabletop Studio pass (Dec 2026)
+### Clean Modern Studio revamp (Dec 2026)
 
-Unified the marketing, auth, join, legal, status and signed-in pages with the Naija table look (NYT Games × Duolingo × Naija craft, light theme only):
-- **Primary app navigation (`AppNav` / `MobileAppNav`):** direct Games, Friends (with live request badge), Leaderboards and Tournaments links in `AppHeader` (desktop pills + compact mobile strip) while keeping the account menu intact.
-- **Marketing & public pages:** sticky `SiteHeader` with `.strip` and quick `Join room` link; framed tabletop hero showcase; 3×3 `.tone-<game> .tile .tile-lift` game grid (`"Nine games, one table"`); tactile `.tile` cards for How it works, Why it works, FAQ accordion, Ankara-framed brand `FinalCta`, `/join`, `/legal/*`, `/banned`, and `/not-found`.
-- **Auth:** forms framed inside a `.tile` card; right-hand brand panel framed with tabletop showcase and feature pills.
-- **Home & Profiles:** bento top row on Home (`Got a room code?` beside `Run a tournament`), game blurbs + `.tile-lift` on Home tiles, game-tinted profile cards, Win/Loss pills and AA-contrast `text-danger-strong` rating deltas, tactile segmented controls on Leaderboards, pill-framed room code in `RoomTopBar`, and `shadow-lg` on floating `ChatDock`.
+Rebuilt the visual language and UX across every marketing, auth, signed-in, lobby, and tournament screen into a crisp light-theme studio system (NYT Games × Linear × Chess.com light, keeping all 9 game boards intact):
+- **Crisp studio tokens (`packages/ui/src/styles/tokens.css`, `apps/web/app/globals.css`):** neutral alabaster canvas (`#F7F8F6`), pure white surfaces (`#FFFFFF`), refined hairline borders (`#E3E6E0`), deep crisp ink (`#101418`), vibrant emerald brand (`#0A7B4C`), softer 12 px control / 20 px card radii, and layered `sm` / `md` / `lg` elevation replacing heavy 3–4 px retro block ledges on cards and buttons. Game patterns dialled to subtle 7.5 % opacity; table cloths airy at 8 %.
+- **Core UI primitives (`packages/ui`):** sleek modern `Button` (clean elevation + `active:scale-[0.985]`), crisp `Input` / `RoomCodeInput` / `ChoiceCard` / `Segmented` / `Switch`, and 24 px rounded `Dialog` with backdrop blur.
+- **Navigation & UX:** sticky translucent `SiteHeader` with section links on landing; signed-in `AppHeader` with desktop segmented pill nav and a **thumb-friendly fixed bottom tab bar** (`MobileAppNav`: Games, Friends with live badge, Ranks, Tourney) on phones (`< md`), with matching bottom safe-area padding on every app page.
+- **Landing & Auth:** pure-white studio Hero with 3-metric bar and framed live-table window preview (`LAG84K`); clean 3×3 game cards with coloured accent dots and top-right player pills; crisp `How it works`, `Built to hold up`, sticky-header `FAQ`, emerald `FinalCta`, and split-screen `AuthShell` (clean borderless desktop workspace + framed emerald showcase panel).
+- **Home Lounge, Social & Rooms:** streamlined Home greeting + command deck (`Got a room code?` beside `Run a tournament`), live pill `FriendsStrip`, crisp `GameGrid` (zero duplicate `"Naija Standard"` text on `/home`), clean `PageBanner` and `EmptyState`, placement progress bars on Profiles, column-headed `Leaderboards`, refined `SharePanel`, `Lobby`, `CreateRoomSheet`, `QueueScreen`, `TournamentSetup` / `TournamentLobby`, and `RoomTopBar`.
 

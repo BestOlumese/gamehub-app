@@ -219,17 +219,17 @@ export function CreateRoomSheet({ open, onClose, ...props }: Props) {
       title={editing ? "Room settings" : GAME_NAMES[game]}
       description={editing ? "Changes apply to the next game" : "Play with friends"}
     >
-      <div className="mb-5 flex items-center gap-3">
+      <div className="mb-5 space-y-2">
         <div className="flex gap-1.5" aria-hidden="true">
           {steps.map((s, n) => (
             <span
               key={s}
-              className={`h-2 rounded-full transition-all duration-(--dur-sheet) ${n === i ? "w-6 bg-brand" : n < i ? "w-2 bg-brand" : "w-2 bg-line"}`}
+              className={`h-1.5 flex-1 rounded-full transition-colors duration-(--dur-sheet) ${n <= i ? "bg-brand" : "bg-surface-2"}`}
             />
           ))}
         </div>
-        <p className="text-sm font-semibold text-ink-2" aria-live="polite">
-          Step {i + 1} of {steps.length}: {STEP_LABEL[step]}
+        <p className="text-xs font-semibold text-ink-2" aria-live="polite">
+          Step {i + 1} of {steps.length}: <span className="text-ink">{STEP_LABEL[step]}</span>
         </p>
       </div>
 
@@ -275,7 +275,7 @@ export function CreateRoomSheet({ open, onClose, ...props }: Props) {
                   aria-pressed={players === n}
                   disabled={n < seated}
                   onClick={() => setPlayers(n)}
-                  className={`h-12 rounded-control border-2 font-display text-lg font-bold transition-colors duration-(--dur-press) disabled:opacity-35 ${players === n ? "border-brand bg-brand-soft text-brand-strong" : "border-line bg-surface hover:border-ink-3"}`}
+                  className={`h-12 rounded-control border font-display text-lg font-bold transition-[border-color,background-color,box-shadow] duration-(--dur-press) disabled:opacity-35 ${players === n ? "border-brand bg-brand-soft/65 text-brand-strong shadow-sm ring-1 ring-brand/25" : "border-line bg-surface hover:border-line-edge"}`}
                 >
                   {n}
                 </button>

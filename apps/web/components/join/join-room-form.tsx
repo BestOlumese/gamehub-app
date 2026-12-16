@@ -42,7 +42,7 @@ export function JoinRoomForm({ autoFocus }: { autoFocus?: boolean }) {
           setTournament((t) => !t);
           setCode("");
         }}
-        className="w-full rounded-control py-1 text-sm font-semibold text-brand-strong hover:bg-brand-soft"
+        className="w-full rounded-control py-1.5 text-xs font-semibold text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink sm:text-sm"
       >
         {tournament ? "Back to a room code" : "Got a tournament code?"}
       </button>

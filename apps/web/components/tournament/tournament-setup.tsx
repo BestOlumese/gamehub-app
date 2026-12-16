@@ -139,7 +139,7 @@ export function TournamentSetup({
                 className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-surface-2"
               >
                 <span
-                  className={`tone-${s.game} grid size-8 shrink-0 -rotate-3 place-items-center rounded-control bg-(--g) font-display font-bold text-white shadow-[0_2px_0_rgb(0_0_0/0.2)]`}
+                  className={`tone-${s.game} grid size-8 shrink-0 place-items-center rounded-control bg-(--g) font-display text-sm font-bold text-white`}
                 >
                   {i + 1}
                 </span>
@@ -168,7 +168,9 @@ export function TournamentSetup({
             </ul>
           </Alert>
         ) : (
-          <p className={`px-1 text-sm ${percent > HEAVY_PERCENT ? "text-danger" : "text-ink-2"}`}>
+          <p
+            className={`px-1 text-sm ${percent > HEAVY_PERCENT ? "text-danger-strong" : "text-ink-2"}`}
+          >
             {percent > HEAVY_PERCENT
               ? `This is a heavy tournament (about ${percent}% of GameHub's free daily capacity). It may not finish if GameHub gets busy. Fewer Ludo stages help.`
               : `Uses about ${percent}% of GameHub's free daily capacity.`}

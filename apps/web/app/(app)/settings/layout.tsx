@@ -12,7 +12,7 @@ export default function SettingsLayout({ children }: { children: ReactNode }) {
       <Suspense fallback={<div className="h-16 border-b border-line bg-surface" />}>
         <SettingsHeader />
       </Suspense>
-      <div className="mx-auto w-full max-w-content px-4 py-8 sm:px-8 sm:py-12 lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-12">
+      <div className="mx-auto w-full max-w-content px-4 pt-6 pb-28 sm:px-8 sm:pt-10 md:pb-16 lg:grid lg:grid-cols-[232px_minmax(0,1fr)] lg:gap-12">
         <aside className="hidden lg:block">
           <h1 className="mb-5 px-3 font-display text-2xl font-extrabold tracking-tight">
             Settings

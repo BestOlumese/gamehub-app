@@ -76,11 +76,11 @@ export function ResultHeader({
         <div className="relative mx-auto flex w-fit flex-col items-center">
           <Crown
             size={26}
-            className="-mb-1.5 text-accent drop-shadow-[0_2px_0_rgb(0_0_0/0.25)]"
+            className="-mb-1.5 text-accent drop-shadow-sm"
             fill="currentColor"
             aria-hidden="true"
           />
-          <span className="rounded-full border-4 border-white/90 shadow-[0_3px_0_rgb(0_0_0/0.2)]">
+          <span className="rounded-full border-4 border-white/95 shadow-md">
             <Face seat={seats[winner]} size={56} />
           </span>
         </div>
@@ -128,7 +128,7 @@ export function ResultShell({
       <div
         role="dialog"
         aria-labelledby={labelId}
-        className={`tone-${game} mx-auto max-h-[88dvh] max-w-md overflow-y-auto rounded-card border border-line bg-surface shadow-lg transition-[translate,opacity] duration-(--dur-sheet) ease-standard starting:translate-y-full starting:opacity-0`}
+        className={`tone-${game} mx-auto max-h-[88dvh] max-w-md overflow-y-auto rounded-[24px] border border-line bg-surface shadow-lg transition-[translate,opacity] duration-(--dur-sheet) ease-standard starting:translate-y-full starting:opacity-0`}
       >
         <ResultHeader labelId={labelId} title={title} sub={sub} winner={winner} seats={seats} />
         {podium ? <Podium places={podium} seats={seats} /> : null}

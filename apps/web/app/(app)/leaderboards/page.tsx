@@ -17,10 +17,14 @@ type Search = Promise<Record<string, string | string[] | undefined>>;
 
 // Chips wear the game's colour (a tone-* class on them or a parent) when chosen.
 const chip = (on: boolean, tone = "") =>
-  `${tone} shrink-0 rounded-full border px-3 py-1.5 text-sm font-bold transition-colors duration-(--dur-press) ${on ? "border-(--g,var(--color-brand)) bg-(--g,var(--color-brand)) text-white shadow-[0_2px_0_rgb(0_0_0/0.18)]" : "border-line bg-surface hover:border-ink-3"}`;
+  `${tone} inline-flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-[background-color,border-color,color,box-shadow] duration-(--dur-press) ${on ? "border-(--g,var(--color-brand)) bg-(--g,var(--color-brand)) text-white shadow-sm" : "border-line bg-surface text-ink-2 hover:border-line-edge hover:text-ink"}`;
 
 /** Gold, silver and bronze for the top three. */
-const MEDAL = ["bg-accent text-ink", "bg-line-edge text-ink", "bg-[#c98a5a] text-ink"];
+const MEDAL = [
+  "bg-accent-soft text-ink ring-1 ring-accent/50",
+  "bg-surface-2 text-ink ring-1 ring-line-edge",
+  "bg-[#f8eadf] text-ink ring-1 ring-[#c98a5a]/45",
+];
 
 async function Boards({ searchParams }: { searchParams: Search }) {
   const me = await requirePlayer();
@@ -44,83 +48,101 @@ async function Boards({ searchParams }: { searchParams: Search }) {
   return (
     <>
       <AppHeader user={me} />
-      <main className="mx-auto w-full max-w-2xl space-y-4 px-4 py-8 sm:px-8">
+      <main className="mx-auto w-full max-w-2xl space-y-5 px-4 pt-6 pb-28 sm:px-8 sm:pt-8 md:pb-16">
         <PageBanner
           title="Leaderboards"
           sub={`${GAME_NAMES[pool.game]} · ${period === "week" ? "this week" : "all time"}`}
           tone={pool.game as Tone}
           art={`game-${pool.game}` as ArtName}
         />
-        <nav aria-label="Game" className="flex gap-1.5 overflow-x-auto pb-1">
-          {POOLS.map((p) => (
-            <Link
-              key={p.game}
-              href={href({ game: p.game, v: p.variants[0] })}
-              aria-current={p.game === pool.game ? "page" : undefined}
-              className={chip(p.game === pool.game, `tone-${p.game}`)}
-            >
-              {GAME_NAMES[p.game]}
-            </Link>
-          ))}
-        </nav>
-        {pool.variants.length > 1 ? (
-          <nav aria-label="Pool" className={`tone-${pool.game} flex gap-1.5`}>
-            {pool.variants.map((v) => (
-              <Link
-                key={v}
-                href={href({ v })}
-                aria-current={v === variant ? "page" : undefined}
-                className={chip(v === variant)}
-              >
-                {variantName(v)}
-              </Link>
-            ))}
-          </nav>
-        ) : null}
-        <nav
-          aria-label="Period"
-          className="grid grid-cols-2 gap-1 rounded-control border border-line bg-surface-2 p-1"
-        >
-          {(["week", "all"] as const).map((p) => (
-            <Link
-              key={p}
-              href={href({ p })}
-              aria-current={p === period ? "page" : undefined}
-              className={`rounded-[calc(var(--radius-control)-4px)] py-2 text-center text-sm font-bold transition-colors ${p === period ? "bg-surface text-ink shadow-[0_2px_0_var(--color-line-edge)]" : "text-ink-2 hover:text-ink"}`}
-            >
-              {p === "week" ? "This week" : "All time"}
-            </Link>
-          ))}
-        </nav>
-        {rows.length ? (
-          <ol className="divide-y divide-line tile">
-            {rows.map((r, i) => (
-              <li
-                key={r.userId}
-                className={`flex items-center gap-3 px-4 py-2.5 text-sm ${i === myIndex ? "bg-brand-soft" : ""}`}
-              >
-                <span
-                  className={`grid size-7 shrink-0 place-items-center rounded-full text-xs font-extrabold tabular-nums ${MEDAL[i] ?? "text-ink-2"}`}
-                >
-                  {i + 1}
-                </span>
-                <Avatar username={r.username} image={r.image} size={28} />
+        <div className="space-y-3">
+          <nav aria-label="Game" className="flex gap-1.5 overflow-x-auto pb-1">
+            {POOLS.map((p) => {
+              const active = p.game === pool.game;
+              return (
                 <Link
-                  href={`/u/${r.username}`}
-                  className="min-w-0 flex-1 truncate font-semibold hover:underline"
+                  key={p.game}
+                  href={href({ game: p.game, v: p.variants[0] })}
+                  aria-current={active ? "page" : undefined}
+                  className={chip(active, `tone-${p.game}`)}
                 >
-                  {i === myIndex ? "You" : `@${r.username}`}
+                  {!active ? (
+                    <span className="size-2 rounded-full bg-(--g)" aria-hidden="true" />
+                  ) : null}
+                  {GAME_NAMES[p.game]}
                 </Link>
-                <span className="font-display font-bold tabular-nums">
-                  {period === "week"
-                    ? `${r.value >= 0 ? "+" : ""}${r.value}`
-                    : r.placed
-                      ? r.value
-                      : `Placement ${r.played}/10`}
-                </span>
-              </li>
-            ))}
-          </ol>
+              );
+            })}
+          </nav>
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            {pool.variants.length > 1 ? (
+              <nav aria-label="Pool" className={`tone-${pool.game} flex flex-wrap gap-1.5`}>
+                {pool.variants.map((v) => (
+                  <Link
+                    key={v}
+                    href={href({ v })}
+                    aria-current={v === variant ? "page" : undefined}
+                    className={chip(v === variant)}
+                  >
+                    {variantName(v)}
+                  </Link>
+                ))}
+              </nav>
+            ) : (
+              <span />
+            )}
+            <nav
+              aria-label="Period"
+              className="grid w-full grid-cols-2 gap-1 rounded-control border border-line bg-surface-2 p-1 sm:w-56"
+            >
+              {(["week", "all"] as const).map((p) => (
+                <Link
+                  key={p}
+                  href={href({ p })}
+                  aria-current={p === period ? "page" : undefined}
+                  className={`rounded-[8px] py-1.5 text-center text-xs font-semibold transition-colors sm:text-sm ${p === period ? "bg-surface text-ink shadow-sm" : "text-ink-2 hover:text-ink"}`}
+                >
+                  {p === "week" ? "This week" : "All time"}
+                </Link>
+              ))}
+            </nav>
+          </div>
+        </div>
+        {rows.length ? (
+          <div className="tile overflow-hidden">
+            <div className="flex items-center justify-between border-b border-line bg-paper/70 px-4 py-2.5 text-[11px] font-bold tracking-wider text-ink-3 uppercase sm:px-5">
+              <span>Player</span>
+              <span>{period === "week" ? "Change" : "Rating"}</span>
+            </div>
+            <ol className="divide-y divide-line">
+              {rows.map((r, i) => (
+                <li
+                  key={r.userId}
+                  className={`flex items-center gap-3 px-4 py-3 text-sm transition-colors sm:px-5 ${i === myIndex ? "bg-brand-soft/65" : "hover:bg-paper/60"}`}
+                >
+                  <span
+                    className={`grid size-7 shrink-0 place-items-center rounded-full text-xs font-extrabold tabular-nums ${MEDAL[i] ?? "text-ink-3"}`}
+                  >
+                    {i + 1}
+                  </span>
+                  <Avatar username={r.username} image={r.image} size={30} />
+                  <Link
+                    href={`/u/${r.username}`}
+                    className="min-w-0 flex-1 truncate font-semibold text-ink hover:text-brand hover:underline"
+                  >
+                    {i === myIndex ? "You" : `@${r.username}`}
+                  </Link>
+                  <span className="font-display text-base font-bold text-ink tabular-nums">
+                    {period === "week"
+                      ? `${r.value >= 0 ? "+" : ""}${r.value}`
+                      : r.placed
+                        ? r.value
+                        : `Placement ${r.played}/10`}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </div>
         ) : (
           <EmptyState art={`game-${pool.game}` as ArtName} title="The board is empty">
             {period === "week"

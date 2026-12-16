@@ -56,7 +56,7 @@ export function QuickMatchButton({ game }: { game: GameSlug }) {
                       type="button"
                       aria-pressed={players === n}
                       onClick={() => setPlayers(n)}
-                      className={`h-12 rounded-control border-2 font-display text-lg font-bold transition-colors duration-(--dur-press) ${players === n ? "border-brand bg-brand-soft text-brand-strong" : "border-line bg-surface hover:border-ink-3"}`}
+                      className={`h-12 rounded-control border font-display text-lg font-bold transition-[border-color,background-color,box-shadow] duration-(--dur-press) ${players === n ? "border-brand bg-brand-soft/65 text-brand-strong shadow-sm ring-1 ring-brand/25" : "border-line bg-surface hover:border-line-edge"}`}
                     >
                       {n}
                     </button>
@@ -76,7 +76,7 @@ export function QuickMatchButton({ game }: { game: GameSlug }) {
                         type="button"
                         aria-pressed={tc === key}
                         onClick={() => setTc(key)}
-                        className={`rounded-control border-2 px-2 py-2 text-center transition-colors duration-(--dur-press) ${tc === key ? "border-brand bg-brand-soft text-brand-strong" : "border-line bg-surface hover:border-ink-3"}`}
+                        className={`rounded-control border px-2 py-2.5 text-center transition-[border-color,background-color,box-shadow] duration-(--dur-press) ${tc === key ? "border-brand bg-brand-soft/65 text-brand-strong shadow-sm ring-1 ring-brand/25" : "border-line bg-surface hover:border-line-edge"}`}
                       >
                         <span className="block font-display font-bold">{timeLabel(p)}</span>
                         <span className="block text-xs text-ink-2">

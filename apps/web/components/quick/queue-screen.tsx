@@ -55,19 +55,21 @@ export function QueueScreen({ spec }: { spec: QueueSpecMsg }) {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="flex h-14 items-center bg-surface px-2 sm:px-4">
+      <header className="flex h-14 items-center border-b border-line bg-surface/95 px-2 backdrop-blur sm:px-4">
         <button
           type="button"
           onClick={cancel}
-          className="flex items-center gap-1 rounded-control px-2 py-2 text-sm font-semibold text-ink-2 hover:bg-surface-2"
+          className="flex items-center gap-1 rounded-control px-2.5 py-1.5 text-sm font-semibold text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink"
         >
-          <ChevronLeft size={18} aria-hidden="true" /> Cancel
+          <ChevronLeft size={17} aria-hidden="true" /> Cancel
         </button>
       </header>
-      <div aria-hidden="true" className={`tone-${spec.game} h-1.5 bg-(--g)`} />
-      <main className={`tone-${spec.game} cloth relative w-full flex-1 px-4 py-10 text-center`}>
-        <span aria-hidden="true" className="pat absolute inset-0" style={{ opacity: 0.07 }} />
-        <div className="relative mx-auto max-w-md space-y-6">
+      <div aria-hidden="true" className={`tone-${spec.game} h-[3px] bg-(--g)`} />
+      <main
+        className={`tone-${spec.game} cloth relative flex w-full flex-1 items-center justify-center px-4 py-10 text-center`}
+      >
+        <span aria-hidden="true" className="pat absolute inset-0" style={{ opacity: 0.06 }} />
+        <div className="tile relative mx-auto w-full max-w-md space-y-6 p-6 sm:p-8">
           {state?.status === "busy" ? (
             <>
               <p className="font-display text-2xl font-extrabold">You&apos;re already in a game</p>

@@ -185,7 +185,7 @@ export function Lobby({ snap, send, notice }: Props) {
                   aria-checked={mine}
                   disabled={!!holder}
                   onClick={() => send({ t: "token", token })}
-                  className={`flex flex-col items-center gap-1 rounded-control border-2 px-1 py-2 text-xs font-semibold transition-colors duration-(--dur-press) disabled:opacity-40 ${mine ? "border-brand bg-brand-soft" : "border-line bg-surface hover:border-ink-3"}`}
+                  className={`flex flex-col items-center gap-1 rounded-control border px-1.5 py-2 text-xs font-semibold transition-[border-color,background-color,box-shadow] duration-(--dur-press) disabled:opacity-40 ${mine ? "border-brand bg-brand-soft/60 shadow-sm ring-1 ring-brand/25" : "border-line bg-surface hover:border-line-edge"}`}
                 >
                   <TokenArt token={token} size={34} />
                   <span className="max-w-full truncate">{holder ? `@${holder.name}` : name}</span>
@@ -198,10 +198,10 @@ export function Lobby({ snap, send, notice }: Props) {
 
       <section
         aria-labelledby="rules-h"
-        className={`tone-${snap.room.game} tile flex items-start gap-3 border-l-4 border-l-(--g) px-4 py-3 text-sm`}
+        className={`tone-${snap.room.game} tile flex items-start gap-3 border-l-[3px] border-l-(--g) px-4 py-3.5 text-sm`}
       >
         <div className="min-w-0 flex-1 space-y-1">
-          <h2 id="rules-h" className="font-display text-base font-bold text-(--g)">
+          <h2 id="rules-h" className="font-display text-base font-extrabold text-(--g)">
             {GAME_NAMES[snap.room.game]}
           </h2>
           <p className="text-ink-2">{describeRules(snap.room.game, snap.room.rules)}</p>
@@ -217,9 +217,9 @@ export function Lobby({ snap, send, notice }: Props) {
       </section>
 
       {isHost ? (
-        <section className="flex items-center justify-between gap-3 tile px-4 py-3 text-sm">
+        <section className="flex items-center justify-between gap-3 tile px-4 py-3.5 text-sm">
           <div>
-            <h2 id="chat-h" className="font-semibold">
+            <h2 id="chat-h" className="font-semibold text-ink">
               Chat
             </h2>
             <p id="chat-d" className="text-ink-2">
@@ -274,7 +274,7 @@ export function Lobby({ snap, send, notice }: Props) {
         />
       ) : null}
 
-      <div className="sticky bottom-0 -mx-4 border-t border-line bg-paper/95 px-4 py-4 backdrop-blur">
+      <div className="sticky bottom-0 -mx-4 border-t border-line bg-surface/95 px-4 py-4 backdrop-blur-md">
         {isHost ? (
           <Button block onClick={() => send({ t: "start" })} disabled={!canStart}>
             {startLabel}

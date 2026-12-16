@@ -14,7 +14,7 @@ async function Friends() {
   return (
     <>
       <AppHeader user={me} />
-      <main className="mx-auto w-full max-w-xl space-y-4 px-4 py-8 sm:px-8">
+      <main className="mx-auto w-full max-w-2xl space-y-5 px-4 pt-6 pb-28 sm:px-8 sm:pt-8 md:pb-16">
         <PageBanner
           title="Friends"
           sub="Your people, and who's on now."

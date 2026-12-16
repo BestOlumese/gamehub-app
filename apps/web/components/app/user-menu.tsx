@@ -73,11 +73,14 @@ export function UserMenu({ username, email, image }: UserMenuProps) {
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
         onClick={() => setOpen((o) => !o)}
-        className="flex items-center gap-1.5 rounded-full p-1 pr-2 transition-colors duration-(--dur-press) hover:bg-surface-2 aria-expanded:bg-surface-2"
+        className="flex items-center gap-2 rounded-full border border-transparent p-1 pr-2.5 transition-colors duration-(--dur-press) hover:border-line hover:bg-paper aria-expanded:border-line aria-expanded:bg-paper"
       >
-        <Avatar username={username} image={image} size={34} />
+        <Avatar username={username} image={image} size={32} />
+        <span className="hidden max-w-28 truncate text-sm font-semibold text-ink sm:inline">
+          @{username}
+        </span>
         <ChevronDown
-          size={16}
+          size={15}
           aria-hidden="true"
           className={`text-ink-2 transition-transform duration-(--dur-press) ${open ? "rotate-180" : ""}`}
         />

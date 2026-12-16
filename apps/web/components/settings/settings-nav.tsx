@@ -61,28 +61,29 @@ export function SettingsNav({ variant }: { variant: "sidebar" | "list" }) {
   }
 
   return (
-    <nav aria-label="Settings" className="tile p-2">
-      <ul className="space-y-1">
-        {SETTINGS_SECTIONS.map((s) => {
-          const current = active === s.href;
-          return (
-            <li key={s.href}>
-              <Link
-                href={s.href}
-                aria-current={current ? "page" : undefined}
-                className={`flex items-center gap-3 rounded-control px-3 py-2.5 text-sm font-bold transition-colors duration-(--dur-press) ${
-                  current
-                    ? "bg-brand-soft text-brand-strong"
-                    : "text-ink-2 hover:bg-surface-2 hover:text-ink"
-                }`}
-              >
-                <s.icon size={18} aria-hidden="true" />
-                {s.label}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+    <nav aria-label="Settings" className="space-y-1">
+      {SETTINGS_SECTIONS.map((s) => {
+        const current = active === s.href;
+        return (
+          <Link
+            key={s.href}
+            href={s.href}
+            aria-current={current ? "page" : undefined}
+            className={`flex items-center gap-3 rounded-control px-3 py-2.5 text-sm font-semibold transition-colors duration-(--dur-press) ${
+              current
+                ? "bg-surface text-ink shadow-sm ring-1 ring-line"
+                : "text-ink-2 hover:bg-surface/60 hover:text-ink"
+            }`}
+          >
+            <s.icon
+              size={17}
+              aria-hidden="true"
+              className={current ? "text-brand" : "text-ink-3"}
+            />
+            {s.label}
+          </Link>
+        );
+      })}
     </nav>
   );
 }

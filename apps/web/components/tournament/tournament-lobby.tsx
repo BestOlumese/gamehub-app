@@ -102,7 +102,7 @@ export function TournamentLobby({
           {stages.map((s, i) => (
             <li key={i} className="flex items-center gap-3 px-4 py-3">
               <span
-                className={`tone-${s.game} grid size-8 shrink-0 -rotate-3 place-items-center rounded-control bg-(--g) font-display font-bold text-white shadow-[0_2px_0_rgb(0_0_0/0.2)]`}
+                className={`tone-${s.game} grid size-8 shrink-0 place-items-center rounded-control bg-(--g) font-display text-sm font-bold text-white`}
               >
                 {i + 1}
               </span>

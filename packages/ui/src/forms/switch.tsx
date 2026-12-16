@@ -21,7 +21,7 @@ export function Switch({ checked, onChange, labelledBy, describedBy, disabled }:
       onClick={() => onChange(!checked)}
       className={
         "relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors duration-(--dur-press) disabled:opacity-60 " +
-        (checked ? "bg-brand" : "bg-line")
+        (checked ? "bg-brand" : "bg-line-edge")
       }
     >
       <span

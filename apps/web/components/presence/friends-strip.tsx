@@ -12,33 +12,43 @@ export function FriendsStrip() {
   const online = friends.filter((f) => statuses[f.id]?.online);
   if (!online.length) return null;
   return (
-    <section aria-labelledby="fo-h" className="tile p-4">
-      <div className="mb-3 flex items-baseline justify-between">
-        <h2 id="fo-h" className="font-bold">
+    <section aria-labelledby="fo-h" className="tile p-4 sm:p-5">
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <h2 id="fo-h" className="flex items-center gap-2 text-sm font-bold text-ink">
+          <span className="size-2 rounded-full bg-brand" aria-hidden="true" />
           Friends online · {online.length}
         </h2>
-        <Link href="/friends" className="text-sm font-semibold text-brand-strong hover:underline">
+        <Link href="/friends" className="text-xs font-semibold text-brand hover:underline">
           See all
         </Link>
       </div>
-      <ul className="flex gap-4 overflow-x-auto pb-1">
+      <ul className="flex gap-2.5 overflow-x-auto pb-1">
         {online.map((f) => {
           const s = statuses[f.id];
+          const inGame = !!s?.inGame;
           return (
-            <li key={f.id}>
+            <li key={f.id} className="shrink-0">
               <Link
                 href={watchHref(f, s) ?? `/u/${f.username}`}
-                className="flex w-16 flex-col items-center gap-1 text-center text-xs"
+                className="flex items-center gap-2.5 rounded-full border border-line bg-paper py-1.5 pr-3.5 pl-1.5 text-xs transition-colors hover:border-line-edge hover:bg-surface-2"
               >
-                <span className="relative">
-                  <Avatar username={f.username} image={f.image} size={44} />
+                <span className="relative shrink-0">
+                  <Avatar username={f.username} image={f.image} size={34} />
                   <span
-                    className="absolute -right-0.5 -bottom-0.5 size-3 rounded-full border-2 border-surface bg-brand"
+                    className="absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full border-2 border-surface bg-brand"
                     aria-hidden="true"
                   />
                 </span>
-                <span className="w-full truncate font-semibold">@{f.username}</span>
-                <span className="w-full truncate text-ink-2">{statusText(s)}</span>
+                <span className="min-w-0">
+                  <span className="block max-w-28 truncate font-semibold text-ink">
+                    @{f.username}
+                  </span>
+                  <span
+                    className={`block max-w-28 truncate ${inGame ? "font-semibold text-brand-strong" : "text-ink-2"}`}
+                  >
+                    {statusText(s)}
+                  </span>
+                </span>
               </Link>
             </li>
           );

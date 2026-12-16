@@ -22,11 +22,11 @@ export function Segmented<T extends string | number>({
   return (
     <fieldset>
       <legend className="mb-2 text-sm font-semibold text-ink">{label}</legend>
-      <div className="flex rounded-control border border-line bg-surface-2 p-1">
+      <div className="flex rounded-control border border-line/80 bg-surface-2 p-1">
         {options.map((o) => (
           <label
             key={String(o.value)}
-            className="relative flex-1 cursor-pointer rounded-[7px] px-2 py-2 text-center text-sm font-semibold text-ink-2 transition-colors duration-(--dur-press) has-checked:bg-surface has-checked:text-ink has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-brand"
+            className="relative flex-1 cursor-pointer rounded-[8px] px-2.5 py-2 text-center text-sm font-semibold text-ink-2 transition-[background-color,color,box-shadow] duration-(--dur-press) hover:text-ink has-checked:bg-surface has-checked:text-ink has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-brand"
           >
             <input
               type="radio"

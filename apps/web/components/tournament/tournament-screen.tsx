@@ -54,14 +54,14 @@ export function TournamentScreen({
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="flex h-14 items-center justify-between gap-2 bg-surface px-2 sm:px-4">
+      <header className="flex h-14 items-center justify-between gap-2 border-b border-line bg-surface/95 px-2 backdrop-blur sm:px-4">
         <Link
           href="/home"
-          className="flex items-center gap-1 rounded-control px-2 py-2 text-sm font-semibold text-ink-2 hover:bg-surface-2"
+          className="flex items-center gap-1 rounded-control px-2.5 py-1.5 text-sm font-semibold text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink"
         >
-          <ChevronLeft size={18} aria-hidden="true" /> Home
+          <ChevronLeft size={17} aria-hidden="true" /> Home
         </Link>
-        <div className="flex items-center gap-2 font-display font-bold tracking-[0.15em] tabular-nums">
+        <div className="flex items-center gap-2 rounded-full border border-line bg-paper px-3 py-1 font-display text-sm font-bold tracking-[0.14em] text-ink tabular-nums">
           <span
             className={`size-2 rounded-full ${connection === "open" ? "bg-brand" : "bg-accent"}`}
             role="img"

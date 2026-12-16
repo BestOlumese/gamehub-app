@@ -83,7 +83,7 @@ export function RoomCodeInput({
           maxLength={2}
           aria-label={`Character ${i + 1}`}
           aria-invalid={invalid || undefined}
-          className="h-14 w-full min-w-0 rounded-control border border-line bg-surface text-center font-display text-2xl font-bold uppercase transition-[border-color,box-shadow] duration-(--dur-press) focus:border-brand focus:ring-3 focus:ring-brand/15 focus:outline-none aria-invalid:border-danger"
+          className="h-13 w-full min-w-0 rounded-control border border-line bg-surface text-center font-display text-2xl font-bold uppercase shadow-sm transition-[border-color,box-shadow,background-color] duration-(--dur-press) hover:border-line-edge focus:border-brand focus:ring-3 focus:ring-brand/15 focus:outline-none aria-invalid:border-danger sm:h-14"
         />
       ))}
     </div>

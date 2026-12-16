@@ -14,7 +14,7 @@ async function NewTournament() {
   return (
     <>
       <AppHeader user={user} />
-      <main className="mx-auto w-full max-w-xl px-4 py-8 sm:px-8">
+      <main className="mx-auto w-full max-w-xl px-4 pt-6 pb-28 sm:px-8 sm:pt-8 md:pb-16">
         <div className="mb-6">
           <PageBanner
             title="New tournament"

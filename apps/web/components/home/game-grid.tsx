@@ -10,37 +10,31 @@ export function GameGrid() {
     (a, b) => Number(isPlayable(b.slug)) - Number(isPlayable(a.slug)),
   );
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {ordered.map((g) => {
         const playable = isPlayable(g.slug);
         return (
           <li
             key={g.slug}
-            className={`tone-${g.slug} tile tile-lift flex flex-col overflow-hidden ${playable ? "" : "opacity-75"}`}
+            className={`tone-${g.slug} tile tile-lift flex flex-col overflow-hidden ${playable ? "" : "opacity-70"}`}
           >
-            <div className="relative flex h-36 items-center justify-center border-b-4 border-(--g) bg-(--g-soft)">
+            <div className="relative flex h-34 items-center justify-center border-b border-line/70 bg-(--g-soft)">
               <span aria-hidden="true" className="pat absolute inset-0" />
-              <ArtImage
-                name={`game-${g.slug}`}
-                className="relative h-28 w-auto drop-shadow-[0_4px_0_rgb(0_0_0/0.08)]"
-                lazy
-              />
-              {!playable ? (
-                <span className="absolute top-3 right-3 rounded-full bg-surface px-2.5 py-0.5 text-xs font-bold">
-                  Soon
-                </span>
-              ) : null}
+              <ArtImage name={`game-${g.slug}`} className="relative h-24 w-auto" lazy />
+              <span className="absolute top-3 right-3 rounded-full border border-line/80 bg-surface/92 px-2.5 py-0.5 text-xs font-semibold text-ink-2">
+                {playable ? g.players : "Soon"}
+              </span>
             </div>
-            <div className="flex flex-1 flex-col p-4">
-              <div className="flex items-center justify-between gap-3">
-                <h3 className="font-display text-xl font-extrabold tracking-tight">{g.name}</h3>
-                <span className="rounded-full bg-(--g-soft) px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-(--g)">
-                  {g.players}
-                </span>
+            <div className="flex flex-1 flex-col p-5">
+              <div className="flex items-center gap-2">
+                <span className="size-2.5 shrink-0 rounded-full bg-(--g)" aria-hidden="true" />
+                <h3 className="font-display text-lg font-extrabold tracking-tight text-ink">
+                  {g.name}
+                </h3>
               </div>
-              <p className="mt-1.5 flex-1 text-sm leading-snug text-ink-2">{g.blurb}</p>
-              <div className="mt-4">
-                {isPlayable(g.slug) ? (
+              <p className="mt-1.5 flex-1 text-sm leading-relaxed text-ink-2">{g.blurb}</p>
+              <div className="mt-4 border-t border-line/70 pt-4">
+                {playable ? (
                   <div className="grid gap-2">
                     <PlayWithFriendsButton game={g.slug} />
                     <QuickMatchButton game={g.slug} />

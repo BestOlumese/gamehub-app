@@ -28,23 +28,22 @@ export function WhyItWorks() {
   return (
     <section
       aria-labelledby="why-heading"
-      className="mx-auto max-w-content px-4 py-16 sm:px-8 sm:py-20"
+      className="mx-auto max-w-content px-4 py-16 sm:px-8 sm:py-24"
     >
       <SectionHeading
         id="why-heading"
         eyebrow="Built to hold up"
         title="Built for real phones and real networks"
+        lead="Designed for budget Android browsers over 4G — fast first load, zero clutter."
       />
       <ul className="mt-10 grid gap-5 sm:grid-cols-2">
         {points.map((p) => (
-          <li key={p.title} className="tile flex gap-4 p-5">
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-control border border-brand/20 bg-brand-soft text-brand-strong">
+          <li key={p.title} className="tile p-6">
+            <span className="flex size-10 items-center justify-center rounded-control bg-brand-soft text-brand-strong">
               <p.icon size={20} aria-hidden="true" />
             </span>
-            <div>
-              <h3 className="font-display text-lg font-extrabold">{p.title}</h3>
-              <p className="mt-1 text-sm leading-relaxed text-ink-2">{p.body}</p>
-            </div>
+            <h3 className="mt-5 font-display text-lg font-extrabold text-ink">{p.title}</h3>
+            <p className="mt-1.5 text-sm leading-relaxed text-ink-2">{p.body}</p>
           </li>
         ))}
       </ul>

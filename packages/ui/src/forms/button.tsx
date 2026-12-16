@@ -5,31 +5,27 @@ export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "dang
 export type ButtonSize = "md" | "lg";
 
 const base =
-  "inline-flex select-none items-center justify-center gap-2 rounded-control font-bold whitespace-nowrap " +
-  "transition-[background-color,border-color,translate,box-shadow] duration-(--dur-press) ease-out " +
-  "disabled:pointer-events-none disabled:opacity-60";
+  "inline-flex select-none items-center justify-center gap-2 rounded-control font-semibold whitespace-nowrap " +
+  "transition-[background-color,border-color,color,transform,box-shadow] duration-(--dur-press) ease-out " +
+  "disabled:pointer-events-none disabled:opacity-55";
 
 const variants: Record<ButtonVariant, string> = {
-  // Chunky, like a game piece: a solid edge underneath that the button sinks into when pressed.
-  primary:
-    "bg-brand text-white shadow-[0_4px_0_var(--color-brand-strong)] hover:brightness-110 " +
-    "active:translate-y-[3px] active:shadow-[0_1px_0_var(--color-brand-strong)]",
+  // Clean modern studio controls: crisp elevation, subtle press feedback, zero heavy block ledges.
+  primary: "bg-brand text-white shadow-sm hover:bg-brand-strong active:scale-[0.985]",
   secondary:
-    "border border-line bg-surface text-ink shadow-[0_3px_0_var(--color-line-edge)] hover:bg-paper " +
-    "active:translate-y-[2px] active:shadow-[0_1px_0_var(--color-line-edge)]",
-  ghost: "text-brand hover:bg-brand-soft active:translate-y-px",
-  danger:
-    "bg-danger text-ink shadow-[0_4px_0_var(--color-danger-strong)] hover:brightness-105 " +
-    "active:translate-y-[3px] active:shadow-[0_1px_0_var(--color-danger-strong)]",
+    "border border-line bg-surface text-ink shadow-sm hover:border-line-edge hover:bg-surface-2 " +
+    "active:scale-[0.985]",
+  ghost: "text-ink-2 hover:bg-surface-2 hover:text-ink active:scale-[0.985]",
+  danger: "bg-danger-strong text-white shadow-sm hover:brightness-110 active:scale-[0.985]",
   /** Opens a destructive flow without being the final, irreversible click. */
   "danger-outline":
-    "border border-danger/60 bg-surface text-danger-strong shadow-[0_3px_0_var(--color-danger-soft)] " +
-    "hover:bg-danger-soft active:translate-y-[2px] active:shadow-none",
+    "border border-danger/45 bg-surface text-danger-strong shadow-sm " +
+    "hover:border-danger hover:bg-danger-soft active:scale-[0.985]",
 };
 
 const sizes: Record<ButtonSize, string> = {
-  md: "h-11 px-4 text-sm",
-  lg: "h-12 px-5 text-base",
+  md: "h-10 px-4 text-sm",
+  lg: "h-11.5 px-5 text-sm sm:text-base",
 };
 
 /** Class string for links styled as buttons. */

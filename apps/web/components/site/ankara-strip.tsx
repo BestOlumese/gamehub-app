@@ -1,9 +1,4 @@
-/** Thin patterned band used between landing sections and above the footer. */
+/** Subtle architectural divider between landing sections. */
 export function AnkaraStrip() {
-  return (
-    <div
-      className="h-6 border-y border-line bg-ankara [background-size:24px_24px]"
-      aria-hidden="true"
-    />
-  );
+  return <div className="h-px bg-line" aria-hidden="true" />;
 }

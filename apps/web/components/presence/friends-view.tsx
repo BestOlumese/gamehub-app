@@ -37,19 +37,24 @@ function Row({ f, children }: { f: Friend; children?: React.ReactNode }) {
   const s = usePresence((x) => x.statuses[f.id]);
   const on = !!s?.online;
   return (
-    <li className="flex items-center gap-3 px-4 py-3">
-      <span className="relative">
+    <li className="flex items-center gap-3.5 px-4 py-3.5 transition-colors hover:bg-paper/60 sm:px-5">
+      <span className="relative shrink-0">
         <Avatar username={f.username} image={f.image} size={40} />
         <span
-          className={`absolute -right-0.5 -bottom-0.5 size-3 rounded-full border-2 border-surface ${on ? "bg-brand" : "bg-line"}`}
+          className={`absolute -right-0.5 -bottom-0.5 size-3 rounded-full border-2 border-surface ${on ? "bg-brand" : "bg-line-edge"}`}
           aria-hidden="true"
         />
       </span>
       <span className="min-w-0 flex-1">
-        <Link href={`/u/${f.username}`} className="block truncate font-semibold hover:underline">
+        <Link
+          href={`/u/${f.username}`}
+          className="block truncate font-semibold text-ink hover:text-brand hover:underline"
+        >
           @{f.username}
         </Link>
-        <span className={`text-sm ${on ? "text-brand-strong" : "text-ink-2"}`}>
+        <span
+          className={`text-xs font-medium sm:text-sm ${on ? "text-brand-strong" : "text-ink-2"}`}
+        >
           {statusText(s)}
         </span>
       </span>
@@ -86,7 +91,7 @@ export function FriendsView({
   return (
     <div className="space-y-6">
       <form
-        className="tile flex gap-2 p-3"
+        className="tile flex flex-col gap-2.5 p-4 sm:flex-row sm:items-center"
         onSubmit={(e) => {
           e.preventDefault();
           if (!name.trim()) return;
@@ -99,13 +104,13 @@ export function FriendsView({
       >
         <Input
           aria-label="Username"
-          placeholder="@username"
+          placeholder="Add friend by @username"
           value={name}
           onChange={(e) => setName(e.target.value)}
           autoCapitalize="none"
           autoCorrect="off"
         />
-        <Button type="submit" disabled={pending || !name.trim()}>
+        <Button type="submit" disabled={pending || !name.trim()} className="sm:px-6">
           Add
         </Button>
       </form>

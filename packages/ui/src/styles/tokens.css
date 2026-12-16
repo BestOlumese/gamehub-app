@@ -7,24 +7,24 @@
   --color-*: initial;
   --color-white: #ffffff;
 
-  --color-paper: #faf8f4;
+  --color-paper: #f7f8f6;
   --color-surface: #ffffff;
-  --color-surface-2: #f2efe8;
-  --color-line: #e4dfd4;
-  --color-line-edge: #d6cebd; /* the solid edge under tiles and secondary buttons */
-  --color-paper-2: #f3eee3;
-  --color-ink: #1a1c20;
-  --color-ink-2: #55595f;
-  --color-ink-3: #8a8e94;
-  --color-brand: #0e7a4e;
-  --color-brand-strong: #0a5e3c;
-  --color-brand-soft: #e3f2ea;
-  --color-accent: #e6a23c;
-  --color-accent-soft: #fcf1dd;
-  --color-danger: #e05a47;
-  --color-danger-soft: #fbe7e3;
-  --color-danger-strong: #b3392a; /* error text on white: 5.6:1 */
-  --color-info: #2f6fd6;
+  --color-surface-2: #f1f3ef;
+  --color-line: #e3e6e0;
+  --color-line-edge: #cbd1c8; /* interactive hover border and subtle studio edge */
+  --color-paper-2: #eef1ec;
+  --color-ink: #101418;
+  --color-ink-2: #525a65;
+  --color-ink-3: #838c97;
+  --color-brand: #0a7b4c;
+  --color-brand-strong: #075c38;
+  --color-brand-soft: #e6f5ee;
+  --color-accent: #e59e1a;
+  --color-accent-soft: #fef5dc;
+  --color-danger: #dc4c3e;
+  --color-danger-soft: #fdecea;
+  --color-danger-strong: #b92b27; /* error text on white and danger button fill: 5.9:1 */
+  --color-info: #2563eb;
 
   /* Game pieces */
   --color-ludo-red: #d9473a;
@@ -52,13 +52,14 @@
   --text-3xl: 36px;
   --text-4xl: 48px;
 
-  --radius-control: 10px;
-  --radius-card: 16px;
+  --radius-control: 12px;
+  --radius-card: 20px;
   --radius-playing-card: 8px;
 
   --shadow-*: initial;
-  --shadow-sm: 0 1px 2px rgb(26 28 32 / 0.06);
-  --shadow-lg: 0 8px 24px rgb(26 28 32 / 0.1);
+  --shadow-sm: 0 1px 2px rgb(16 20 24 / 0.05), 0 1px 1px rgb(16 20 24 / 0.02);
+  --shadow-md: 0 6px 20px -4px rgb(16 20 24 / 0.08), 0 2px 6px -1px rgb(16 20 24 / 0.04);
+  --shadow-lg: 0 20px 44px -10px rgb(16 20 24 / 0.16), 0 4px 12px -2px rgb(16 20 24 / 0.06);
 
   --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
   --container-content: 1120px;

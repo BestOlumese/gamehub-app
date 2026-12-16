@@ -21,14 +21,14 @@ export function RoomTopBar({
   const live = connection === "open";
   return (
     <>
-      <header className="flex h-14 items-center justify-between gap-2 bg-surface px-2 sm:px-4">
+      <header className="flex h-14 items-center justify-between gap-2 border-b border-line bg-surface/95 px-2 backdrop-blur sm:px-4">
         <Link
           href={back.href}
-          className="flex items-center gap-1 rounded-control px-2 py-2 text-sm font-semibold text-ink-2 hover:bg-surface-2"
+          className="flex items-center gap-1 rounded-control px-2.5 py-1.5 text-sm font-semibold text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink"
         >
-          <ChevronLeft size={18} aria-hidden="true" /> {back.label}
+          <ChevronLeft size={17} aria-hidden="true" /> {back.label}
         </Link>
-        <div className="flex items-center gap-2 rounded-full border border-line bg-paper px-3 py-1 font-display text-sm font-extrabold tracking-[0.15em] tabular-nums">
+        <div className="flex items-center gap-2 rounded-full border border-line bg-paper px-3 py-1 font-display text-sm font-bold tracking-[0.14em] text-ink tabular-nums">
           <span
             className={`size-2 rounded-full ${live ? "bg-brand" : "bg-accent"}`}
             role="img"
@@ -37,18 +37,18 @@ export function RoomTopBar({
           {code}
           {watching ? (
             <span
-              className="ml-1 inline-flex items-center gap-1 text-xs font-semibold tracking-normal text-ink-2"
+              className="ml-0.5 inline-flex items-center gap-1 border-l border-line pl-2 text-xs font-semibold tracking-normal text-ink-2"
               aria-label={`${watching} watching`}
             >
-              <Eye size={14} aria-hidden="true" />
+              <Eye size={13} aria-hidden="true" />
               {watching}
             </span>
           ) : null}
         </div>
         {menu}
       </header>
-      {/* The game's colour under the bar (the woven strip until we know the game). */}
-      <div aria-hidden="true" className={game ? `tone-${game} h-1.5 bg-(--g)` : "strip"} />
+      {/* Crisp game-colour hairline under the bar (woven strip until the game loads). */}
+      <div aria-hidden="true" className={game ? `tone-${game} h-[3px] bg-(--g)` : "strip"} />
     </>
   );
 }
