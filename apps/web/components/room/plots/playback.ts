@@ -15,7 +15,7 @@ export type PlotsPlaybackHooks = {
   board(pos: number[] | null): void;
   dice(d: { seat: number; dice: [number, number]; key: number } | null): void;
   event(e: Event): void;
-  hop(seat?: number): void;
+  hop(seat?: number, square?: number, last?: boolean): void;
   fly?(f: { seat: number; kind: "express" | "police" } | null): void;
   wait(ms: number, fn: () => void): void;
 };
@@ -79,7 +79,7 @@ export class PlotsPlayback {
         hops.forEach((sq, i) =>
           this.hooks.wait(i * HOP_MS, () => {
             this.set(seat, sq);
-            this.hooks.hop(seat);
+            this.hooks.hop(seat, sq, i === hops.length - 1);
           }),
         );
         return this.hooks.wait(hops.length * HOP_MS + SETTLE_MS, () => this.next());

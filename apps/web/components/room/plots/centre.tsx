@@ -436,7 +436,7 @@ export function Centre({
       ) : null}
       {!view.auction ? (
         <div
-          className="flex items-center gap-3 py-0.5"
+          className="plots-preserve flex items-center gap-3.5 rounded-2xl border border-[#d6e0d9] bg-[#edf3ef]/90 px-4 py-2 shadow-[inset_0_2px_5px_rgb(16_24_20/0.06)]"
           aria-live="polite"
           aria-label={shownDice ? `Dice: ${shownDice[0]} and ${shownDice[1]}` : "Dice"}
         >
@@ -450,19 +450,48 @@ export function Centre({
               colour={seatColour(dice?.seat ?? turnSeat)}
             />
           ))}
+          {shownDice && shownDice[0] === shownDice[1] && dice?.key ? (
+            <span
+              key={`dbl-${dice.key}`}
+              className="plots-pop rounded-full border border-[#d59d1e] bg-accent px-2 py-0.5 text-[max(9px,1.5cqw)] font-extrabold tracking-wider text-ink uppercase shadow-xs"
+            >
+              Doubles!
+            </span>
+          ) : null}
         </div>
       ) : null}
       {card && !view.auction ? (
-        <div
-          key={card.key}
-          className={`plots-card-flip w-full overflow-hidden rounded-control border border-line bg-surface text-left shadow-md ${small} leading-snug`}
-        >
-          <div
-            className={`px-2.5 py-1 text-[max(9px,1.5cqw)] font-extrabold tracking-wider uppercase ${card.deck === "gist" ? "bg-accent-soft text-ink" : "bg-brand-soft text-brand-strong"}`}
-          >
-            {card.deck === "gist" ? "Gist" : "Hustle"}
+        <div key={card.key} className="plots-preserve w-full">
+          <div className="plots-card-3d relative w-full">
+            {/* Front face: crisp studio Gist / Hustle card */}
+            <div
+              className={`w-full overflow-hidden rounded-control border border-[#d2ddd5] bg-surface text-left shadow-md ${small} leading-snug`}
+              style={{ backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden" }}
+            >
+              <div
+                className={`flex items-center justify-between px-2.5 py-1 text-[max(9px,1.5cqw)] font-extrabold tracking-wider uppercase ${card.deck === "gist" ? "bg-accent-soft text-ink" : "bg-brand-soft text-brand-strong"}`}
+              >
+                <span>{card.deck === "gist" ? "Gist" : "Hustle"}</span>
+                <span className="size-1.5 rounded-full bg-current opacity-65" aria-hidden="true" />
+              </div>
+              <p className="px-2.5 py-1.5 font-medium text-ink">{card.text}</p>
+            </div>
+            {/* Back face: geometric Ankara card back visible during the 180° flip */}
+            <div
+              aria-hidden="true"
+              className={`bg-ankara absolute inset-0 flex items-center justify-center rounded-control border shadow-md ${card.deck === "gist" ? "border-[#d59d1e] bg-accent" : "border-brand-strong bg-brand"}`}
+              style={{
+                transform: "rotateY(180deg)",
+                backfaceVisibility: "hidden",
+                WebkitBackfaceVisibility: "hidden",
+                backgroundSize: "18px 18px",
+              }}
+            >
+              <span className="rounded-full bg-surface/95 px-2.5 py-0.5 text-[10px] font-extrabold tracking-widest text-ink uppercase shadow-sm">
+                {card.deck === "gist" ? "Gist" : "Hustle"}
+              </span>
+            </div>
           </div>
-          <p className="px-2.5 py-1.5 font-medium text-ink">{card.text}</p>
         </div>
       ) : null}
       {body}

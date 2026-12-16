@@ -11,7 +11,7 @@ import {
 import type { ClientRoomMsg } from "@gamehub/protocol";
 import { Button } from "@gamehub/ui/forms/button";
 import { ArrowLeftRight, Box, MapPinned } from "lucide-react";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { useRoom, type Snapshot } from "@/lib/room/store";
 import { ToolButton } from "../board-games/tool-button";
 import { seatName } from "../rps/names";
@@ -28,6 +28,14 @@ import { usePlotsFeed } from "./use-plots-feed";
 type Props = { snap: Snapshot; send: (m: ClientRoomMsg) => void };
 
 const full = (o: PlotsView["offers"][number]): o is Offer => !("hidden" in o);
+
+const subscribeDesktop = (cb: () => void) => {
+  const mq = matchMedia("(min-width: 768px)");
+  mq.addEventListener("change", cb);
+  return () => mq.removeEventListener("change", cb);
+};
+const isDesktopSnap = () => matchMedia("(min-width: 768px)").matches;
+const isDesktopServer = () => false;
 
 /** Players above, the whole board with its centre panel, then offers and your tools. */
 export default function PlotsTable({ snap, send }: Props) {
@@ -47,7 +55,10 @@ export default function PlotsTable({ snap, send }: Props) {
     prefill?: { partner: number; getPlot: number };
   } | null>(null);
   const [player, setPlayer] = useState<number | null>(null);
-  const [tilted, setTilted] = useState(false);
+  const isDesktop = useSyncExternalStore(subscribeDesktop, isDesktopSnap, isDesktopServer);
+  const [tiltOverride, setTiltOverride] = useState<boolean | null>(null);
+  const tiltMode = tiltOverride === null ? "auto" : tiltOverride ? "2.5d" : "flat";
+  const is25d = tiltOverride ?? isDesktop;
 
   const ready = connection === "open" && pending === null;
   const turnSeat = view.order[view.turn] as number;
@@ -108,22 +119,26 @@ export default function PlotsTable({ snap, send }: Props) {
           </div>
           <button
             type="button"
-            aria-pressed={tilted}
-            onClick={() => setTilted((t) => !t)}
-            className={`hidden shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs font-semibold shadow-sm transition-colors md:inline-flex ${tilted ? "border-brand bg-brand-soft text-brand-strong" : "border-line bg-surface text-ink-2 hover:border-line-edge hover:text-ink"}`}
-            title="Toggle 2.5D tabletop angle"
+            aria-pressed={is25d}
+            onClick={() => setTiltOverride(!is25d)}
+            className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1.5 text-xs font-semibold shadow-sm transition-colors ${is25d ? "border-brand bg-brand-soft text-brand-strong" : "border-line bg-surface text-ink-2 hover:border-line-edge hover:text-ink"}`}
+            title={is25d ? "Switch to flat view" : "Switch to 2.5D tabletop view"}
           >
             <Box size={14} aria-hidden="true" />
-            2.5D
+            {is25d ? "2.5D" : "Flat"}
           </button>
         </div>
 
-        {/* Capped by screen height so the toolbar stays on a 360 × 640 phone. */}
-        <div className="mx-auto w-full" style={{ maxWidth: "max(16rem, calc(100dvh - 14rem))" }}>
+        {/* Capped by screen height so the toolbar stays on a 360 × 640 phone; extra pb-3 clears the 3D slab edge. */}
+        <div
+          className="mx-auto w-full pb-3"
+          style={{ maxWidth: "max(16rem, calc(100dvh - 14.5rem))" }}
+        >
           <PlotsBoard
             tiles={tiles}
             pos={pos}
             detained={view.detained}
+            releasedSeat={feed.releasedSeat}
             highlight={feed.playing || ended ? null : (view.pos[turnSeat] ?? null)}
             mover={feed.playing ? (feed.mover ?? feed.dice?.seat ?? null) : null}
             hopKey={feed.hopKey}
@@ -132,8 +147,10 @@ export default function PlotsTable({ snap, send }: Props) {
             builtSpace={feed.builtSpace}
             sirenKey={feed.sirenKey}
             bumpKey={feed.bumpKey}
+            ripples={feed.ripples}
+            transfers={feed.transfers}
             popups={feed.popups}
-            tilted={tilted}
+            tiltMode={tiltMode}
             onTile={setPlot}
           >
             <Centre

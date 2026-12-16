@@ -14,8 +14,9 @@ import { useEffect, useRef, useState } from "react";
 import { useRoom, type RoomEvent } from "@/lib/room/store";
 import { seatName } from "../rps/names";
 import { sfx } from "../sounds";
-import type { BoardPopup } from "./board";
+import type { BoardPopup, BoardRipple, BoardTransfer } from "./board";
 import { PlotsPlayback } from "./playback";
+import { colourOfToken, tokensFor } from "./tokens";
 
 const nameOf = (space: unknown) => SPACES[Number(space)]?.name ?? "";
 
@@ -38,6 +39,9 @@ export function usePlotsFeed(seats: SeatPublic[], me: number | null) {
   const [builtSpace, setBuiltSpace] = useState<number | null>(null);
   const [sirenKey, setSirenKey] = useState(0);
   const [bumpKey, setBumpKey] = useState(0);
+  const [releasedSeat, setReleasedSeat] = useState<number | null>(null);
+  const [ripples, setRipples] = useState<BoardRipple[]>([]);
+  const [transfers, setTransfers] = useState<BoardTransfer[]>([]);
   const [popups, setPopups] = useState<BoardPopup[]>([]);
   const [cashFlash, setCashFlash] = useState<Record<number, "gain" | "loss">>({});
   const seatsRef = useRef(seats);
@@ -74,6 +78,20 @@ export function usePlotsFeed(seats: SeatPublic[], me: number | null) {
       setPopups((prev) => [...prev.slice(-5), { id, space, text, tone }]);
       later(reduce ? 520 : 1200, () => setPopups((prev) => prev.filter((p) => p.id !== id)));
     };
+    const addRipple = (space: number, seat: number) => {
+      if (reduce || !Number.isFinite(space) || space < 0 || space >= SPACES.length) return;
+      const id = ++seq;
+      const token = tokensFor(seatsRef.current)[seat] ?? seat;
+      const colour = colourOfToken(token);
+      setRipples((prev) => [...prev.slice(-4), { id, space, colour }]);
+      later(480, () => setRipples((prev) => prev.filter((r) => r.id !== id)));
+    };
+    const sendCoins = (fromSpace: number, toSpace: number, tone: BoardTransfer["tone"]) => {
+      if (reduce) return;
+      const id = ++seq;
+      setTransfers((prev) => [...prev.slice(-3), { id, fromSpace, toSpace, tone }]);
+      later(950, () => setTransfers((prev) => prev.filter((t) => t.id !== id)));
+    };
     const flashSeat = (seat: number, tone: "gain" | "loss") => {
       if (!Number.isFinite(seat)) return;
       setCashFlash((prev) => ({ ...prev, [seat]: tone }));
@@ -108,20 +126,25 @@ export function usePlotsFeed(seats: SeatPublic[], me: number | null) {
         }
         case "salary": {
           const amount = Number(e.amount);
+          const recipient = Number(seat);
+          const dest = seatSquare(recipient);
           sound(sfx.cash);
           pop(0, `+${naira(amount)}`, "gain");
-          flashSeat(Number(seat), "gain");
+          sendCoins(dest === 0 ? -1 : 0, dest, "gain");
+          flashSeat(recipient, "gain");
           return say(
-            `Payday! ${who(seat)} ${Number(seat) === me ? "collect" : "collects"} ${naira(amount)}`,
+            `Payday! ${who(seat)} ${recipient === me ? "collect" : "collects"} ${naira(amount)}`,
           );
         }
         case "rent": {
           const amount = Number(e.amount);
           const space = Number(e.space);
+          const landlord = Number(e.to);
           sound(amount >= 200 ? sfx.penalty : sfx.cash);
           pop(space, `-${naira(amount)}`, "loss");
+          sendCoins(space, seatSquare(landlord), "gold");
           flashSeat(Number(e.from), "loss");
-          flashSeat(Number(e.to), "gain");
+          flashSeat(landlord, "gain");
           if (amount >= 200) setBumpKey((k) => k + 1);
           return say(
             Number(e.from) === me
@@ -141,10 +164,14 @@ export function usePlotsFeed(seats: SeatPublic[], me: number | null) {
           setSirenKey((k) => k + 1);
           later(reduce ? 0 : 200, () => pop(10, "Busted!", "siren"));
           return say(`${who(seat)} ${Number(seat) === me ? "go" : "goes"} to the Police Post`);
-        case "released":
+        case "released": {
+          const s = Number(seat);
           sound(sfx.special);
+          setReleasedSeat(s);
+          later(380, () => setReleasedSeat((cur) => (cur === s ? null : cur)));
           pop(10, "Free!", "gain");
-          return say(`${who(seat)} ${Number(seat) === me ? "are" : "is"} out of the Police Post`);
+          return say(`${who(seat)} ${s === me ? "are" : "is"} out of the Police Post`);
+        }
         case "bought": {
           const space = Number(e.space);
           const amount = Number(e.amount);
@@ -199,8 +226,10 @@ export function usePlotsFeed(seats: SeatPublic[], me: number | null) {
         case "ajo_paid": {
           const amount = Number(e.amount);
           const recipient = Number(seat);
+          const dest = seatSquare(recipient);
           sound(sfx.cash);
-          pop(seatSquare(recipient), `Ajo +${naira(amount)}`, "gold");
+          pop(dest, `Ajo +${naira(amount)}`, "gold");
+          sendCoins(-1, dest, "gold");
           flashSeat(recipient, "gain");
           return say(`Ajo payout! ${who(seat)} collected ${naira(amount)}`);
         }
@@ -212,10 +241,13 @@ export function usePlotsFeed(seats: SeatPublic[], me: number | null) {
         }
         case "express": {
           const fare = Number(e.fare ?? 0);
+          const to = Number(e.to);
+          const s = Number(seat);
           sound(sfx.swoosh);
           if (fare > 0) pop(Number(e.from), `-${naira(fare)}`, "info");
-          flashSeat(Number(seat), "loss");
-          return say(`${who(seat)} took express to ${nameOf(e.to)}`);
+          later(reduce ? 0 : 420, () => addRipple(to, s));
+          flashSeat(s, "loss");
+          return say(`${who(seat)} took express to ${nameOf(to)}`);
         }
         case "buyout_started":
           sound(sfx.gavel);
@@ -258,6 +290,7 @@ export function usePlotsFeed(seats: SeatPublic[], me: number | null) {
           const amount = Number(e.amount);
           sound(sfx.cash);
           pop(20, `+${naira(amount)}`, "gold");
+          sendCoins(-1, 20, "gold");
           flashSeat(Number(seat), "gain");
           return say(
             `Owambe! ${who(seat)} ${Number(seat) === me ? "collect" : "collects"} ${naira(amount)}`,
@@ -303,9 +336,10 @@ export function usePlotsFeed(seats: SeatPublic[], me: number | null) {
           }
         },
         event: happen,
-        hop: (seat) => {
+        hop: (seat, square, last) => {
           sound(sfx.hop);
           if (seat !== undefined) setMover(seat);
+          if (last && seat !== undefined && square !== undefined) addRipple(square, seat);
           setHopKey((k) => k + 1);
         },
         fly: (f) => {
@@ -349,6 +383,9 @@ export function usePlotsFeed(seats: SeatPublic[], me: number | null) {
     builtSpace,
     sirenKey,
     bumpKey,
+    releasedSeat,
+    ripples,
+    transfers,
     popups,
     cashFlash,
   };

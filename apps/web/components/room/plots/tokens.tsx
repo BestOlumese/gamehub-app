@@ -72,7 +72,7 @@ export function Token({ seat, size }: { seat: number; size?: number }) {
   return <TokenArt token={tokenOf(seat)} size={size} />;
 }
 
-/** A token by number (the lobby picker). */
+/** A token by number (the lobby picker and upright 2.5D tabletop standee). */
 export function TokenArt({ token, size }: { token: number; size?: number | undefined }) {
   return (
     <svg
@@ -85,16 +85,31 @@ export function TokenArt({ token, size }: { token: number; size?: number | undef
       <circle
         cx="12"
         cy="12"
-        r="11.5"
+        r="11.2"
         fill={colourOfToken(token)}
         stroke="#fff"
-        strokeWidth="1.2"
+        strokeWidth="1.4"
+      />
+      {/* Subtle 2.5D top sheen + bottom bevel rim */}
+      <path
+        d="M4.2 9.2A8.8 8.8 0 0 1 19.8 9.2"
+        fill="none"
+        stroke="rgb(255 255 255 / 0.38)"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
+      <path
+        d="M4.8 16.4A8.8 8.8 0 0 0 19.2 16.4"
+        fill="none"
+        stroke="rgb(16 24 20 / 0.2)"
+        strokeWidth="1.3"
+        strokeLinecap="round"
       />
       <path
         d={ICONS[token % 8]}
         fill="none"
         stroke="#fff"
-        strokeWidth="1.6"
+        strokeWidth="1.65"
         strokeLinecap="round"
         strokeLinejoin="round"
         transform="translate(2.4 2.4) scale(0.8)"

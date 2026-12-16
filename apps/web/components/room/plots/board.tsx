@@ -4,26 +4,22 @@ import { CITY_NAME, GROUP_COLOUR, naira, SPACES, type Space } from "@gamehub/eng
 import {
   Banknote,
   Briefcase,
-  BusFront,
   Bus,
+  BusFront,
   Droplet,
+  Landmark,
   MessageCircle,
   PartyPopper,
   Plane,
-  Landmark,
   Shield,
   Siren,
   TrainFront,
   Zap,
   type LucideIcon,
 } from "lucide-react";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { cellOf, tileCenter, tokenSpot, TRACKS } from "./geometry";
 import { Token, useSeatColour } from "./tokens";
-
-// Cream board, ink lines (decided with Best, Oct 2026; docs/11-design-system.md).
-const TILE = "#FFFDF7";
-const CORNER = "#F2E6CC";
 
 const ICON: Record<string, LucideIcon> = {
   "Danfo Park": Bus,
@@ -40,10 +36,38 @@ const ICON: Record<string, LucideIcon> = {
   Checkpoint: Siren,
 };
 
+/** Outer corner rounding applied directly to corner tiles so the board never uses overflow-hidden. */
+const CORNER_STYLE: Record<number, { radius: string; bg: string; badge: string }> = {
+  0: { radius: "rounded-br-[19px]", bg: "#EDF6F0", badge: "bg-brand-soft text-brand-strong" },
+  10: { radius: "rounded-bl-[19px]", bg: "#EFF3F5", badge: "bg-surface text-ink" },
+  20: { radius: "rounded-tl-[19px]", bg: "#FCF6E6", badge: "bg-accent-soft text-ink" },
+  30: { radius: "rounded-tr-[19px]", bg: "#FCF0EE", badge: "bg-danger-soft text-danger-strong" },
+};
+
 export type TileInfo = {
   owner: number | null;
   houses: number;
   mortgaged: boolean;
+};
+
+export type BoardPopup = {
+  id: number;
+  space: number;
+  text: string;
+  tone: "gain" | "loss" | "gold" | "siren" | "info";
+};
+
+export type BoardTransfer = {
+  id: number;
+  fromSpace: number;
+  toSpace: number;
+  tone: "gold" | "gain";
+};
+
+export type BoardRipple = {
+  id: number;
+  space: number;
+  colour: string;
 };
 
 /** Words for a tile, for screen readers and the plot card. */
@@ -62,48 +86,53 @@ const INNER: Record<string, string> = {
   right: "flex-row",
 };
 
+/** 2.5D architectural miniature bungalow with pitched roof, bright walls, and shadow. */
 function HouseSvg() {
   return (
     <svg
-      viewBox="0 0 20 20"
-      className="h-[82%] w-auto drop-shadow-[0_1px_1px_rgb(0_0_0/0.35)]"
+      viewBox="0 0 22 22"
+      className="h-[88%] w-auto drop-shadow-[0_1.5px_1.5px_rgb(16_24_20/0.38)]"
       aria-hidden="true"
     >
-      {/* Isometric 2.5D pitched-roof house */}
-      <polygon points="3,10 10,5 17,10 10,14" fill="#36c275" />
-      <polygon points="3,10 10,14 10,18.5 3,15" fill="#1d8a4e" />
-      <polygon points="10,14 17,10 17,15 10,18.5" fill="#125e34" />
+      <polygon points="3,10.5 11,4.5 19,10.5 11,14.2" fill="#2cc372" />
+      <polygon points="3,10.5 11,4.5 11,14.2" fill="#46d889" />
+      <polygon points="4.5,11 11,14.2 11,19.5 4.5,16.2" fill="#f5faf7" />
+      <polygon points="11,14.2 17.5,11 17.5,16.2 11,19.5" fill="#cfe0d6" />
+      <rect x="6.5" y="14.2" width="2.2" height="3.2" rx="0.4" fill="#185c37" />
       <polyline
-        points="3,10 10,5 17,10"
+        points="3,10.5 11,4.5 19,10.5"
         fill="none"
         stroke="#fff"
-        strokeWidth="1.1"
+        strokeWidth="1.15"
         strokeLinejoin="round"
       />
     </svg>
   );
 }
 
+/** 2.5D architectural hotel tower with stepped crown and glowing amber windows. */
 function HotelSvg() {
   return (
     <svg
-      viewBox="0 0 28 22"
-      className="h-[88%] w-auto drop-shadow-[0_1.5px_1.5px_rgb(0_0_0/0.4)]"
+      viewBox="0 0 30 24"
+      className="h-[92%] w-auto drop-shadow-[0_2px_2px_rgb(16_24_20/0.44)]"
       aria-hidden="true"
     >
-      {/* Isometric 2.5D hotel tower with subtle gold windows */}
-      <polygon points="4,7 14,2 24,7 14,11.5" fill="#ec5b4b" />
-      <polygon points="4,7 14,11.5 14,20 4,15.5" fill="#c0392b" />
-      <polygon points="14,11.5 24,7 24,15.5 14,20" fill="#892218" />
-      <rect x="6.5" y="10.5" width="2" height="2" rx="0.4" fill="#fde68a" />
-      <rect x="10" y="12.2" width="2" height="2" rx="0.4" fill="#fde68a" />
-      <rect x="16.5" y="12" width="2" height="2" rx="0.4" fill="#f59e0b" />
-      <rect x="20" y="10.2" width="2" height="2" rx="0.4" fill="#f59e0b" />
+      <polygon points="4,7.5 15,2 26,7.5 15,12" fill="#f06556" />
+      <polygon points="4,7.5 15,2 15,12" fill="#f58376" />
+      <polygon points="4.5,7.8 15,12 15,21.5 4.5,17" fill="#d03d2e" />
+      <polygon points="15,12 25.5,7.8 25.5,17 15,21.5" fill="#9a261b" />
+      <rect x="7" y="11" width="2.2" height="2.2" rx="0.4" fill="#fef08a" />
+      <rect x="10.8" y="12.8" width="2.2" height="2.2" rx="0.4" fill="#fef08a" />
+      <rect x="7" y="14.5" width="2.2" height="2.2" rx="0.4" fill="#fde047" />
+      <rect x="17.2" y="12.6" width="2.2" height="2.2" rx="0.4" fill="#f59e0b" />
+      <rect x="21" y="10.8" width="2.2" height="2.2" rx="0.4" fill="#f59e0b" />
+      <rect x="17.2" y="16" width="2.2" height="2.2" rx="0.4" fill="#d97706" />
       <polyline
-        points="4,7 14,2 24,7"
+        points="4,7.5 15,2 26,7.5"
         fill="none"
         stroke="#fff"
-        strokeWidth="1.1"
+        strokeWidth="1.15"
         strokeLinejoin="round"
       />
     </svg>
@@ -159,6 +188,7 @@ function Tile({
   const Icon = ICON[sp.name];
   const vertical = side === "left" || side === "right";
   const owned = info.owner !== null;
+  const corner = CORNER_STYLE[space];
   const label = `${describeSpace(sp)}${owned ? `, owned` : ""}${info.houses === 5 ? ", hotel" : info.houses ? `, ${info.houses} houses` : ""}${info.mortgaged ? ", mortgaged" : ""}`;
 
   return (
@@ -169,62 +199,87 @@ function Tile({
       style={{
         gridRow: row + 1,
         gridColumn: col + 1,
-        background: side === "corner" ? CORNER : TILE,
+        background: corner ? corner.bg : "#FFFFFF",
         ...(info.mortgaged
           ? {
               backgroundImage:
-                "linear-gradient(to top right, transparent calc(50% - 0.6px), rgba(26,28,32,.35) 50%, transparent calc(50% + 0.6px))",
+                "linear-gradient(to top right, transparent calc(50% - 0.6px), rgba(22,33,28,.32) 50%, transparent calc(50% + 0.6px))",
             }
           : {}),
       }}
-      className={`relative flex min-h-0 min-w-0 overflow-hidden border-[0.5px] border-ink/15 text-ink transition-shadow hover:z-10 hover:shadow-[inset_0_0_0_1.5px_rgb(16_20_24/0.22)] ${side === "corner" ? "flex-col items-center justify-center shadow-[inset_0_1px_0_rgb(255_255_255/0.7)]" : INNER[side]} ${highlight ? "z-10 outline-2 -outline-offset-2 outline-accent" : ""} ${claimed ? "plots-claim-flash z-10" : ""} ${info.mortgaged ? "opacity-60" : ""}`}
+      className={`plots-tile relative flex min-h-0 min-w-0 border-[0.5px] border-[#d4dfd7] text-ink ${corner ? `${corner.radius} flex-col items-center justify-center shadow-[inset_0_1px_0_rgb(255_255_255/0.9)]` : INNER[side]} ${highlight ? "plots-active-tile" : ""} ${claimed ? "plots-claim-flash z-10" : ""} ${info.mortgaged ? "opacity-60" : ""}`}
     >
       {sp.kind === "plot" ? (
         <>
-          {/* Group colour band, with 2.5D isometric houses on it; the owner's colour just inside. */}
+          {/* Inlaid enamel group colour band with subtle sheen and 2.5D miniature buildings */}
           <span
-            className={`relative shrink-0 shadow-[inset_0_-1px_0_rgb(0_0_0/0.15)] ${vertical ? "h-full w-[27%]" : "h-[27%] w-full"}`}
-            style={{ background: GROUP_COLOUR[sp.group] }}
+            className={`relative shrink-0 ${vertical ? "h-full w-[27%]" : "h-[27%] w-full"}`}
+            style={{
+              background: GROUP_COLOUR[sp.group],
+              boxShadow:
+                "inset 0 1px 0 rgb(255 255 255 / 0.28), inset 0 -1px 0 rgb(16 24 20 / 0.16)",
+            }}
           >
             <Houses n={info.houses} vertical={vertical} pop={justBuilt} />
           </span>
           {owned ? (
             <span
-              className={`shrink-0 ${vertical ? "h-full w-[7%]" : "h-[7%] w-full"}`}
+              className={`shrink-0 ${vertical ? "h-full w-[6.5%]" : "h-[6.5%] w-full"}`}
               style={{ background: seatColour(info.owner as number) }}
               aria-hidden="true"
             />
           ) : null}
-          <span className="flex min-h-0 min-w-0 flex-1 flex-col items-center justify-center gap-[1cqw] px-px leading-none">
-            <span className="hidden max-w-full truncate text-[1.45cqw] font-semibold @min-[480px]:block">
+          <span className="flex min-h-0 min-w-0 flex-1 flex-col items-center justify-center gap-[0.9cqw] px-px leading-none">
+            <span className="hidden max-w-full truncate text-[1.4cqw] font-semibold text-ink @min-[480px]:block">
               {sp.name}
             </span>
-            <span className="rounded-[2px] bg-ink/85 px-[max(3px,0.6cqw)] py-[0.15cqw] text-[max(6.5px,1.5cqw)] font-bold tracking-[0.06em] text-white">
+            <span className="rounded-[3px] bg-[#16211c]/88 px-[max(3px,0.55cqw)] py-[0.18cqw] text-[max(6.5px,1.42cqw)] font-bold tracking-[0.06em] text-white">
               {sp.city}
             </span>
-            <span className="text-[max(6.5px,1.45cqw)] font-semibold text-ink-2 tabular-nums">
+            <span className="text-[max(6.5px,1.42cqw)] font-semibold text-ink-2 tabular-nums">
               {naira(sp.price).replace("₦", "")}
             </span>
           </span>
         </>
+      ) : space === 10 ? (
+        /* Signature Police Post corner: inner barred cell box (top-right) + visiting lane (left) + bottom label */
+        <span className="relative flex size-full items-end justify-center pb-[0.55cqw]">
+          <span
+            aria-hidden="true"
+            className="absolute top-[8%] right-[8%] flex h-[56%] w-[56%] flex-col items-center justify-center rounded-[4px] border border-[#96a6b0] bg-[#e3eaee]/90 shadow-[inset_0_1px_2px_rgb(16_24_20/0.12)]"
+            style={{
+              backgroundImage:
+                "repeating-linear-gradient(90deg, transparent, transparent 22%, rgb(58 72 82 / 0.22) 22%, rgb(58 72 82 / 0.22) 28%)",
+            }}
+          >
+            <Shield className="size-[2.5cqw] text-[#3a4a55]" />
+          </span>
+          <span className="max-w-full truncate text-[max(6.5px,1.35cqw)] font-bold text-ink">
+            Police
+          </span>
+        </span>
       ) : (
-        <span className="flex min-h-0 flex-1 flex-col items-center justify-center gap-[0.6cqw] px-px leading-none">
+        <span className="flex min-h-0 flex-1 flex-col items-center justify-center gap-[0.55cqw] px-px leading-none">
           {Icon ? (
-            <Icon
-              aria-hidden="true"
-              className={side === "corner" ? "size-[4.2cqw]" : "size-[2.8cqw]"}
-              style={{ color: owned ? seatColour(info.owner as number) : undefined }}
-            />
+            <span
+              className={`flex items-center justify-center ${corner ? `rounded-full p-[0.7cqw] shadow-xs ${corner.badge}` : ""}`}
+            >
+              <Icon
+                aria-hidden="true"
+                className={side === "corner" ? "size-[3.4cqw]" : "size-[2.7cqw]"}
+                style={{ color: owned ? seatColour(info.owner as number) : undefined }}
+              />
+            </span>
           ) : sp.kind === "tax" ? (
-            <Landmark aria-hidden="true" className="size-[2.8cqw]" />
+            <Landmark aria-hidden="true" className="size-[2.7cqw] text-ink-2" />
           ) : null}
           <span
-            className={`max-w-full truncate font-semibold ${side === "corner" ? "text-[max(7px,1.6cqw)]" : "hidden text-[1.35cqw] @min-[480px]:block"}`}
+            className={`max-w-full truncate font-semibold ${side === "corner" ? "text-[max(7px,1.5cqw)] font-bold text-ink" : "hidden text-[1.32cqw] text-ink @min-[480px]:block"}`}
           >
             {sp.name}
           </span>
           {sp.kind === "tax" ? (
-            <span className="text-[max(6.5px,1.45cqw)] font-semibold text-ink-2">
+            <span className="text-[max(6.5px,1.42cqw)] font-semibold text-ink-2 tabular-nums">
               {naira(sp.amount).replace("₦", "")}
             </span>
           ) : null}
@@ -234,32 +289,52 @@ function Tile({
   );
 }
 
-export type BoardPopup = {
-  id: number;
-  space: number;
-  text: string;
-  tone: "gain" | "loss" | "gold" | "siren" | "info";
-};
-
 const POPUP_STYLE: Record<BoardPopup["tone"], string> = {
   gain: "bg-brand text-white border-brand-strong",
   loss: "bg-danger-strong text-white border-danger-strong",
-  gold: "bg-accent text-ink border-[#b98015]",
+  gold: "bg-accent text-ink border-[#c48d16]",
   siren: "bg-ink text-white border-danger",
-  info: "bg-surface text-ink border-line",
+  info: "bg-surface text-ink border-[#cdd8d0]",
 };
+
+function JailBarsSvg({ anim }: { anim: "drop" | "lift" }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`pointer-events-none absolute inset-0 overflow-hidden rounded-full ${anim === "drop" ? "plots-bars-drop" : "plots-bars-lift"}`}
+    >
+      <svg viewBox="0 0 24 24" className="block size-full">
+        <circle cx="12" cy="12" r="11" fill="rgb(16 24 20 / 0.28)" />
+        <path
+          d="M7.2 3v18M12 2v20M16.8 3v18M4 8.5h16M4 15.5h16"
+          stroke="#101814"
+          strokeWidth="1.75"
+          strokeLinecap="round"
+        />
+        <path
+          d="M7.8 3.5v17M12.6 2.5v19M17.4 3.5v17"
+          stroke="rgb(255 255 255 / 0.35)"
+          strokeWidth="0.6"
+          strokeLinecap="round"
+        />
+      </svg>
+    </span>
+  );
+}
 
 type Props = {
   tiles: TileInfo[];
   /** Token square per seat (bankrupt players left out). */
   pos: Array<number | null>;
-  /** Per seat: detained attempts (non-null = behind bars at Police Post). */
+  /** Per seat: detained attempts (non-null = behind bars inside Police Post cell). */
   detained?: Array<number | null>;
-  /** The tile to ring (where the player on turn stands). */
+  /** Seat just released from Police Post (plays sliding-up bars animation). */
+  releasedSeat?: number | null;
+  /** The tile to highlight with a breathing spotlight (active player's tile). */
   highlight: number | null;
-  /** The seat whose token is lifted (moving now). */
+  /** The seat whose token is moving now. */
   mover: number | null;
-  /** Increments per hop so the moving token plays a crisp bounce arc each square. */
+  /** Increments per hop so the moving token plays a squash-and-stretch arc each square. */
   hopKey?: number;
   /** Seat currently sweeping across the board (Express flight or Police Post arrest). */
   flying?: { seat: number; kind: "express" | "police" } | null;
@@ -269,22 +344,27 @@ type Props = {
   builtSpace?: number | null;
   /** Flashes red/blue siren ring around board during Police Post arrest. */
   sirenKey?: number;
-  /** Triggers subtle board thump on huge rent hit. */
+  /** Triggers subtle board thump on heavy rent or bankruptcy. */
   bumpKey?: number;
-  /** Floating money/event pills positioned over specific tiles. */
+  /** Expanding ripple rings on recently stepped tiles. */
+  ripples?: BoardRipple[];
+  /** Animated coin trails arcing between tiles on rent, Payday, Owambe, and Ajo payouts. */
+  transfers?: BoardTransfer[];
+  /** Floating money/event pills anchored to tile centres. */
   popups?: BoardPopup[];
-  /** Desktop-only subtle 2.5D tabletop tilt. */
-  tilted?: boolean;
+  /** Tilt mode: "auto" (desktop 2.5D, phone flat), "2.5d" (tilted everywhere), "flat" (flat everywhere). */
+  tiltMode?: "auto" | "2.5d" | "flat";
   onTile: (space: number) => void;
   /** The centre panel. */
   children: ReactNode;
 };
 
-/** The whole board, always on screen: 40 tiles round a centre panel framed in Ankara. */
+/** The whole Naija Plots board: studio white/sage 2.5D tabletop with thick slab edge and upright pieces. */
 export function PlotsBoard({
   tiles,
   pos,
   detained,
+  releasedSeat = null,
   highlight,
   mover,
   hopKey = 0,
@@ -293,27 +373,41 @@ export function PlotsBoard({
   builtSpace = null,
   sirenKey = 0,
   bumpKey = 0,
+  ripples = [],
+  transfers = [],
   popups = [],
-  tilted = false,
+  tiltMode = "auto",
   onTile,
   children,
 }: Props) {
-  // Group tokens by square so several fan out.
-  const bySquare = new Map<number, number[]>();
+  // Group tokens by (square, inCell) so detained players fan inside the Police Post cell and visitors outside.
+  const bySlot = new Map<string, { sq: number; inCell: boolean; seats: number[] }>();
   pos.forEach((sq, seat) => {
     if (sq === null) return;
-    bySquare.set(sq, [...(bySquare.get(sq) ?? []), seat]);
+    const inCell = sq === 10 && detained?.[seat] !== null && detained?.[seat] !== undefined;
+    const key = `${sq}-${inCell ? "c" : "v"}`;
+    const slot = bySlot.get(key) ?? { sq, inCell, seats: [] };
+    slot.seats.push(seat);
+    bySlot.set(key, slot);
   });
+
+  const stageTiltClass =
+    tiltMode === "2.5d" ? "plots-tilt-on" : tiltMode === "auto" ? "plots-tilt-auto" : "";
   const thumpClass = bumpKey > 0 ? (bumpKey % 2 === 1 ? "plots-thump-a" : "plots-thump-b") : "";
+
   return (
     <div
-      className={`@container relative aspect-square w-full select-none ${tilted ? "plots-stage-tilt" : ""} ${thumpClass}`}
+      className={`plots-stage @container relative aspect-square w-full select-none ${stageTiltClass} ${thumpClass}`}
     >
-      <div
-        className={`plots-board-frame relative size-full rounded-card transition-[transform,box-shadow] duration-300 ease-standard ${tilted ? "plots-board-tilted" : ""}`}
-      >
+      <div className="plots-board relative size-full rounded-[20px]">
+        {/* Grounded ambient shadow beneath the 2.5D tabletop slab */}
+        <span aria-hidden="true" className="plots-board-shadow" />
+        {/* Physical 3D bottom slab edge visible in 2.5D tilt */}
+        <span aria-hidden="true" className="plots-board-slab" />
+
+        {/* Main 11×11 board grid — deliberately NO overflow-hidden so 3D dice, standees & cards never clip */}
         <div
-          className="grid size-full overflow-hidden rounded-card border border-ink/25 bg-[#e6dac0]"
+          className="plots-preserve grid size-full rounded-[20px] border border-[#c3d1c8] bg-[#e5ede7] shadow-[inset_0_1px_0_rgb(255_255_255/0.85)]"
           style={{ gridTemplateColumns: TRACKS, gridTemplateRows: TRACKS }}
         >
           {SPACES.map((_, i) => (
@@ -327,11 +421,17 @@ export function PlotsBoard({
               onTap={onTile}
             />
           ))}
+          {/* Refined sage-Ankara framed studio centre matte (preserve-3d, no overflow-hidden) */}
           <div
-            className="bg-ankara p-[2.6cqw]"
-            style={{ gridRow: "2 / 11", gridColumn: "2 / 11", backgroundSize: "4cqw 4cqw" }}
+            className="plots-preserve relative p-[2.1cqw]"
+            style={{ gridRow: "2 / 11", gridColumn: "2 / 11" }}
           >
-            <div className="flex size-full min-h-0 flex-col items-center justify-center gap-[1.4cqw] overflow-hidden rounded-[1.4cqw] bg-[#F7F1E3] p-[2.2cqw] text-center shadow-[inset_0_2px_6px_rgb(16_20_24/0.08)]">
+            <div
+              aria-hidden="true"
+              className="bg-ankara pointer-events-none absolute inset-0 rounded-[1.2cqw] bg-[#dfe9e2] opacity-55"
+              style={{ backgroundSize: "3.6cqw 3.6cqw" }}
+            />
+            <div className="plots-preserve relative flex size-full min-h-0 flex-col items-center justify-center gap-[1.35cqw] rounded-[1.6cqw] border border-[#d0dcd4] bg-[#F7FAF8] p-[2.2cqw] text-center shadow-[inset_0_2px_8px_rgb(16_24_20/0.06)]">
               {children}
             </div>
           </div>
@@ -342,71 +442,108 @@ export function PlotsBoard({
           <span
             key={`siren-${sirenKey}`}
             aria-hidden="true"
-            className="plots-siren pointer-events-none absolute inset-0 z-30 rounded-card"
+            className="plots-siren pointer-events-none absolute inset-0 z-30 rounded-[20px]"
+            style={{ transform: "translateZ(8px)" }}
           />
         ) : null}
 
-        {/* Tokens: 2.5D piece with soft ground shadow, arc bounce on hops, flight arc on Express/Police, and bars when detained. */}
-        {[...bySquare.entries()].flatMap(([sq, seats]) =>
+        {/* Landing ripple rings flat on the board plane */}
+        {ripples.map((r) => {
+          const at = tileCenter(r.space);
+          return (
+            <span
+              key={r.id}
+              aria-hidden="true"
+              className="plots-ripple pointer-events-none absolute z-15 rounded-full border-2"
+              style={{
+                left: `${at.x}%`,
+                top: `${at.y}%`,
+                width: "max(18px, 4.4cqw)",
+                height: "max(18px, 4.4cqw)",
+                borderColor: r.colour,
+              }}
+            />
+          );
+        })}
+
+        {/* Upright 3D pawn standees: flat ground shadow + counter-tilted piece with pedestal rim */}
+        {[...bySlot.values()].flatMap(({ sq, inCell, seats }) =>
           seats.map((seat, k) => {
-            const at = tokenSpot(sq, k, seats.length);
+            const at = tokenSpot(sq, k, seats.length, inCell);
             const isFly = flying?.seat === seat;
             const isHop = !isFly && mover === seat && hopKey > 0;
-            const inBars = sq === 10 && detained?.[seat] !== null && detained?.[seat] !== undefined;
+            const showLiftBars = !inCell && releasedSeat === seat && sq === 10;
             return (
               <span
                 key={seat}
-                className={`pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-1/2 transition-[left,top] ease-out motion-reduce:transition-none ${isFly ? "duration-[440ms]" : "duration-[85ms]"}`}
+                className={`plots-preserve pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-1/2 transition-[left,top] ease-out motion-reduce:transition-none ${isFly ? "duration-[440ms]" : "duration-[85ms]"}`}
                 style={{
                   left: `${at.x}%`,
                   top: `${at.y}%`,
-                  width: "max(14px, 3.6cqw)",
-                  height: "max(14px, 3.6cqw)",
+                  width: "max(15px, 3.8cqw)",
+                  height: "max(15px, 3.8cqw)",
                 }}
               >
-                {/* Ground shadow */}
+                {/* Ground shadow on the board plane */}
                 <span
                   key={isHop ? `sh-${hopKey}` : "sh"}
                   aria-hidden="true"
-                  className={`absolute inset-x-[12%] -bottom-[14%] h-[28%] rounded-full bg-ink/30 blur-[1px] ${isHop ? "plots-hop-shadow" : isFly ? "scale-50 opacity-15" : ""}`}
+                  className={`absolute inset-x-[10%] -bottom-[10%] h-[30%] rounded-full bg-[#101814]/32 blur-[1.2px] ${isHop ? "plots-hop-shadow" : isFly ? "scale-50 opacity-15" : ""}`}
+                  style={{ transform: "translateZ(1px)" }}
                 />
-                {/* Token disc */}
-                <span
-                  key={isFly ? `fly-${flying.kind}-${sq}` : isHop ? `hop-${hopKey}` : "idle"}
-                  className={`relative block size-full ${isFly ? "plots-fly" : isHop ? "plots-hop" : ""}`}
-                  style={{
-                    filter: isFly
-                      ? flying.kind === "police"
-                        ? "drop-shadow(0 5px 5px rgb(220 76 62 / 0.55))"
-                        : "drop-shadow(0 5px 5px rgb(10 123 76 / 0.45))"
-                      : mover === seat
-                        ? "drop-shadow(0 3px 3px rgb(16 20 24 / 0.35))"
-                        : "drop-shadow(0 1.5px 1.5px rgb(16 20 24 / 0.25))",
-                  }}
-                >
-                  <Token seat={seat} />
-                  {inBars ? (
-                    <svg
-                      viewBox="0 0 24 24"
-                      className="pointer-events-none absolute inset-0 size-full"
-                      aria-hidden="true"
-                    >
-                      <circle cx="12" cy="12" r="11" fill="rgb(16 20 24 / 0.28)" />
-                      <path
-                        d="M7.5 3.5v17M12 2.2v19.6M16.5 3.5v17"
-                        stroke="#101418"
-                        strokeWidth="1.8"
-                        strokeLinecap="round"
-                      />
-                    </svg>
-                  ) : null}
+                {/* Upright counter-tilted standee wrapper */}
+                <span className="plots-standee relative block size-full">
+                  <span
+                    key={isFly ? `fly-${flying.kind}-${sq}` : isHop ? `hop-${hopKey}` : "idle"}
+                    className={`relative block size-full rounded-full ${isFly ? "plots-fly" : isHop ? "plots-hop" : ""}`}
+                    style={{
+                      boxShadow: "0 2.5px 0 rgb(16 24 20 / 0.34)",
+                      filter: isFly
+                        ? flying.kind === "police"
+                          ? "drop-shadow(0 6px 6px rgb(220 76 62 / 0.55))"
+                          : "drop-shadow(0 6px 6px rgb(10 123 76 / 0.48))"
+                        : mover === seat
+                          ? "drop-shadow(0 3px 3px rgb(16 24 20 / 0.36))"
+                          : "drop-shadow(0 1.5px 2px rgb(16 24 20 / 0.24))",
+                    }}
+                  >
+                    <Token seat={seat} />
+                    {inCell ? <JailBarsSvg anim="drop" /> : null}
+                    {showLiftBars ? <JailBarsSvg anim="lift" /> : null}
+                  </span>
                 </span>
               </span>
             );
           }),
         )}
 
-        {/* Floating money & event popups anchored to exact tile coordinates */}
+        {/* Animated naira coin trails arcing between payer and receiver */}
+        {transfers.flatMap((t) => {
+          const from = tileCenter(t.fromSpace);
+          const to = tileCenter(t.toSpace);
+          return [0, 1, 2, 3].map((i) => (
+            <span
+              key={`${t.id}-${i}`}
+              aria-hidden="true"
+              className={`plots-coin pointer-events-none absolute z-30 flex items-center justify-center rounded-full border text-[8px] font-black shadow-sm ${t.tone === "gold" ? "border-[#c48d16] bg-accent text-ink" : "border-brand-strong bg-brand text-white"}`}
+              style={
+                {
+                  width: "max(13px, 2.6cqw)",
+                  height: "max(13px, 2.6cqw)",
+                  "--fx": `${from.x}%`,
+                  "--fy": `${from.y}%`,
+                  "--tx": `${to.x}%`,
+                  "--ty": `${to.y}%`,
+                  animationDelay: `${i * 65}ms`,
+                } as CSSProperties
+              }
+            >
+              ₦
+            </span>
+          ));
+        })}
+
+        {/* Floating money & event pills anchored to exact tile coordinates */}
         {popups.map((p) => {
           const at = tileCenter(p.space);
           return (

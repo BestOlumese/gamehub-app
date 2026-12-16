@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { tileCenter } from "./geometry";
+import { tileCenter, tokenSpot } from "./geometry";
 import { hopPath, PlotsPlayback } from "./playback";
 
 describe("Naija Plots playback", () => {
@@ -10,14 +10,14 @@ describe("Naija Plots playback", () => {
 
   it("plays from the position before the burst: dice, hops, the Police Post, then the snapshot", () => {
     const boards: Array<number[] | null> = [];
-    const hops: Array<number | undefined> = [];
+    const hops: Array<[number | undefined, number | undefined, boolean | undefined]> = [];
     const flights: Array<{ seat: number; kind: "express" | "police" } | null> = [];
     const queue: Array<() => void> = [];
     const pb = new PlotsPlayback({
       board: (b) => boards.push(b),
       dice: () => {},
       event: () => {},
-      hop: (s) => hops.push(s),
+      hop: (s, sq, last) => hops.push([s, sq, last]),
       fly: (f) => flights.push(f),
       wait: (_ms, fn) => queue.push(fn),
     });
@@ -31,7 +31,11 @@ describe("Naija Plots playback", () => {
     );
     while (queue.length) queue.shift()?.();
     expect(boards.filter(Boolean).map((b) => b?.[0])).toEqual([27, 28, 29, 30, 10]);
-    expect(hops).toEqual([0, 0, 0]);
+    expect(hops).toEqual([
+      [0, 28, false],
+      [0, 29, false],
+      [0, 30, true],
+    ]);
     expect(flights).toEqual([{ seat: 0, kind: "police" }, null]);
     expect(boards.at(-1)).toBeNull();
     expect(pb.busy).toBe(false);
@@ -56,7 +60,7 @@ describe("Naija Plots playback", () => {
     expect(pb.busy).toBe(false);
   });
 
-  it("computes valid board percentage centres for all 40 tiles", () => {
+  it("computes valid board percentage centres and separates Police Post cell vs visiting spots", () => {
     for (let space = 0; space < 40; space++) {
       const c = tileCenter(space);
       expect(c.x).toBeGreaterThan(0);
@@ -64,9 +68,15 @@ describe("Naija Plots playback", () => {
       expect(c.y).toBeGreaterThan(0);
       expect(c.y).toBeLessThan(100);
     }
+    expect(tileCenter(-1)).toEqual({ x: 50, y: 50 });
     expect(tileCenter(0).x).toBeGreaterThan(90);
     expect(tileCenter(0).y).toBeGreaterThan(90);
     expect(tileCenter(10).x).toBeLessThan(10);
     expect(tileCenter(10).y).toBeGreaterThan(90);
+
+    const cell = tokenSpot(10, 0, 1, true);
+    const visiting = tokenSpot(10, 0, 1, false);
+    expect(cell.x).toBeGreaterThan(visiting.x);
+    expect(cell.y).toBeLessThan(visiting.y);
   });
 });

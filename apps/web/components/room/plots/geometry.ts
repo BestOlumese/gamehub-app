@@ -27,8 +27,9 @@ const span = (i: number) => {
   return { start: (start / UNITS) * 100, size: (size / UNITS) * 100 };
 };
 
-/** Centre point of a tile, in % of the board, for floating money/event popups. */
+/** Centre point of a tile (or `-1` for board centre), in % of the board, for popups & coins. */
 export function tileCenter(space: number): { x: number; y: number } {
+  if (space < 0) return { x: 50, y: 50 };
   const { row, col } = cellOf(space);
   const r = span(row);
   const c = span(col);
@@ -38,8 +39,15 @@ export function tileCenter(space: number): { x: number; y: number } {
 /**
  * Where token `k` of `n` on this space sits, in % of the board: on the line between the tile and
  * the centre (so the tile's words stay readable), several in a row along it, a second row inside.
+ * On Police Post (space 10), detained players stand inside the inner cell quadrant while visitors
+ * stand along the outer visiting lane.
  */
-export function tokenSpot(space: number, k: number, n: number): { x: number; y: number } {
+export function tokenSpot(
+  space: number,
+  k: number,
+  n: number,
+  detained = false,
+): { x: number; y: number } {
   const { row, col, side } = cellOf(space);
   const r = span(row);
   const c = span(col);
@@ -50,6 +58,20 @@ export function tokenSpot(space: number, k: number, n: number): { x: number; y: 
   const inRow = Math.min(perRow, n - j * perRow);
   const along = (i - (inRow - 1) / 2) * step;
   const inward = j * step;
+  if (space === 10) {
+    if (detained) {
+      // Inside the inner top-right barred cell box of Police Post.
+      return {
+        x: c.start + c.size * 0.68 + along * 0.72,
+        y: r.start + r.size * 0.34 + inward * 0.72,
+      };
+    }
+    // Outside the cell along the left visiting lane (clear of the bottom "Police" label).
+    return {
+      x: c.start + c.size * 0.22 + inward * 0.55,
+      y: r.start + r.size * 0.44 + along * 0.72,
+    };
+  }
   switch (side) {
     case "bottom":
       return { x: c.start + c.size / 2 + along, y: r.start - inward };

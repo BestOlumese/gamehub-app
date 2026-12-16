@@ -198,13 +198,120 @@
   background-color: color-mix(in oklab, var(--g, var(--color-brand)) 8%, var(--color-paper));
 }
 
-/* ── Naija Plots 2.5D tabletop depth & animations ── */
+/* ── Naija Plots true 2.5D tabletop depth & animations ── */
+.plots-stage {
+  --plots-tilt: 0deg;
+  --plots-slab: 0;
+  perspective: 1150px;
+}
+
+.plots-tilt-on {
+  --plots-tilt: 10deg;
+  --plots-slab: 1;
+}
+
+@media (min-width: 768px) {
+  .plots-tilt-auto,
+  .plots-tilt-on {
+    --plots-tilt: 15deg;
+    --plots-slab: 1;
+  }
+}
+
+.plots-preserve {
+  transform-style: preserve-3d;
+}
+
+.plots-board {
+  transform-style: preserve-3d;
+  transform: rotateX(var(--plots-tilt));
+  transform-origin: center 54%;
+  transition: transform 340ms var(--ease-standard);
+}
+
+.plots-board-slab {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  top: calc(100% - 1px);
+  height: 26px;
+  border-radius: 0 0 16px 16px;
+  background: linear-gradient(180deg, #cfdcd3 0%, #b1c2b7 52%, #8fa396 100%);
+  border-bottom: 1.5px solid #748a7c;
+  transform-origin: top center;
+  transform: rotateX(-90deg);
+  opacity: var(--plots-slab);
+  transition: opacity 260ms ease;
+  pointer-events: none;
+}
+
+.plots-board-shadow {
+  position: absolute;
+  inset: 6px 4px -10px 4px;
+  border-radius: 22px;
+  background: radial-gradient(
+    ellipse at center,
+    rgb(16 24 20 / 0.22) 0%,
+    rgb(16 24 20 / 0.08) 62%,
+    transparent 100%
+  );
+  transform: translateZ(-16px);
+  filter: blur(11px);
+  opacity: calc(0.45 + var(--plots-slab) * 0.55);
+  transition: opacity 260ms ease;
+  pointer-events: none;
+}
+
+.plots-tile {
+  transition:
+    transform 170ms var(--ease-standard),
+    box-shadow 170ms var(--ease-standard);
+}
+
+.plots-tile:hover,
+.plots-tile:focus-visible {
+  z-index: 15;
+  transform: translateZ(6px);
+  box-shadow:
+    0 6px 14px -4px rgb(16 24 20 / 0.2),
+    inset 0 0 0 1.5px var(--color-brand);
+}
+
+@keyframes plots-spotlight {
+  0%,
+  100% {
+    box-shadow:
+      inset 0 0 0 2px var(--color-accent),
+      0 0 0 0 rgb(232 176 33 / 0.32);
+  }
+  50% {
+    box-shadow:
+      inset 0 0 0 2.5px var(--color-accent),
+      0 0 10px 1px rgb(232 176 33 / 0.38);
+  }
+}
+
+.plots-active-tile {
+  z-index: 12;
+  animation: plots-spotlight 2s ease-in-out infinite;
+}
+
+.plots-standee {
+  transform-style: preserve-3d;
+  transform-origin: center 88%;
+  transform: translateZ(3px) rotateX(calc(var(--plots-tilt) * -1));
+  transition: transform 340ms var(--ease-standard);
+}
+
 @keyframes plots-hop {
   0% {
-    transform: translateY(0) scale(1);
+    transform: translateY(0) scaleX(1.12) scaleY(0.88);
   }
-  45% {
-    transform: translateY(-48%) scale(1.16);
+  42% {
+    transform: translateY(-56%) scaleX(0.92) scaleY(1.14);
+  }
+  84% {
+    transform: translateY(4%) scaleX(1.08) scaleY(0.92);
   }
   100% {
     transform: translateY(0) scale(1);
@@ -214,11 +321,11 @@
 @keyframes plots-hop-shadow {
   0%,
   100% {
-    transform: scale(1);
-    opacity: 0.32;
+    transform: translateZ(1px) scale(1);
+    opacity: 0.34;
   }
-  45% {
-    transform: scale(0.55);
+  42% {
+    transform: translateZ(1px) scale(0.5);
     opacity: 0.14;
   }
 }
@@ -228,20 +335,57 @@
     transform: translateY(0) scale(1);
   }
   45% {
-    transform: translateY(-105%) scale(1.34);
+    transform: translateY(-115%) scale(1.36);
   }
   100% {
     transform: translateY(0) scale(1);
   }
 }
 
+@keyframes plots-ripple {
+  0% {
+    transform: translate(-50%, -50%) translateZ(1.5px) scale(0.35);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate(-50%, -50%) translateZ(1.5px) scale(2.15);
+    opacity: 0;
+  }
+}
+
+@keyframes plots-bars-drop {
+  0% {
+    transform: translateY(-115%);
+    opacity: 0.2;
+  }
+  72% {
+    transform: translateY(6%);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes plots-bars-lift {
+  0% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-120%);
+    opacity: 0;
+  }
+}
+
 @keyframes plots-build-pop {
   0% {
-    transform: translateY(-75%) scale(0.45);
+    transform: translateY(-85%) scale(0.4);
     opacity: 0;
   }
   65% {
-    transform: translateY(6%) scale(1.14);
+    transform: translateY(6%) scale(1.16);
     opacity: 1;
   }
   100% {
@@ -269,29 +413,65 @@
   }
   20%,
   60% {
-    box-shadow: inset 0 0 0 5px rgb(220 76 62 / 0.85);
+    box-shadow:
+      inset 0 0 0 5px rgb(220 76 62 / 0.88),
+      0 0 22px rgb(220 76 62 / 0.35);
   }
   40%,
   80% {
-    box-shadow: inset 0 0 0 5px rgb(37 99 235 / 0.85);
+    box-shadow:
+      inset 0 0 0 5px rgb(37 99 235 / 0.88),
+      0 0 22px rgb(37 99 235 / 0.35);
   }
 }
 
 @keyframes plots-float-up {
   0% {
-    transform: translate(-50%, -20%) scale(0.75);
+    transform: translate(-50%, -15%) translateZ(28px) rotateX(calc(var(--plots-tilt) * -1))
+      scale(0.74);
     opacity: 0;
   }
   18% {
-    transform: translate(-50%, -75%) scale(1.06);
+    transform: translate(-50%, -75%) translateZ(34px) rotateX(calc(var(--plots-tilt) * -1))
+      scale(1.06);
     opacity: 1;
   }
   75% {
-    transform: translate(-50%, -125%) scale(1);
+    transform: translate(-50%, -130%) translateZ(38px) rotateX(calc(var(--plots-tilt) * -1))
+      scale(1);
     opacity: 1;
   }
   100% {
-    transform: translate(-50%, -170%) scale(0.95);
+    transform: translate(-50%, -175%) translateZ(42px) rotateX(calc(var(--plots-tilt) * -1))
+      scale(0.95);
+    opacity: 0;
+  }
+}
+
+@keyframes plots-coin-fly {
+  0% {
+    left: var(--fx);
+    top: var(--fy);
+    transform: translate(-50%, -50%) translateZ(20px) rotateX(calc(var(--plots-tilt) * -1))
+      scale(0.55);
+    opacity: 0;
+  }
+  16% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(-50%, -95%) translateZ(48px) rotateX(calc(var(--plots-tilt) * -1))
+      scale(1.18);
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    left: var(--tx);
+    top: var(--ty);
+    transform: translate(-50%, -50%) translateZ(24px) rotateX(calc(var(--plots-tilt) * -1))
+      scale(0.75);
     opacity: 0;
   }
 }
@@ -328,20 +508,24 @@
   }
 }
 
-@keyframes plots-card-flip {
+@keyframes plots-card-flip-3d {
   0% {
-    transform: perspective(600px) rotateY(-82deg) scale(0.92);
-    opacity: 0;
+    transform: translateZ(24px) rotateY(180deg) scale(0.86);
+    opacity: 0.4;
+  }
+  65% {
+    transform: translateZ(34px) rotateY(-8deg) scale(1.03);
+    opacity: 1;
   }
   100% {
-    transform: perspective(600px) rotateY(0deg) scale(1);
+    transform: translateZ(20px) rotateY(0deg) scale(1);
     opacity: 1;
   }
 }
 
 @keyframes plots-pop {
   0% {
-    transform: scale(0.86);
+    transform: scale(0.84);
   }
   55% {
     transform: scale(1.08);
@@ -351,112 +535,103 @@
   }
 }
 
-@keyframes plots-die-bounce-a {
+@keyframes plots-die-toss-a {
   0% {
-    transform: translateY(0) scale(1);
+    transform: translate3d(var(--toss-dx, 0px), 2px, calc(var(--die-size) * 0.94)) scale(0.96);
   }
-  32% {
-    transform: translateY(-14px) scale(1.12);
+  28% {
+    transform: translate3d(calc(var(--toss-dx, 0px) * 0.25), -15px, calc(var(--die-size) * 1.95))
+      scale(1.1);
   }
-  68% {
-    transform: translateY(1px) scale(0.96);
+  64% {
+    transform: translate3d(calc(var(--toss-dx, 0px) * -0.15), 2px, calc(var(--die-size) * 0.94))
+      scale(0.96);
   }
-  84% {
-    transform: translateY(-4px) scale(1.03);
+  82% {
+    transform: translate3d(0px, -4px, calc(var(--die-size) * 1.24)) scale(1.03);
   }
   100% {
-    transform: translateY(0) scale(1);
+    transform: translate3d(0px, 0px, calc(var(--die-size) * 0.94)) scale(1);
   }
 }
 
-@keyframes plots-die-bounce-b {
+@keyframes plots-die-toss-b {
   0% {
-    transform: translateY(0) scale(1);
+    transform: translate3d(var(--toss-dx, 0px), 2px, calc(var(--die-size) * 0.94)) scale(0.96);
   }
-  32% {
-    transform: translateY(-14px) scale(1.12);
+  28% {
+    transform: translate3d(calc(var(--toss-dx, 0px) * 0.25), -15px, calc(var(--die-size) * 1.95))
+      scale(1.1);
   }
-  68% {
-    transform: translateY(1px) scale(0.96);
+  64% {
+    transform: translate3d(calc(var(--toss-dx, 0px) * -0.15), 2px, calc(var(--die-size) * 0.94))
+      scale(0.96);
   }
-  84% {
-    transform: translateY(-4px) scale(1.03);
+  82% {
+    transform: translate3d(0px, -4px, calc(var(--die-size) * 1.24)) scale(1.03);
   }
   100% {
-    transform: translateY(0) scale(1);
+    transform: translate3d(0px, 0px, calc(var(--die-size) * 0.94)) scale(1);
   }
 }
 
 @keyframes plots-die-shadow-a {
   0%,
   100% {
-    transform: scale(1);
+    transform: translateZ(1px) scale(1);
     opacity: 0.24;
   }
-  32% {
-    transform: scale(0.55);
+  28% {
+    transform: translateZ(1px) scale(0.5);
     opacity: 0.1;
   }
-  68% {
-    transform: scale(1.05);
+  64% {
+    transform: translateZ(1px) scale(1.06);
     opacity: 0.28;
   }
-  84% {
-    transform: scale(0.84);
-    opacity: 0.18;
+  82% {
+    transform: translateZ(1px) scale(0.84);
+    opacity: 0.17;
   }
 }
 
 @keyframes plots-die-shadow-b {
   0%,
   100% {
-    transform: scale(1);
+    transform: translateZ(1px) scale(1);
     opacity: 0.24;
   }
-  32% {
-    transform: scale(0.55);
+  28% {
+    transform: translateZ(1px) scale(0.5);
     opacity: 0.1;
   }
-  68% {
-    transform: scale(1.05);
+  64% {
+    transform: translateZ(1px) scale(1.06);
     opacity: 0.28;
   }
-  84% {
-    transform: scale(0.84);
-    opacity: 0.18;
-  }
-}
-
-.plots-board-frame {
-  box-shadow:
-    0 12px 28px -8px rgb(16 20 24 / 0.18),
-    0 4px 0 #cfc3ab,
-    inset 0 1px 0 rgb(255 255 255 / 0.75);
-}
-
-@media (min-width: 768px) {
-  .plots-stage-tilt {
-    perspective: 1150px;
-  }
-
-  .plots-stage-tilt .plots-board-tilted {
-    transform: rotateX(11deg);
-    transform-origin: center 55%;
-    box-shadow:
-      0 22px 38px -10px rgb(16 20 24 / 0.24),
-      0 8px 0 #c4b59a,
-      inset 0 1px 0 rgb(255 255 255 / 0.8);
+  82% {
+    transform: translateZ(1px) scale(0.84);
+    opacity: 0.17;
   }
 }
 
 .plots-hop {
-  animation: plots-hop 110ms cubic-bezier(0.25, 0.8, 0.35, 1);
+  animation: plots-hop 115ms cubic-bezier(0.25, 0.8, 0.35, 1);
 }
 .plots-hop-shadow {
-  animation: plots-hop-shadow 110ms ease-out;
+  animation: plots-hop-shadow 115ms ease-out;
 }
 .plots-fly {
   animation: plots-fly 460ms cubic-bezier(0.22, 0.9, 0.32, 1);
+}
+.plots-ripple {
+  animation: plots-ripple 440ms cubic-bezier(0.16, 0.85, 0.3, 1) forwards;
+}
+.plots-bars-drop {
+  animation: plots-bars-drop 300ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+.plots-bars-lift {
+  animation: plots-bars-lift 340ms ease-in forwards;
 }
 .plots-build-pop {
   animation: plots-build-pop 380ms cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
@@ -465,10 +640,13 @@
   animation: plots-claim-flash 580ms ease-out;
 }
 .plots-siren {
-  animation: plots-siren 700ms ease-in-out;
+  animation: plots-siren 720ms ease-in-out;
 }
 .plots-float-up {
-  animation: plots-float-up 1150ms cubic-bezier(0.18, 0.85, 0.25, 1) forwards;
+  animation: plots-float-up 1180ms cubic-bezier(0.18, 0.85, 0.25, 1) forwards;
+}
+.plots-coin {
+  animation: plots-coin-fly 680ms cubic-bezier(0.25, 0.82, 0.3, 1) both;
 }
 .plots-thump-a {
   animation: plots-thump-a 260ms ease-out;
@@ -476,17 +654,24 @@
 .plots-thump-b {
   animation: plots-thump-b 260ms ease-out;
 }
-.plots-card-flip {
-  animation: plots-card-flip 320ms var(--ease-standard) both;
+.plots-card-3d {
+  transform-style: preserve-3d;
+  animation: plots-card-flip-3d 480ms cubic-bezier(0.22, 0.9, 0.28, 1.04) both;
 }
 .plots-pop {
   animation: plots-pop 280ms var(--ease-standard) both;
 }
-.plots-die-bounce-a {
-  animation: plots-die-bounce-a 680ms cubic-bezier(0.22, 0.85, 0.3, 1);
+.plots-die-rest {
+  transform-style: preserve-3d;
+  transform: translate3d(0px, 0px, calc(var(--die-size) * 0.94));
 }
-.plots-die-bounce-b {
-  animation: plots-die-bounce-b 680ms cubic-bezier(0.22, 0.85, 0.3, 1);
+.plots-die-toss-a {
+  transform-style: preserve-3d;
+  animation: plots-die-toss-a 680ms cubic-bezier(0.22, 0.85, 0.3, 1) both;
+}
+.plots-die-toss-b {
+  transform-style: preserve-3d;
+  animation: plots-die-toss-b 680ms cubic-bezier(0.22, 0.85, 0.3, 1) both;
 }
 .plots-die-shadow-a {
   animation: plots-die-shadow-a 680ms cubic-bezier(0.22, 0.85, 0.3, 1);
@@ -499,15 +684,20 @@
   .plots-hop,
   .plots-hop-shadow,
   .plots-fly,
+  .plots-ripple,
+  .plots-bars-drop,
+  .plots-bars-lift,
   .plots-build-pop,
   .plots-claim-flash,
   .plots-siren,
+  .plots-coin,
   .plots-thump-a,
   .plots-thump-b,
-  .plots-card-flip,
+  .plots-card-3d,
   .plots-pop,
-  .plots-die-bounce-a,
-  .plots-die-bounce-b,
+  .plots-active-tile,
+  .plots-die-toss-a,
+  .plots-die-toss-b,
   .plots-die-shadow-a,
   .plots-die-shadow-b {
     animation: none;
@@ -515,7 +705,10 @@
   .plots-float-up {
     animation-duration: 500ms;
   }
-  .plots-stage-tilt .plots-board-tilted {
-    transform: none;
+  .plots-stage,
+  .plots-tilt-auto,
+  .plots-tilt-on {
+    --plots-tilt: 0deg;
+    --plots-slab: 0;
   }
 }
