@@ -117,4 +117,28 @@ export const sfx = {
     ]),
   win: () =>
     tones([523, 659, 784, 1047].map((f, i) => ({ f, at: i * 0.11, dur: 0.22, gain: 0.1 }))),
+  // Naija Plots 2.5D accents: short synthesized tones (zero audio files).
+  siren: () =>
+    tones([
+      { f: 680, dur: 0.14, type: "triangle", gain: 0.08, to: 960 },
+      { f: 960, at: 0.14, dur: 0.15, type: "triangle", gain: 0.08, to: 640 },
+      { f: 680, at: 0.29, dur: 0.16, type: "triangle", gain: 0.07, to: 920 },
+    ]),
+  cash: () =>
+    tones([
+      { f: 1047, dur: 0.07, type: "sine", gain: 0.09 },
+      { f: 1568, at: 0.06, dur: 0.18, type: "triangle", gain: 0.1 },
+    ]),
+  build: () =>
+    tones([
+      { f: 150, dur: 0.06, type: "triangle", gain: 0.18, to: 95 },
+      { f: 540, at: 0.05, dur: 0.09, type: "triangle", gain: 0.09, to: 720 },
+    ]),
+  gavel: () =>
+    tones([
+      { f: 240, dur: 0.045, type: "triangle", gain: 0.16, to: 140 },
+      { f: 250, at: 0.09, dur: 0.055, type: "triangle", gain: 0.14, to: 130 },
+    ]),
+  swoosh: () => tones([{ f: 280, dur: 0.22, type: "sine", gain: 0.09, to: 840 }]),
+  cardFlip: () => tones([{ f: 820, dur: 0.045, type: "triangle", gain: 0.06, to: 420 }]),
 };

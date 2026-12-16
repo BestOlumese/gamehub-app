@@ -10,7 +10,7 @@ import {
 } from "@gamehub/engine/plots";
 import type { ClientRoomMsg } from "@gamehub/protocol";
 import { Button } from "@gamehub/ui/forms/button";
-import { ArrowLeftRight, MapPinned } from "lucide-react";
+import { ArrowLeftRight, Box, MapPinned } from "lucide-react";
 import { useState } from "react";
 import { useRoom, type Snapshot } from "@/lib/room/store";
 import { ToolButton } from "../board-games/tool-button";
@@ -47,6 +47,7 @@ export default function PlotsTable({ snap, send }: Props) {
     prefill?: { partner: number; getPlot: number };
   } | null>(null);
   const [player, setPlayer] = useState<number | null>(null);
+  const [tilted, setTilted] = useState(false);
 
   const ready = connection === "open" && pending === null;
   const turnSeat = view.order[view.turn] as number;
@@ -88,27 +89,51 @@ export default function PlotsTable({ snap, send }: Props) {
   return (
     <TokensProvider value={tokensFor(snap.seats)}>
       <div className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center gap-2 px-3 py-3 lg:max-w-2xl">
-        <PlayersStrip
-          view={view}
-          rules={rules}
-          seats={snap.seats}
-          me={me}
-          waiting={feed.playing ? [] : waiting}
-          deadlines={snap.deadlines.turns}
-          turnMs={
-            view.auction ? rules.auctionSecondsPerBid * 1000 : rules.turnSeconds * 1000 + 3000
-          }
-          offset={offset}
-          onPick={setPlayer}
-        />
+        <div className="flex items-center gap-2">
+          <div className="min-w-0 flex-1">
+            <PlayersStrip
+              view={view}
+              rules={rules}
+              seats={snap.seats}
+              me={me}
+              waiting={feed.playing ? [] : waiting}
+              deadlines={snap.deadlines.turns}
+              turnMs={
+                view.auction ? rules.auctionSecondsPerBid * 1000 : rules.turnSeconds * 1000 + 3000
+              }
+              offset={offset}
+              cashFlash={feed.cashFlash}
+              onPick={setPlayer}
+            />
+          </div>
+          <button
+            type="button"
+            aria-pressed={tilted}
+            onClick={() => setTilted((t) => !t)}
+            className={`hidden shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs font-semibold shadow-sm transition-colors md:inline-flex ${tilted ? "border-brand bg-brand-soft text-brand-strong" : "border-line bg-surface text-ink-2 hover:border-line-edge hover:text-ink"}`}
+            title="Toggle 2.5D tabletop angle"
+          >
+            <Box size={14} aria-hidden="true" />
+            2.5D
+          </button>
+        </div>
 
         {/* Capped by screen height so the toolbar stays on a 360 × 640 phone. */}
         <div className="mx-auto w-full" style={{ maxWidth: "max(16rem, calc(100dvh - 14rem))" }}>
           <PlotsBoard
             tiles={tiles}
             pos={pos}
+            detained={view.detained}
             highlight={feed.playing || ended ? null : (view.pos[turnSeat] ?? null)}
-            mover={feed.playing ? (feed.dice?.seat ?? null) : null}
+            mover={feed.playing ? (feed.mover ?? feed.dice?.seat ?? null) : null}
+            hopKey={feed.hopKey}
+            flying={feed.flying}
+            claimedSpace={feed.claimedSpace}
+            builtSpace={feed.builtSpace}
+            sirenKey={feed.sirenKey}
+            bumpKey={feed.bumpKey}
+            popups={feed.popups}
+            tilted={tilted}
             onTile={setPlot}
           >
             <Centre
@@ -119,6 +144,7 @@ export default function PlotsTable({ snap, send }: Props) {
               ready={ready}
               playing={feed.playing}
               dice={feed.dice}
+              rolling={feed.rolling}
               card={feed.card}
               line={feed.line}
               now={now}

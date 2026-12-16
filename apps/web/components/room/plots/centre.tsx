@@ -15,11 +15,11 @@ import {
 import type { SeatPublic } from "@gamehub/protocol";
 import { Button } from "@gamehub/ui/forms/button";
 import { useState, type ReactNode } from "react";
-import { Die } from "../die";
 import { seatName } from "../rps/names";
 import { mmss } from "../use-now";
 import { TimerRing } from "../timer-ring";
 import { centreState, type CentreState } from "./centre-state";
+import { Die3D } from "./dice-3d";
 import { useSeatColour } from "./tokens";
 
 type Act = (a: PlotsAction) => void;
@@ -84,7 +84,7 @@ function AuctionPanel({
           offset={offset}
           size={46}
         />
-        <span className="text-[11px] font-bold tabular-nums">
+        <span key={a.high} className="plots-pop text-[11px] font-bold tabular-nums">
           {a.by === null ? "–" : naira(a.high)}
         </span>
       </div>
@@ -166,7 +166,8 @@ type Props = {
   /** Playback is running: hold the buttons until the move is shown. */
   playing: boolean;
   dice: { dice: [number, number]; key: number; seat: number } | null;
-  card: { deck: string; text: string; seat: number } | null;
+  rolling?: boolean;
+  card: { deck: string; text: string; seat: number; key: number } | null;
   line: string | null;
   now: number;
   offset: number;
@@ -185,6 +186,7 @@ export function Centre({
   ready,
   playing,
   dice,
+  rolling = false,
   card,
   line,
   now,
@@ -422,34 +424,46 @@ export function Centre({
         ) : null}
       </p>
       {view.boom && !view.auction ? (
-        <p className="max-w-full truncate rounded-full border border-accent/60 bg-accent-soft px-2.5 py-0.5 text-[max(10px,1.7cqw)] font-bold text-ink">
-          {boomInfo(view.boom.id).title}: {boomInfo(view.boom.id).detail}
+        <p
+          key={view.boom.id}
+          className="plots-pop inline-flex max-w-full items-center gap-1.5 truncate rounded-full border border-accent/60 bg-accent-soft px-2.5 py-0.5 text-[max(10px,1.7cqw)] font-bold text-ink shadow-sm"
+        >
+          <span className="size-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+          <span className="truncate">
+            {boomInfo(view.boom.id).title}: {boomInfo(view.boom.id).detail}
+          </span>
         </p>
       ) : null}
       {!view.auction ? (
         <div
-          className="flex gap-2"
+          className="flex items-center gap-3 py-0.5"
           aria-live="polite"
           aria-label={shownDice ? `Dice: ${shownDice[0]} and ${shownDice[1]}` : "Dice"}
         >
           {[0, 1].map((k) => (
-            <Die
+            <Die3D
               key={k}
+              index={k}
               value={shownDice?.[k] ?? null}
               rollKey={dice?.key ?? 0}
+              rolling={rolling}
               colour={seatColour(dice?.seat ?? turnSeat)}
-              canRoll={false}
-              onRoll={() => {}}
             />
           ))}
         </div>
       ) : null}
       {card && !view.auction ? (
-        <p
-          className={`w-full rounded-control border border-line bg-surface px-2 py-1.5 ${small} leading-snug`}
+        <div
+          key={card.key}
+          className={`plots-card-flip w-full overflow-hidden rounded-control border border-line bg-surface text-left shadow-md ${small} leading-snug`}
         >
-          <span className="font-bold">{card.deck === "gist" ? "Gist" : "Hustle"}:</span> {card.text}
-        </p>
+          <div
+            className={`px-2.5 py-1 text-[max(9px,1.5cqw)] font-extrabold tracking-wider uppercase ${card.deck === "gist" ? "bg-accent-soft text-ink" : "bg-brand-soft text-brand-strong"}`}
+          >
+            {card.deck === "gist" ? "Gist" : "Hustle"}
+          </div>
+          <p className="px-2.5 py-1.5 font-medium text-ink">{card.text}</p>
+        </div>
       ) : null}
       {body}
       <p

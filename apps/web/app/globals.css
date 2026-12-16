@@ -197,3 +197,325 @@
 @utility cloth {
   background-color: color-mix(in oklab, var(--g, var(--color-brand)) 8%, var(--color-paper));
 }
+
+/* ── Naija Plots 2.5D tabletop depth & animations ── */
+@keyframes plots-hop {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  45% {
+    transform: translateY(-48%) scale(1.16);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes plots-hop-shadow {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.32;
+  }
+  45% {
+    transform: scale(0.55);
+    opacity: 0.14;
+  }
+}
+
+@keyframes plots-fly {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  45% {
+    transform: translateY(-105%) scale(1.34);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes plots-build-pop {
+  0% {
+    transform: translateY(-75%) scale(0.45);
+    opacity: 0;
+  }
+  65% {
+    transform: translateY(6%) scale(1.14);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes plots-claim-flash {
+  0% {
+    box-shadow: inset 0 0 0 3px var(--color-brand);
+  }
+  50% {
+    box-shadow: inset 0 0 0 4px var(--color-accent);
+  }
+  100% {
+    box-shadow: inset 0 0 0 0 transparent;
+  }
+}
+
+@keyframes plots-siren {
+  0%,
+  100% {
+    box-shadow: inset 0 0 0 0 transparent;
+  }
+  20%,
+  60% {
+    box-shadow: inset 0 0 0 5px rgb(220 76 62 / 0.85);
+  }
+  40%,
+  80% {
+    box-shadow: inset 0 0 0 5px rgb(37 99 235 / 0.85);
+  }
+}
+
+@keyframes plots-float-up {
+  0% {
+    transform: translate(-50%, -20%) scale(0.75);
+    opacity: 0;
+  }
+  18% {
+    transform: translate(-50%, -75%) scale(1.06);
+    opacity: 1;
+  }
+  75% {
+    transform: translate(-50%, -125%) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -170%) scale(0.95);
+    opacity: 0;
+  }
+}
+
+@keyframes plots-thump-a {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  25% {
+    transform: translate3d(-3px, 2px, 0);
+  }
+  55% {
+    transform: translate3d(3px, -2px, 0);
+  }
+  80% {
+    transform: translate3d(-1.5px, 1px, 0);
+  }
+}
+
+@keyframes plots-thump-b {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  25% {
+    transform: translate3d(-3px, 2px, 0);
+  }
+  55% {
+    transform: translate3d(3px, -2px, 0);
+  }
+  80% {
+    transform: translate3d(-1.5px, 1px, 0);
+  }
+}
+
+@keyframes plots-card-flip {
+  0% {
+    transform: perspective(600px) rotateY(-82deg) scale(0.92);
+    opacity: 0;
+  }
+  100% {
+    transform: perspective(600px) rotateY(0deg) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes plots-pop {
+  0% {
+    transform: scale(0.86);
+  }
+  55% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes plots-die-bounce-a {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  32% {
+    transform: translateY(-14px) scale(1.12);
+  }
+  68% {
+    transform: translateY(1px) scale(0.96);
+  }
+  84% {
+    transform: translateY(-4px) scale(1.03);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes plots-die-bounce-b {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  32% {
+    transform: translateY(-14px) scale(1.12);
+  }
+  68% {
+    transform: translateY(1px) scale(0.96);
+  }
+  84% {
+    transform: translateY(-4px) scale(1.03);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes plots-die-shadow-a {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.24;
+  }
+  32% {
+    transform: scale(0.55);
+    opacity: 0.1;
+  }
+  68% {
+    transform: scale(1.05);
+    opacity: 0.28;
+  }
+  84% {
+    transform: scale(0.84);
+    opacity: 0.18;
+  }
+}
+
+@keyframes plots-die-shadow-b {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.24;
+  }
+  32% {
+    transform: scale(0.55);
+    opacity: 0.1;
+  }
+  68% {
+    transform: scale(1.05);
+    opacity: 0.28;
+  }
+  84% {
+    transform: scale(0.84);
+    opacity: 0.18;
+  }
+}
+
+.plots-board-frame {
+  box-shadow:
+    0 12px 28px -8px rgb(16 20 24 / 0.18),
+    0 4px 0 #cfc3ab,
+    inset 0 1px 0 rgb(255 255 255 / 0.75);
+}
+
+@media (min-width: 768px) {
+  .plots-stage-tilt {
+    perspective: 1150px;
+  }
+
+  .plots-stage-tilt .plots-board-tilted {
+    transform: rotateX(11deg);
+    transform-origin: center 55%;
+    box-shadow:
+      0 22px 38px -10px rgb(16 20 24 / 0.24),
+      0 8px 0 #c4b59a,
+      inset 0 1px 0 rgb(255 255 255 / 0.8);
+  }
+}
+
+.plots-hop {
+  animation: plots-hop 110ms cubic-bezier(0.25, 0.8, 0.35, 1);
+}
+.plots-hop-shadow {
+  animation: plots-hop-shadow 110ms ease-out;
+}
+.plots-fly {
+  animation: plots-fly 460ms cubic-bezier(0.22, 0.9, 0.32, 1);
+}
+.plots-build-pop {
+  animation: plots-build-pop 380ms cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
+}
+.plots-claim-flash {
+  animation: plots-claim-flash 580ms ease-out;
+}
+.plots-siren {
+  animation: plots-siren 700ms ease-in-out;
+}
+.plots-float-up {
+  animation: plots-float-up 1150ms cubic-bezier(0.18, 0.85, 0.25, 1) forwards;
+}
+.plots-thump-a {
+  animation: plots-thump-a 260ms ease-out;
+}
+.plots-thump-b {
+  animation: plots-thump-b 260ms ease-out;
+}
+.plots-card-flip {
+  animation: plots-card-flip 320ms var(--ease-standard) both;
+}
+.plots-pop {
+  animation: plots-pop 280ms var(--ease-standard) both;
+}
+.plots-die-bounce-a {
+  animation: plots-die-bounce-a 680ms cubic-bezier(0.22, 0.85, 0.3, 1);
+}
+.plots-die-bounce-b {
+  animation: plots-die-bounce-b 680ms cubic-bezier(0.22, 0.85, 0.3, 1);
+}
+.plots-die-shadow-a {
+  animation: plots-die-shadow-a 680ms cubic-bezier(0.22, 0.85, 0.3, 1);
+}
+.plots-die-shadow-b {
+  animation: plots-die-shadow-b 680ms cubic-bezier(0.22, 0.85, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plots-hop,
+  .plots-hop-shadow,
+  .plots-fly,
+  .plots-build-pop,
+  .plots-claim-flash,
+  .plots-siren,
+  .plots-thump-a,
+  .plots-thump-b,
+  .plots-card-flip,
+  .plots-pop,
+  .plots-die-bounce-a,
+  .plots-die-bounce-b,
+  .plots-die-shadow-a,
+  .plots-die-shadow-b {
+    animation: none;
+  }
+  .plots-float-up {
+    animation-duration: 500ms;
+  }
+  .plots-stage-tilt .plots-board-tilted {
+    transform: none;
+  }
+}

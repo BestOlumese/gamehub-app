@@ -27,6 +27,14 @@ const span = (i: number) => {
   return { start: (start / UNITS) * 100, size: (size / UNITS) * 100 };
 };
 
+/** Centre point of a tile, in % of the board, for floating money/event popups. */
+export function tileCenter(space: number): { x: number; y: number } {
+  const { row, col } = cellOf(space);
+  const r = span(row);
+  const c = span(col);
+  return { x: c.start + c.size / 2, y: r.start + r.size / 2 };
+}
+
 /**
  * Where token `k` of `n` on this space sits, in % of the board: on the line between the tile and
  * the centre (so the tile's words stay readable), several in a row along it, a second row inside.

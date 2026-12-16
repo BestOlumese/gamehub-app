@@ -3,10 +3,11 @@
 
 type Event = { type: string } & Record<string, unknown>;
 
-export const DICE_MS = 900;
+export const DICE_MS = 780;
 export const HOP_MS = 90;
-const SETTLE_MS = 250;
-const CARD_MS = 1400;
+const SETTLE_MS = 220;
+const FLY_MS = 480;
+const CARD_MS = 1300;
 const SPACES = 40;
 
 export type PlotsPlaybackHooks = {
@@ -14,7 +15,8 @@ export type PlotsPlaybackHooks = {
   board(pos: number[] | null): void;
   dice(d: { seat: number; dice: [number, number]; key: number } | null): void;
   event(e: Event): void;
-  hop(): void;
+  hop(seat?: number): void;
+  fly?(f: { seat: number; kind: "express" | "police" } | null): void;
   wait(ms: number, fn: () => void): void;
 };
 
@@ -77,16 +79,29 @@ export class PlotsPlayback {
         hops.forEach((sq, i) =>
           this.hooks.wait(i * HOP_MS, () => {
             this.set(seat, sq);
-            this.hooks.hop();
+            this.hooks.hop(seat);
           }),
         );
         return this.hooks.wait(hops.length * HOP_MS + SETTLE_MS, () => this.next());
       }
+      case "express": {
+        this.hooks.event(e);
+        this.hooks.fly?.({ seat, kind: "express" });
+        this.set(seat, Number(e.to));
+        return this.hooks.wait(this.reduce ? 0 : FLY_MS, () => {
+          this.hooks.fly?.(null);
+          this.next();
+        });
+      }
       case "police":
         this.hooks.event(e);
-        return this.hooks.wait(this.reduce ? 0 : 400, () => {
+        return this.hooks.wait(this.reduce ? 0 : 140, () => {
+          this.hooks.fly?.({ seat, kind: "police" });
           this.set(seat, 10);
-          this.next();
+          this.hooks.wait(this.reduce ? 0 : FLY_MS, () => {
+            this.hooks.fly?.(null);
+            this.next();
+          });
         });
       case "card":
         this.hooks.event(e);

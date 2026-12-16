@@ -33,6 +33,7 @@ export function PlayersStrip({
   deadlines,
   turnMs,
   offset,
+  cashFlash,
   onPick,
 }: {
   view: PlotsView;
@@ -43,6 +44,7 @@ export function PlayersStrip({
   deadlines: Partial<Record<number, number>> | undefined;
   turnMs: number;
   offset: number;
+  cashFlash?: Record<number, "gain" | "loss">;
   onPick: (seat: number) => void;
 }) {
   const tokenOf = useTokenOf();
@@ -66,13 +68,22 @@ export function PlayersStrip({
         const bot = info.status === "bot" || !info.userId;
         const name =
           seat === me ? "You" : seatName(seats, seat).replace(/ \((Easy|Medium|Hard)\)$/, "");
+        const flash = cashFlash?.[seat];
+        const ring =
+          flash === "gain"
+            ? "border-brand bg-brand-soft/45 ring-2 ring-brand/35"
+            : flash === "loss"
+              ? "border-danger bg-danger-soft/45 ring-2 ring-danger/35"
+              : active
+                ? "border-accent ring-2 ring-accent/25"
+                : "border-line";
         return (
           <li key={seat} className="shrink-0">
             <button
               type="button"
               onClick={() => onPick(seat)}
               aria-label={`${seatName(seats, seat)}, ${TOKEN_NAMES[tokenOf(seat)]}: ${out ? "bankrupt" : naira(view.cash[seat] ?? 0)}${active ? ", playing now" : ""}`}
-              className={`flex items-center gap-1.5 rounded-control border bg-surface py-1 pr-2.5 pl-1 shadow-sm transition-[border-color,box-shadow] duration-(--dur-turn) hover:border-line-edge ${active ? "border-accent ring-2 ring-accent/25" : "border-line"} ${out ? "opacity-45" : ""}`}
+              className={`flex items-center gap-1.5 rounded-control border bg-surface py-1 pr-2.5 pl-1 shadow-sm transition-[border-color,background-color,box-shadow] duration-(--dur-turn) hover:border-line-edge ${ring} ${out ? "opacity-45" : ""}`}
             >
               <span
                 className="relative shrink-0"

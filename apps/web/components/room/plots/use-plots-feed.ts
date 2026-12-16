@@ -14,19 +14,32 @@ import { useEffect, useRef, useState } from "react";
 import { useRoom, type RoomEvent } from "@/lib/room/store";
 import { seatName } from "../rps/names";
 import { sfx } from "../sounds";
+import type { BoardPopup } from "./board";
 import { PlotsPlayback } from "./playback";
 
 const nameOf = (space: unknown) => SPACES[Number(space)]?.name ?? "";
 
-/** Plays events back at human pace (dice, hops), with a news line, the latest card and sounds. */
+/** Plays events back at human pace (3D dice, arc hops, flights, popups, sounds). */
 export function usePlotsFeed(seats: SeatPublic[], me: number | null) {
   const [pos, setPos] = useState<number[] | null>(null);
   const [dice, setDice] = useState<{ seat: number; dice: [number, number]; key: number } | null>(
     null,
   );
+  const [rolling, setRolling] = useState(false);
   const [line, setLine] = useState<{ text: string; n: number } | null>(null);
-  const [card, setCard] = useState<{ deck: Deck; text: string; seat: number } | null>(null);
+  const [card, setCard] = useState<{ deck: Deck; text: string; seat: number; key: number } | null>(
+    null,
+  );
   const [playing, setPlaying] = useState(false);
+  const [mover, setMover] = useState<number | null>(null);
+  const [hopKey, setHopKey] = useState(0);
+  const [flying, setFlying] = useState<{ seat: number; kind: "express" | "police" } | null>(null);
+  const [claimedSpace, setClaimedSpace] = useState<number | null>(null);
+  const [builtSpace, setBuiltSpace] = useState<number | null>(null);
+  const [sirenKey, setSirenKey] = useState(0);
+  const [bumpKey, setBumpKey] = useState(0);
+  const [popups, setPopups] = useState<BoardPopup[]>([]);
+  const [cashFlash, setCashFlash] = useState<Record<number, "gain" | "loss">>({});
   const seatsRef = useRef(seats);
   useEffect(() => {
     seatsRef.current = seats;
@@ -48,11 +61,38 @@ export function usePlotsFeed(seats: SeatPublic[], me: number | null) {
     };
     const sound = (play: () => void) => useRoom.getState().soundOn && play();
     let lineTimer: ReturnType<typeof setTimeout> | undefined;
+    let seq = 0;
     const say = (text: string) => {
       const n = Date.now();
       setLine({ text, n });
       clearTimeout(lineTimer);
       lineTimer = setTimeout(() => setLine((l) => (l?.n === n ? null : l)), 3200);
+    };
+    const pop = (space: number, text: string, tone: BoardPopup["tone"]) => {
+      if (!Number.isFinite(space) || space < 0 || space >= SPACES.length) return;
+      const id = ++seq;
+      setPopups((prev) => [...prev.slice(-5), { id, space, text, tone }]);
+      later(reduce ? 520 : 1200, () => setPopups((prev) => prev.filter((p) => p.id !== id)));
+    };
+    const flashSeat = (seat: number, tone: "gain" | "loss") => {
+      if (!Number.isFinite(seat)) return;
+      setCashFlash((prev) => ({ ...prev, [seat]: tone }));
+      later(750, () =>
+        setCashFlash((prev) => {
+          if (prev[seat] !== tone) return prev;
+          return Object.fromEntries(
+            Object.entries(prev).filter(([k]) => Number(k) !== seat),
+          ) as Record<number, "gain" | "loss">;
+        }),
+      );
+    };
+    const claim = (space: number) => {
+      setClaimedSpace(space);
+      later(620, () => setClaimedSpace((cur) => (cur === space ? null : cur)));
+    };
+    const seatSquare = (seat: number) => {
+      const view = useRoom.getState().snap?.view as PlotsState | undefined;
+      return view?.pos[seat] ?? 0;
     };
     let seen = useRoom.getState().events.at(-1)?.n ?? 0;
 
@@ -63,52 +103,92 @@ export function usePlotsFeed(seats: SeatPublic[], me: number | null) {
           sound(sfx.dice);
           const [a, b] = e.dice as [number, number];
           if (a === b && !e.extra)
-            later(reduce ? 0 : 700, () => say(`${who(seat)} rolled doubles`));
+            later(reduce ? 0 : 650, () => say(`${who(seat)} rolled doubles`));
           return;
         }
-        case "salary":
-          sound(sfx.special);
+        case "salary": {
+          const amount = Number(e.amount);
+          sound(sfx.cash);
+          pop(0, `+${naira(amount)}`, "gain");
+          flashSeat(Number(seat), "gain");
           return say(
-            `Payday! ${who(seat)} ${Number(seat) === me ? "collect" : "collects"} ${naira(Number(e.amount))}`,
+            `Payday! ${who(seat)} ${Number(seat) === me ? "collect" : "collects"} ${naira(amount)}`,
           );
-        case "rent":
-          sound(sfx.market);
+        }
+        case "rent": {
+          const amount = Number(e.amount);
+          const space = Number(e.space);
+          sound(amount >= 200 ? sfx.penalty : sfx.cash);
+          pop(space, `-${naira(amount)}`, "loss");
+          flashSeat(Number(e.from), "loss");
+          flashSeat(Number(e.to), "gain");
+          if (amount >= 200) setBumpKey((k) => k + 1);
           return say(
             Number(e.from) === me
-              ? `You paid ${naira(Number(e.amount))} rent to ${whom(e.to)}`
-              : `${who(e.from)} paid ${whom(e.to)} ${naira(Number(e.amount))} rent`,
+              ? `You paid ${naira(amount)} rent to ${whom(e.to)}`
+              : `${who(e.from)} paid ${whom(e.to)} ${naira(amount)} rent`,
           );
+        }
         case "card": {
           const deck = e.deck as Deck;
           const text = CARDS[deck][Number(e.id)]?.text ?? "";
-          setCard({ deck, text, seat: Number(seat) });
-          sound(sfx.play);
+          setCard({ deck, text, seat: Number(seat), key: ++seq });
+          sound(sfx.cardFlip);
           return;
         }
         case "police":
-          sound(sfx.penalty);
+          sound(sfx.siren);
+          setSirenKey((k) => k + 1);
+          later(reduce ? 0 : 200, () => pop(10, "Busted!", "siren"));
           return say(`${who(seat)} ${Number(seat) === me ? "go" : "goes"} to the Police Post`);
         case "released":
+          sound(sfx.special);
+          pop(10, "Free!", "gain");
           return say(`${who(seat)} ${Number(seat) === me ? "are" : "is"} out of the Police Post`);
-        case "bought":
+        case "bought": {
+          const space = Number(e.space);
+          const amount = Number(e.amount);
           sound(sfx.castle);
-          return say(`${who(seat)} bought ${nameOf(e.space)}`);
+          claim(space);
+          if (amount > 0) pop(space, `-${naira(amount)}`, "info");
+          flashSeat(Number(seat), "loss");
+          return say(`${who(seat)} bought ${nameOf(space)}`);
+        }
         case "auction_started":
-          sound(sfx.turn);
+          sound(sfx.gavel);
           return say(`Auction: ${nameOf(e.space)}`);
-        case "auction_won":
-          sound(sfx.castle);
-          return say(`${who(seat)} won ${nameOf(e.space)} for ${naira(Number(e.amount))}`);
+        case "bid":
+          sound(sfx.gavel);
+          return;
+        case "auction_won": {
+          const space = Number(e.space);
+          const amount = Number(e.amount);
+          sound(sfx.gavel);
+          claim(space);
+          pop(space, `Sold ${naira(amount)}`, "gold");
+          flashSeat(Number(seat), "loss");
+          return say(`${who(seat)} won ${nameOf(space)} for ${naira(amount)}`);
+        }
         case "auction_unsold":
           return say(`Nobody bid. ${nameOf(e.space)} stays with the bank`);
-        case "built":
-          sound(sfx.special);
+        case "built": {
+          const space = Number(e.space);
+          const level = Number(e.level);
+          sound(sfx.build);
+          setBuiltSpace(space);
+          later(520, () => setBuiltSpace((cur) => (cur === space ? null : cur)));
+          pop(space, level === 5 ? "Hotel!" : "+1 house", "gain");
+          flashSeat(Number(seat), "loss");
           return say(
-            `${who(seat)} built ${Number(e.level) === 5 ? "a hotel" : "a house"} on ${nameOf(e.space)}`,
+            `${who(seat)} built ${level === 5 ? "a hotel" : "a house"} on ${nameOf(space)}`,
           );
-        case "sold":
+        }
+        case "sold": {
+          const space = Number(e.space);
           sound(sfx.play);
-          return say(`${who(seat)} sold a building on ${nameOf(e.space)}`);
+          flashSeat(Number(seat), "gain");
+          return say(`${who(seat)} sold a building on ${nameOf(space)}`);
+        }
         case "boom": {
           const b = boomInfo(e.id as BoomId);
           sound(sfx.special);
@@ -116,25 +196,49 @@ export function usePlotsFeed(seats: SeatPublic[], me: number | null) {
         }
         case "boom_ended":
           return say("Market news ended");
-        case "ajo_paid":
-          sound(sfx.win);
-          return say(`Ajo payout! ${who(seat)} collected ${naira(Number(e.amount))}`);
-        case "free_pass":
+        case "ajo_paid": {
+          const amount = Number(e.amount);
+          const recipient = Number(seat);
+          sound(sfx.cash);
+          pop(seatSquare(recipient), `Ajo +${naira(amount)}`, "gold");
+          flashSeat(recipient, "gain");
+          return say(`Ajo payout! ${who(seat)} collected ${naira(amount)}`);
+        }
+        case "free_pass": {
+          const space = Number(e.space);
           sound(sfx.special);
-          return say(`${who(seat)} used a free pass on ${nameOf(e.space)}`);
-        case "express":
-          sound(sfx.hop);
+          pop(space, "Free pass!", "gain");
+          return say(`${who(seat)} used a free pass on ${nameOf(space)}`);
+        }
+        case "express": {
+          const fare = Number(e.fare ?? 0);
+          sound(sfx.swoosh);
+          if (fare > 0) pop(Number(e.from), `-${naira(fare)}`, "info");
+          flashSeat(Number(seat), "loss");
           return say(`${who(seat)} took express to ${nameOf(e.to)}`);
+        }
         case "buyout_started":
-          sound(sfx.turn);
+          sound(sfx.gavel);
           return say(`${who(seat)} challenged ${nameOf(e.space)} at ${naira(Number(e.amount))}`);
-        case "buyout_won":
-          sound(sfx.castle);
-          return say(`${who(seat)} bought out ${nameOf(e.space)} for ${naira(Number(e.amount))}`);
-        case "buyout_kept":
-          sound(sfx.castle);
-          return say(`${who(seat)} kept ${nameOf(e.space)}`);
+        case "buyout_won": {
+          const space = Number(e.space);
+          const amount = Number(e.amount);
+          sound(sfx.gavel);
+          claim(space);
+          pop(space, `Buyout ${naira(amount)}`, "gold");
+          flashSeat(Number(seat), "loss");
+          if (e.from !== undefined) flashSeat(Number(e.from), "gain");
+          return say(`${who(seat)} bought out ${nameOf(space)} for ${naira(amount)}`);
+        }
+        case "buyout_kept": {
+          const space = Number(e.space);
+          sound(sfx.gavel);
+          claim(space);
+          pop(space, "Defended!", "info");
+          return say(`${who(seat)} kept ${nameOf(space)}`);
+        }
         case "mortgaged":
+          flashSeat(Number(seat), "gain");
           return say(`${who(seat)} mortgaged ${nameOf(e.space)}`);
         case "owes":
           sound(sfx.penalty);
@@ -143,14 +247,22 @@ export function usePlotsFeed(seats: SeatPublic[], me: number | null) {
               ? `You owe ${naira(Number(e.amount))}. Sell or mortgage to pay`
               : `${who(e.from)} can't pay ${naira(Number(e.amount))} yet`,
           );
-        case "bankrupt":
+        case "bankrupt": {
+          const s = Number(seat);
           sound(sfx.penalty);
-          return say(`${who(seat)} ${Number(seat) === me ? "are" : "is"} bankrupt`);
-        case "jackpot":
-          sound(sfx.win);
+          setBumpKey((k) => k + 1);
+          pop(seatSquare(s), "Bankrupt!", "loss");
+          return say(`${who(seat)} ${s === me ? "are" : "is"} bankrupt`);
+        }
+        case "jackpot": {
+          const amount = Number(e.amount);
+          sound(sfx.cash);
+          pop(20, `+${naira(amount)}`, "gold");
+          flashSeat(Number(seat), "gain");
           return say(
-            `Owambe! ${who(seat)} ${Number(seat) === me ? "collect" : "collects"} ${naira(Number(e.amount))}`,
+            `Owambe! ${who(seat)} ${Number(seat) === me ? "collect" : "collects"} ${naira(amount)}`,
           );
+        }
         case "offer_sent":
           if (Number(e.to) === me) {
             sound(sfx.turn);
@@ -178,10 +290,28 @@ export function usePlotsFeed(seats: SeatPublic[], me: number | null) {
         board: (b) => {
           setPos(b);
           setPlaying(b !== null);
+          if (b === null) {
+            setMover(null);
+            setFlying(null);
+          }
         },
-        dice: setDice,
+        dice: (d) => {
+          setDice(d);
+          if (d) {
+            setRolling(true);
+            later(reduce ? 0 : 700, () => setRolling(false));
+          }
+        },
         event: happen,
-        hop: () => sound(sfx.hop),
+        hop: (seat) => {
+          sound(sfx.hop);
+          if (seat !== undefined) setMover(seat);
+          setHopKey((k) => k + 1);
+        },
+        fly: (f) => {
+          setFlying(f);
+          if (f) setMover(f.seat);
+        },
         wait: later,
       },
       reduce,
@@ -205,5 +335,21 @@ export function usePlotsFeed(seats: SeatPublic[], me: number | null) {
     };
   }, [me]);
 
-  return { pos, dice, line: line?.text ?? null, card, playing };
+  return {
+    pos,
+    dice,
+    rolling,
+    line: line?.text ?? null,
+    card,
+    playing,
+    mover,
+    hopKey,
+    flying,
+    claimedSpace,
+    builtSpace,
+    sirenKey,
+    bumpKey,
+    popups,
+    cashFlash,
+  };
 }
