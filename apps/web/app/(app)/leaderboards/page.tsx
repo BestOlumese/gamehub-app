@@ -110,7 +110,7 @@ async function Boards({ searchParams }: { searchParams: Search }) {
         </div>
         {rows.length ? (
           <div className="tile overflow-hidden">
-            <div className="flex items-center justify-between border-b border-line bg-paper/70 px-4 py-2.5 text-[11px] font-bold tracking-wider text-ink-3 uppercase sm:px-5">
+            <div className="flex items-center justify-between border-b border-line bg-paper/70 px-4 py-2.5 text-[11px] font-bold tracking-wider text-ink-2 uppercase sm:px-5">
               <span>Player</span>
               <span>{period === "week" ? "Change" : "Rating"}</span>
             </div>
@@ -121,7 +121,7 @@ async function Boards({ searchParams }: { searchParams: Search }) {
                   className={`flex items-center gap-3 px-4 py-3 text-sm transition-colors sm:px-5 ${i === myIndex ? "bg-brand-soft/65" : "hover:bg-paper/60"}`}
                 >
                   <span
-                    className={`grid size-7 shrink-0 place-items-center rounded-full text-xs font-extrabold tabular-nums ${MEDAL[i] ?? "text-ink-3"}`}
+                    className={`grid size-7 shrink-0 place-items-center rounded-full text-xs font-extrabold tabular-nums ${MEDAL[i] ?? "text-ink-2"}`}
                   >
                     {i + 1}
                   </span>

@@ -43,7 +43,7 @@ export function HowItWorks() {
                 <span className="flex size-11 items-center justify-center rounded-control bg-surface text-brand shadow-sm ring-1 ring-line">
                   <s.icon size={20} aria-hidden="true" />
                 </span>
-                <span className="font-display text-xs font-extrabold tracking-widest text-ink-3 tabular-nums">
+                <span className="font-display text-xs font-extrabold tracking-widest text-ink-2 tabular-nums">
                   0{i + 1}
                 </span>
               </div>

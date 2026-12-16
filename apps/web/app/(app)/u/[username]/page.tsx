@@ -174,7 +174,7 @@ async function ProfilePage({ params }: { params: Promise<{ username: string }> }
                         {delta >= 0 ? `+${delta}` : delta}
                       </span>
                     ) : null}
-                    <span className="w-20 text-right text-xs text-ink-3">{ago(m.endedAt)}</span>
+                    <span className="w-20 text-right text-xs text-ink-2">{ago(m.endedAt)}</span>
                   </li>
                 );
               })}

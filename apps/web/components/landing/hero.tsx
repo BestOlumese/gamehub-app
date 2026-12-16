@@ -32,19 +32,19 @@ export function Hero() {
           </div>
           <dl className="mt-10 grid max-w-md grid-cols-3 divide-x divide-line border-t border-line pt-6">
             <div className="pr-4">
-              <dt className="text-xs font-semibold text-ink-3">Live tables</dt>
+              <dt className="text-xs font-semibold text-ink-2">Live tables</dt>
               <dd className="mt-0.5 font-display text-xl font-extrabold text-ink tabular-nums">
                 9 games
               </dd>
             </div>
             <div className="px-4">
-              <dt className="text-xs font-semibold text-ink-3">Room size</dt>
+              <dt className="text-xs font-semibold text-ink-2">Room size</dt>
               <dd className="mt-0.5 font-display text-xl font-extrabold text-ink tabular-nums">
                 2–32
               </dd>
             </div>
             <div className="pl-4">
-              <dt className="text-xs font-semibold text-ink-3">Install size</dt>
+              <dt className="text-xs font-semibold text-ink-2">Install size</dt>
               <dd className="mt-0.5 font-display text-xl font-extrabold text-ink tabular-nums">
                 0 MB
               </dd>
