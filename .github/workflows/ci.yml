@@ -37,7 +37,7 @@ jobs:
     timeout-minutes: 25
     services:
       postgres:
-        image: postgres:17-alpine
+        image: public.ecr.aws/docker/library/postgres:17-alpine
         env:
           POSTGRES_USER: gamehub
           POSTGRES_PASSWORD: gamehub
@@ -46,7 +46,7 @@ jobs:
         options: >-
           --health-cmd "pg_isready -U gamehub" --health-interval 2s --health-timeout 5s --health-retries 20
       mailpit:
-        image: axllent/mailpit:latest
+        image: ghcr.io/axllent/mailpit:latest
         ports: ["1025:1025", "8025:8025"]
     env:
       DATABASE_URL: postgres://gamehub:gamehub@localhost:5433/gamehub
