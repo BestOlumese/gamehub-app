@@ -10,6 +10,7 @@ export const GAME_SLUGS = [
   "draughts",
   "plots",
   "football",
+  "sabi",
 ] as const;
 export type GameSlug = (typeof GAME_SLUGS)[number];
 

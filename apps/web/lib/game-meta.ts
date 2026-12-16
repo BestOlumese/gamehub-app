@@ -8,6 +8,7 @@ import { chessNaija, timeLabel, type ChessRules } from "@gamehub/engine/chess";
 import { draughtsNaija, effective, type DraughtsRules } from "@gamehub/engine/draughts";
 import { naira, plotsNaija, plotsParty, type PlotsRules } from "@gamehub/engine/plots";
 import { footballNaija, type FootballRules } from "@gamehub/engine/football";
+import { sabiNaija, type SabiRules } from "@gamehub/engine/sabi";
 import { BOARDS, snakesNaija, type SnakesRules } from "@gamehub/engine/snakes";
 import { whotNaija, type WhotRules } from "@gamehub/engine/whot";
 
@@ -21,6 +22,7 @@ export const GAME_NAMES: Record<GameSlug, string> = {
   draughts: "Draft",
   plots: "Naija Plots",
   football: "Football Draft",
+  sabi: "Sabi",
 };
 
 /** Seats each game allows (matches the engines' min/maxPlayers; checked in games.test.ts). */
@@ -34,6 +36,7 @@ export const PLAYER_RANGE: Record<GameSlug, readonly [number, number]> = {
   draughts: [2, 2],
   plots: [2, 8],
   football: [1, 8],
+  sabi: [2, 8],
 };
 
 /** RPS players throw together, so nobody "goes first". */
@@ -291,6 +294,31 @@ export const describeFootballRules = (r: FootballRules) =>
     ...(r.subsPerMatch !== footballNaija.subsPerMatch ? [`${r.subsPerMatch} subs`] : []),
   ].join(" · ");
 
+const SABI_MODE_LABEL: Record<SabiRules["mode"], string> = {
+  hot_seat: "Hot Seat",
+  blitz: "All-Play Blitz",
+  elimination: "Last One Standing",
+  chain: "Pass the Mic",
+};
+
+/** Sabi rules in plain words. */
+export function describeSabiRules(raw: SabiRules): string {
+  const r = { ...sabiNaija, ...raw };
+  const topics =
+    r.niches.includes("all") || r.niches.length === 0
+      ? "All Knowledge"
+      : `${r.niches.length} ${r.niches.length === 1 ? "niche" : "niches"}`;
+  const parts = [
+    SABI_MODE_LABEL[r.mode],
+    r.mode === "elimination" || r.mode === "chain" ? `${r.lives} lives` : `${r.rounds} rounds`,
+    `${r.turnSeconds} s`,
+    r.answerMode === "choice" ? "4 choices" : r.answerMode === "mixed" ? "Mixed" : "Typed",
+    topics,
+  ];
+  if (r.customQuestions?.length) parts.push(`+${r.customQuestions.length} custom`);
+  return parts.join(" · ");
+}
+
 export function describeRules(game: GameSlug, rules: unknown): string {
   if (game === "tictactoe") return describeTttRules(rules as TttRules);
   if (game === "rps") return describeRpsRules(rules as RpsRules);
@@ -302,5 +330,6 @@ export function describeRules(game: GameSlug, rules: unknown): string {
   if (game === "plots") return describePlotsRules(rules as PlotsRules);
   if (game === "football")
     return describeFootballRules({ ...footballNaija, ...(rules as FootballRules) });
+  if (game === "sabi") return describeSabiRules(rules as SabiRules);
   return "";
 }

@@ -20,12 +20,14 @@ export function QuickMatchButton({ game }: { game: GameSlug }) {
   const [players, setPlayers] = useState(q.sizes.includes(4) ? 4 : (q.sizes[0] ?? 2));
   const [tc, setTc] = useState("180+2");
   const [variant, setVariant] = useState<"naija10" | "english8">("naija10");
+  const [sabiPool, setSabiPool] = useState<"all" | "naija">("all");
   const preset = TIME_PRESETS.find((p) => `${p.baseSeconds}+${p.incrementSeconds}` === tc);
 
   function find() {
     const params = new URLSearchParams({ g: game, n: String(players) });
     if (game === "chess") params.set("tc", tc);
     if (game === "draughts") params.set("v", variant);
+    if (game === "sabi") params.set("v", sabiPool);
     setOpen(false);
     router.push(`/play/quick?${params}`);
   }
@@ -99,9 +101,20 @@ export function QuickMatchButton({ game }: { game: GameSlug }) {
                 ]}
               />
             ) : null}
+            {game === "sabi" ? (
+              <Segmented
+                label="Topic pool"
+                value={sabiPool}
+                onChange={setSabiPool}
+                options={[
+                  { value: "all", label: "All Knowledge" },
+                  { value: "naija", label: "Naija & Africa" },
+                ]}
+              />
+            ) : null}
             <p className="rounded-control bg-surface-2 px-4 py-3 text-sm text-ink-2">
               {q.ranked
-                ? `Naija Standard rules${game === "chess" && preset ? `, ${timeLabel(preset)} clock` : game === "draughts" ? ", 5+3 clock" : ", 30 s turns"}. Ranked when everyone is a person; if nobody comes in 20 s, bots fill in and it isn't ranked.`
+                ? `Naija Standard rules${game === "chess" && preset ? `, ${timeLabel(preset)} clock` : game === "draughts" ? ", 5+3 clock" : game === "sabi" ? ", 15 s turns" : ", 30 s turns"}. Ranked when everyone is a person; if nobody comes in 20 s, bots fill in and it isn't ranked.`
                 : "Naija Standard rules. Not ranked. If nobody comes in 20 s, bots fill in."}
             </p>
             <Button block onClick={find}>

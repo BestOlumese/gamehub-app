@@ -27,6 +27,22 @@ export default function CreditsPage() {
           github.com/official-stockfish/Stockfish and github.com/nmrugg/stockfish.js.
         </li>
       </ul>
+
+      <h2>Sabi trivia</h2>
+      <ul>
+        <li>
+          <strong>OpenTriviaQA</strong> by uberspot and contributors, used under the Creative
+          Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0) licence.
+        </li>
+        <li>
+          <strong>Open Trivia Database (OpenTDB)</strong> by PIXELTAIL GAMES LLC, used under CC
+          BY-SA 4.0.
+        </li>
+        <li>
+          <strong>Wikidata</strong> structured public facts, used under CC0 1.0 Public Domain
+          Dedication.
+        </li>
+      </ul>
     </LegalPage>
   );
 }

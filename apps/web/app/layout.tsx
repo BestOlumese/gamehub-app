@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     template: "%s · GameHub",
   },
   description:
-    "Play Whot, Ludo, Snakes & Ladders, Chess, Draft, Naija Plots, Football Draft and more with friends, live in your browser. Free.",
+    "Play Whot, Ludo, Snakes & Ladders, Chess, Draft, Naija Plots, Football Draft, Sabi trivia and more with friends, live in your browser. Free.",
   applicationName: "GameHub",
   openGraph: { type: "website", siteName: "GameHub", locale: "en_NG" },
 };

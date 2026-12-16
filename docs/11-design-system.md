@@ -277,6 +277,7 @@ Best: the layouts stay; the signed-in app looked "plain and AI" (every page the 
 | Draughts | `#17767A` | `#E0F1F1` | men |
 | Naija Plots | `#8A610E` | `#FBF2DC` | houses |
 | Football Draft | `#23793A` | `#E3F2E6` | mowing stripes |
+| Sabi | `#1D3B64` | `#ECF2F9` | question tiles |
 | Tournaments (`trophy`) | `#9A5F0C` | `#FCF1DD` | stars |
 
   The `pat` utility paints `--g-pat` in `--g` at 13 % (a CSS mask, so one SVG works in every colour).
@@ -303,4 +304,14 @@ Rebuilt the visual language and UX across every marketing, auth, signed-in, lobb
 - **Navigation & UX:** sticky translucent `SiteHeader` with section links on landing; signed-in `AppHeader` with desktop segmented pill nav and a **thumb-friendly fixed bottom tab bar** (`MobileAppNav`: Games, Friends with live badge, Ranks, Tourney) on phones (`< md`), with matching bottom safe-area padding on every app page.
 - **Landing & Auth:** pure-white studio Hero with 3-metric bar and framed live-table window preview (`LAG84K`); clean 3×3 game cards with coloured accent dots and top-right player pills; crisp `How it works`, `Built to hold up`, sticky-header `FAQ`, emerald `FinalCta`, and split-screen `AuthShell` (clean borderless desktop workspace + framed emerald showcase panel).
 - **Home Lounge, Social & Rooms:** streamlined Home greeting + command deck (`Got a room code?` beside `Run a tournament`), live pill `FriendsStrip`, crisp `GameGrid` (zero duplicate `"Naija Standard"` text on `/home`), clean `PageBanner` and `EmptyState`, placement progress bars on Profiles, column-headed `Leaderboards`, refined `SharePanel`, `Lobby`, `CreateRoomSheet`, `QueueScreen`, `TournamentSetup` / `TournamentLobby`, and `RoomTopBar`.
+
+### Sabi studio trivia UI (Dec 2026)
+
+- **Colour & identity:** Editorial Studio Navy (`#1D3B64` / `--g-soft: #ECF2F9`) — sharp, game-show clarity on light paper without using purple.
+- **Responsive table (`apps/web/components/room/sabi/`):**
+  - Top Studio HUD with mode pill, progress counter, and 10 fps server-synced countdown bar shifting navy → amber → rose with final-4s WebAudio ticks.
+  - Scroll-snap 2–8 player scoreboard strip (`SabiPlayersStrip`) showing avatars, scores, streak flame chips, Elimination/Chain hearts, active turn ring, and leader crown.
+  - Editorial Question Stage card (`SabiTable`) handling Category Pick/Sabotage 3-card stage, Secret Final Wager slider, pure-SVG CC0 Flag showcase (`FlagSvg`), letter-blank Hint bar, Chain used-answers tray, live wrong/close guess ticker, and Answer Reveal with `"Matched: …"` autocorrect pills, fair-play roast tags (`Left tab`/`Pasted`), explanation, and `"Flag / Suggest alias"` (`FlagReportDialog`).
+  - Thumb-zone Action Dock with 6-Lifeline chip bar, autofocus typed input or 2×2 tactile choices (`1–4` keyboard shortcuts), and dramatic Rebound Steal buzz-in alert.
+  - End-of-game `SabiResult` using `ResultShell` podium + Match Awards (`Sharpest Mind`, `Fastest Hands`, `Longest Streak`, `Steal Master`).
 

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 110" width="160" height="110" fill="none">
+  <!-- Studio shadow card behind -->
+  <rect x="28" y="18" width="96" height="72" rx="14" fill="#D5E3F4" transform="rotate(-6 76 54)"/>
+  <!-- Main crisp question card -->
+  <rect x="34" y="16" width="96" height="74" rx="14" fill="#FFFFFF" stroke="#1D3B64" stroke-width="3"/>
+  <!-- Top category strip -->
+  <rect x="46" y="27" width="38" height="8" rx="4" fill="#ECF2F9"/>
+  <circle cx="52" cy="31" r="2.2" fill="#1D3B64"/>
+  <!-- Question lines -->
+  <rect x="46" y="42" width="72" height="6" rx="3" fill="#101418"/>
+  <rect x="46" y="53" width="54" height="5" rx="2.5" fill="#525B65" opacity="0.65"/>
+  <!-- Two answer chips -->
+  <rect x="46" y="66" width="33" height="14" rx="5" fill="#E6F5EE" stroke="#0A7B4C" stroke-width="2"/>
+  <path d="M58 73.2l3 3 6-6.2" stroke="#0A7B4C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="85" y="66" width="33" height="14" rx="5" fill="#F2F4F1" stroke="#CBD2D9" stroke-width="1.8"/>
+  <!-- Golden lightning / buzz-in badge -->
+  <circle cx="126" cy="24" r="15" fill="#E8B021" stroke="#1D3B64" stroke-width="2.5"/>
+  <path d="M128 15l-7 10h5l-2 8 7-10h-5l2-8z" fill="#1D3B64"/>
+  <!-- Subtle sparkle bottom-left -->
+  <path d="M22 76l2.4 5.6L30 84l-5.6 2.4L22 92l-2.4-5.6L14 84l5.6-2.4z" fill="#1D3B64" opacity="0.75"/>
+</svg>

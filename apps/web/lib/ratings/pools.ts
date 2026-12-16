@@ -4,6 +4,7 @@ import { GAME_NAMES } from "@/lib/game-meta";
 
 /** Ranked games and their pools, in the order the leaderboards show them. */
 export const POOLS: ReadonlyArray<{ game: GameSlug; variants: readonly string[] }> = [
+  { game: "sabi", variants: ["all", "naija"] },
   { game: "chess", variants: ["blitz", "bullet", "rapid"] },
   { game: "whot", variants: ["standard"] },
   { game: "ludo", variants: ["standard"] },
@@ -14,6 +15,8 @@ export const POOLS: ReadonlyArray<{ game: GameSlug; variants: readonly string[] 
 ];
 
 const VARIANT_NAMES: Record<string, string> = {
+  all: "All Knowledge",
+  naija: "Naija & Africa",
   bullet: "Bullet",
   blitz: "Blitz",
   rapid: "Rapid",

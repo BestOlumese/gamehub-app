@@ -217,6 +217,9 @@ importers:
       '@gamehub/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol
+      '@gamehub/sabi-data':
+        specifier: workspace:*
+        version: link:../../packages/sabi-data
       jose:
         specifier: 6.2.12
         version: 6.2.12
@@ -260,6 +263,9 @@ importers:
       '@gamehub/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol
+      '@gamehub/sabi-data':
+        specifier: workspace:*
+        version: link:../../packages/sabi-data
       '@gamehub/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -475,6 +481,31 @@ importers:
       vitest:
         specifier: 'catalog:'
         version: 4.1.11(@types/node@24.19.1)(vite@8.3.2(@types/node@24.19.1)(jiti@2.7.0))
+
+  packages/sabi-data:
+    dependencies:
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.5
+    devDependencies:
+      '@gamehub/config':
+        specifier: workspace:*
+        version: link:../config
+      '@gamehub/db':
+        specifier: workspace:*
+        version: link:../db
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.1
+      eslint:
+        specifier: 'catalog:'
+        version: 9.39.5(jiti@2.7.0)(supports-color@10.2.2)
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.11(@types/node@24.19.1)(vite@8.3.2(@types/node@24.19.1)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))
 
   packages/ui:
     dependencies:

@@ -6,6 +6,7 @@ import { footballNaija } from "@gamehub/engine/football";
 import { ludoNaija } from "@gamehub/engine/ludo";
 import { plotsNaija } from "@gamehub/engine/plots";
 import { rpsNaija } from "@gamehub/engine/rps";
+import { sabiNaija } from "@gamehub/engine/sabi";
 import { snakesNaija } from "@gamehub/engine/snakes";
 import { tttNaija } from "@gamehub/engine/tictactoe";
 import {
@@ -24,6 +25,7 @@ export { STAGE_GAMES, stageFlow, isKnockout, nextPow2 };
 export type { StageSpec };
 
 export const STAGE_ORDER: readonly GameSlug[] = [
+  "sabi",
   "whot",
   "ludo",
   "snakes",
@@ -45,6 +47,7 @@ export const PRESETS: Record<GameSlug, unknown> = {
   draughts: draughtsNaija,
   plots: plotsNaija,
   football: footballNaija,
+  sabi: sabiNaija,
 };
 
 /** A sensible new stage for `game` with `n` players left (the host adjusts it in the sheet). */
@@ -94,6 +97,7 @@ const TABLE_ROWS: Record<GameSlug, number> = {
   draughts: 125,
   plots: 250,
   football: 80,
+  sabi: 55,
 };
 
 /** How much of a day's free capacity (100k rows) this plan would use, in percent. */

@@ -1,0 +1,34 @@
+{
+  "name": "@gamehub/sabi-data",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./niches": "./src/niches.ts",
+    "./flags": "./src/flags.ts",
+    "./schema": "./src/schema.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "ingest:opentriviaqa": "node src/cli/ingest.ts opentriviaqa",
+    "ingest:opentdb": "node src/cli/ingest.ts opentdb",
+    "ingest:wikidata": "node src/cli/ingest.ts wikidata",
+    "ingest:all": "node src/cli/ingest.ts all",
+    "seed": "node src/cli/seed.ts"
+  },
+  "dependencies": {
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@gamehub/config": "workspace:*",
+    "@gamehub/db": "workspace:*",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

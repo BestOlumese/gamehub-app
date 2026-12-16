@@ -12,6 +12,7 @@ import {
   type RuleConfigBase,
 } from "@gamehub/engine";
 import { footballGame } from "./football";
+import { sabiGame } from "./sabi";
 
 /** A game with its types erased; the room validates everything at the edges with each game's zod schemas. */
 export type AnyGame = GameDefinition<unknown, unknown, unknown, RuleConfigBase>;
@@ -28,7 +29,8 @@ const registry: Partial<Record<GameSlug, AnyGame>> = {
 };
 
 export function gameFor(slug: GameSlug): AnyGame | null {
-  // Football Draft is built on first use (it parses the player data).
+  // Football Draft and Sabi are built lazily on first use (keeps other rooms' cold starts tiny).
   if (slug === "football") return footballGame();
+  if (slug === "sabi") return sabiGame();
   return registry[slug] ?? null;
 }

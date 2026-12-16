@@ -47,6 +47,7 @@ const gameMarkers = {
   Draft: "tap the red ring to huff",
   "Naija Plots": "sent you an offer",
   "Football Draft": "Pick your formation",
+  Sabi: "Send answer",
 };
 
 function gameChunks() {

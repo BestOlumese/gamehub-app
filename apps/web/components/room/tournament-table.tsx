@@ -150,6 +150,6 @@ export function playAgainHref(snap: Snapshot): string {
     const [m, inc] = q.timeControl.split("+").map(Number);
     params.set("tc", `${(m ?? 3) * 60}+${inc ?? 0}`);
   }
-  if (snap.room.game === "draughts" && q) params.set("v", q.variant);
+  if ((snap.room.game === "draughts" || snap.room.game === "sabi") && q) params.set("v", q.variant);
   return `/play/quick?${params}`;
 }

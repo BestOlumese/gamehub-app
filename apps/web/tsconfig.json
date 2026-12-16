@@ -1,7 +1,9 @@
 {
   "extends": "@gamehub/config/tsconfig/nextjs.json",
   "compilerOptions": {
-    "paths": { "@/*": ["./*"] }
+    "paths": { "@/*": ["./*"] },
+    // @gamehub/sabi-data's sources import their .ts files (its CLI scripts run under Node directly).
+    "allowImportingTsExtensions": true
   },
   "include": [
     "next-env.d.ts",

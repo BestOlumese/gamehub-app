@@ -8,6 +8,8 @@ import { testDataset } from "./games/football/test-data";
 import { ludo } from "./games/ludo";
 import { plots } from "./games/plots";
 import { rps } from "./games/rps";
+import { createSabiGame, sabiBlitz, sabiChain, sabiKnockout, sabiNaija } from "./games/sabi";
+import { sabiTestBank } from "./games/sabi/test-data";
 import { snakes } from "./games/snakes";
 import { tictactoe } from "./games/tictactoe";
 import { whot } from "./games/whot";
@@ -17,6 +19,7 @@ import type { GameDefinition, RuleConfigBase, SeatIndex } from "./types";
 type Any = GameDefinition<unknown, unknown, unknown, RuleConfigBase>;
 const T0 = 1_000_000;
 const football = createFootballGame(testDataset);
+const sabi = createSabiGame(sabiTestBank);
 /** Deep games (rare jumps and timeouts) or shallow ones (lots of both), by env. */
 const DEEP = !!process.env.ALL_FUZZ_DEEP;
 const JUMP_ONE_IN = DEEP ? 60 : 3;
@@ -124,6 +127,24 @@ const games: Array<[string, Any, RuleConfigBase, number, number, number]> = [
     2,
     4000,
   ],
+  [
+    "sabi hot seat",
+    sabi as unknown as Any,
+    { ...sabiNaija, rounds: 3 } as RuleConfigBase,
+    2,
+    8,
+    1200,
+  ],
+  ["sabi blitz", sabi as unknown as Any, { ...sabiBlitz, rounds: 4 } as RuleConfigBase, 2, 8, 1200],
+  [
+    "sabi knockout",
+    sabi as unknown as Any,
+    { ...sabiKnockout, lives: 2 } as RuleConfigBase,
+    2,
+    8,
+    1200,
+  ],
+  ["sabi chain", sabi as unknown as Any, { ...sabiChain, lives: 2 } as RuleConfigBase, 2, 8, 1200],
 ];
 
 for (const [name, def, rules, min, max, steps] of games)

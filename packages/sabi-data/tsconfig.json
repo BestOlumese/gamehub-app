@@ -1,0 +1,10 @@
+{
+  "extends": "@gamehub/config/tsconfig/base.json",
+  "include": ["src", "*.ts"],
+  "compilerOptions": {
+    "lib": ["ES2023"],
+    "types": ["node"],
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true
+  }
+}

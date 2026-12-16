@@ -16,6 +16,7 @@
     "@gamehub/db": "workspace:*",
     "@gamehub/engine": "workspace:*",
     "@gamehub/protocol": "workspace:*",
+    "@gamehub/sabi-data": "workspace:*",
     "@gamehub/ui": "workspace:*",
     "better-auth": "1.7.7",
     "drizzle-orm": "0.45.3",

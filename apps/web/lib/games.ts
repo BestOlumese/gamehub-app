@@ -64,4 +64,11 @@ export const games: readonly GameInfo[] = [
     blurb:
       "Draft a team of real footballers, Naija legends included, then out-think your friends on the touchline, live.",
   },
+  {
+    slug: "sabi",
+    name: "Sabi",
+    players: "2–8 players",
+    blurb:
+      "Beat the clock across 38 niches — Naija, Anime, Cooking, Geography & more. Steal misses, build streaks, prove you sabi.",
+  },
 ];

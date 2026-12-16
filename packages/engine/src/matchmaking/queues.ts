@@ -7,6 +7,7 @@ import { footballNaija } from "../games/football/rules";
 import { ludoNaija } from "../games/ludo/rules";
 import { plotsNaija } from "../games/plots/rules";
 import { rpsNaija } from "../games/rps/rules";
+import { sabiNaija, sabiNaijaCulture } from "../games/sabi/rules";
 import { snakesNaija } from "../games/snakes/rules";
 import { tttNaija } from "../games/tictactoe/rules";
 import { whotNaija } from "../games/whot/rules";
@@ -38,6 +39,7 @@ export const QUICK_GAMES: Record<GameSlug, QuickGame> = {
   draughts: { game: "draughts", sizes: [2], ranked: true },
   plots: { game: "plots", sizes: [2, 3, 4, 5, 6, 7, 8], ranked: false },
   football: { game: "football", sizes: [2], ranked: false },
+  sabi: { game: "sabi", sizes: [2, 3, 4, 5, 6, 7, 8], ranked: true },
 };
 
 export type TimeControl = { baseSeconds: number; incrementSeconds: number };
@@ -46,8 +48,8 @@ export type QueueSpec = {
   players: number;
   /** Chess: the clock (any offered preset). */
   timeControl?: TimeControl | null;
-  /** Draughts: naija10 or english8. */
-  variant?: "naija10" | "english8" | null;
+  /** Draughts: naija10 or english8. Sabi: all or naija. */
+  variant?: "naija10" | "english8" | "all" | "naija" | null;
 };
 
 /** Ranked draughts plays 5+3 (decided with Best, Oct 2026). */
@@ -84,6 +86,7 @@ const PRESETS: Record<GameSlug, unknown> = {
   draughts: draughtsNaija,
   plots: plotsNaija,
   football: footballNaija,
+  sabi: sabiNaija,
 };
 
 /** The queue a request joins, with its fixed rules; null if the request isn't one we offer. */
@@ -122,6 +125,17 @@ export function queueOf(q: QueueSpec): Queue | null {
       rules,
       variant: v,
       timeControl: clockLabel(DRAUGHTS_QUICK_CLOCK),
+    };
+  }
+  if (q.game === "sabi") {
+    const v = q.variant === "naija" ? "naija" : "all";
+    const rules = v === "naija" ? sabiNaijaCulture : sabiNaija;
+    return {
+      ...base,
+      key: `sabi-${v}-${q.players}`,
+      rules,
+      variant: v,
+      timeControl: null,
     };
   }
   const rules = { ...(PRESETS[q.game] as object), turnSeconds: QUICK_TURN_SECONDS };

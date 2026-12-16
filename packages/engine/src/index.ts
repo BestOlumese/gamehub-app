@@ -39,3 +39,20 @@ export type {
   FootballState,
   FootballView,
 } from "./games/football";
+export {
+  createSabiGame,
+  sabiBlitz,
+  sabiChain,
+  sabiKnockout,
+  sabiNaija,
+  sabiNaijaCulture,
+  sabiRulesSchema,
+} from "./games/sabi";
+export type {
+  SabiAction,
+  SabiQuestionItem,
+  SabiQuestionMeta,
+  SabiRules,
+  SabiState,
+  SabiView,
+} from "./games/sabi";

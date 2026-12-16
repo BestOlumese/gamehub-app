@@ -5,11 +5,13 @@ import {
   draughtsNaija,
   ludoNaija,
   plotsNaija,
+  sabiNaija,
   snakesNaija,
   whotNaija,
   type ChessState,
   type DraughtsState,
   type PlotsState,
+  type SabiView,
   type TttState,
 } from "@gamehub/engine";
 import { signBody } from "@gamehub/protocol/hmac";
@@ -1491,3 +1493,67 @@ describe("football draft", () => {
 
 /** A tick sends at most the minutes already played back plus three; right after kickoff that's a handful. */
 const LEAD_LIMIT = 8;
+
+describe("sabi", () => {
+  it("never leaks hidden answers or deck to clients, and plays a 4-player game with bots to the end within write budget", async () => {
+    const code = await createRoom({
+      game: "sabi",
+      rules: { ...sabiNaija, rounds: 2, finalWager: true, bonusChain: false },
+      players: 4,
+      botLevel: "medium",
+    });
+    const host = await connect(code, "u-host", "host");
+    host.send({ t: "hello" });
+    await host.next(snapshot);
+    host.send({ t: "start" });
+    await host.next((m) => m.t === "snapshot" && m.room.phase === "playing");
+
+    const watcher = await connect(code, "u-watch", "watcher");
+    watcher.send({ t: "hello" });
+    await watcher.next((m) => m.t === "snapshot" && m.you === "spectator");
+
+    const stub = env.Room.getByName(code);
+    // Verify hidden fields (deck, chainDeck, correctChoice, canonical answer) are never sent while questioning.
+    const sv = host.last().view as SabiView;
+    const rawHost = JSON.stringify(sv);
+    const rawWatch = JSON.stringify(watcher.last().view);
+    for (const raw of [rawHost, rawWatch]) {
+      expect(raw).not.toContain('"deck"');
+      expect(raw).not.toContain('"chainDeck"');
+      expect(raw).not.toContain('"correctChoice"');
+    }
+    expect(sv.phase).toBe("question");
+    expect(sv.current?.prompt.length).toBeGreaterThan(5);
+
+    // Let bots play out the entire 4-seat game (including Final Wager) and count storage writes.
+    host.send({ t: "leave" });
+    await host.closed;
+    watcher.ws.close(1000);
+
+    const writes = await countWrites(stub);
+    type Live = {
+      room: {
+        phase: string;
+        v: number;
+        state: { places: number[][] | null };
+        deadlines: { bot?: number; auto?: number; turns?: Record<number, number> };
+      };
+    };
+    let info = { phase: "playing", v: 0, places: null as number[][] | null };
+    for (let i = 0; i < 400 && info.phase === "playing"; i++) {
+      await runInDurableObject(stub, (inst) => {
+        const d = (inst as unknown as Live).room.deadlines;
+        if (d.bot !== undefined) d.bot = 0;
+        if (d.auto !== undefined) d.auto = 0;
+      });
+      await runDurableObjectAlarm(stub);
+      info = await runInDurableObject(stub, (inst) => {
+        const r = (inst as unknown as Live).room;
+        return { phase: r.phase, v: r.v, places: r.state.places };
+      });
+    }
+    expect(info.phase).toBe("ended");
+    expect(info.places?.flat().sort()).toEqual([0, 1, 2, 3]);
+    expect(writes.rows + writes.alarms).toBeLessThan(120);
+  }, 60_000);
+});

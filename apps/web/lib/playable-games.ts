@@ -1,6 +1,8 @@
 import {
   footballNaija,
   footballRulesSchema,
+  sabiNaija,
+  sabiRulesSchema,
   chess,
   draughts,
   ludo,
@@ -13,8 +15,8 @@ import {
 } from "@gamehub/engine";
 
 /**
- * Football Draft's full engine needs the player data, which only the realtime Worker loads; the
- * web only needs its rules and seat range to make a room.
+ * Football Draft and Sabi load their datasets on the server / Worker; the web only needs
+ * their rules schema and seat range to create a room.
  */
 const football = {
   ruleSchema: footballRulesSchema,
@@ -23,8 +25,26 @@ const football = {
   maxPlayers: 8,
 } as const;
 
+const sabi = {
+  ruleSchema: sabiRulesSchema,
+  presets: { naija: sabiNaija },
+  minPlayers: 2,
+  maxPlayers: 8,
+} as const;
+
 /** Games with an engine and a table UI. The rest show "Soon" on the home page. */
-const playable = { tictactoe, rps, whot, ludo, snakes, chess, draughts, plots, football } as const;
+const playable = {
+  tictactoe,
+  rps,
+  whot,
+  ludo,
+  snakes,
+  chess,
+  draughts,
+  plots,
+  football,
+  sabi,
+} as const;
 
 export type PlayableSlug = keyof typeof playable;
 

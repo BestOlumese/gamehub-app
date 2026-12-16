@@ -12,7 +12,7 @@ export const queueSpecSchema = z.object({
   game: gameSlugSchema,
   players: z.number().int().min(2).max(8),
   timeControl: timeControl.nullable().optional(),
-  variant: z.enum(["naija10", "english8"]).nullable().optional(),
+  variant: z.enum(["naija10", "english8", "all", "naija"]).nullable().optional(),
 });
 export type QueueSpecMsg = z.infer<typeof queueSpecSchema>;
 

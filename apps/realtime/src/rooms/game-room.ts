@@ -33,6 +33,8 @@ import { signBody } from "@gamehub/protocol/hmac";
 import { Server, type Connection, type ConnectionContext, type WSMessage } from "partyserver";
 import { ChatDesk } from "../chat";
 import { gameFor, type AnyGame } from "./games";
+import { fetchSabiDeck, sabiGameWithDeck } from "./sabi";
+import type { SabiRules, SabiState } from "@gamehub/engine";
 
 /** Set by the Worker after verifying the ticket; never trusted from clients. */
 export const CLAIMS_HEADER = "x-gh-claims";
@@ -228,6 +230,8 @@ export class GameRoom extends Server<Env> {
   static override options = { hibernate: true };
 
   private room: PersistedRoom | null = null;
+  /** In-memory Sabi no-repeat question IDs across rematches in the same room (0 storage writes). */
+  private recentSabiIds: string[] = [];
 
   /** The loaded room. Only call where a room is known to exist. */
   private get r(): PersistedRoom {
@@ -859,6 +863,10 @@ export class GameRoom extends Server<Env> {
   /** Back to the lobby after a game (rematch) or an aborted one. Seats of people who left open up. */
   private toLobby() {
     const room = this.r;
+    if (room.game === "sabi" && room.state) {
+      const used = (room.state as SabiState).usedIds ?? [];
+      if (used.length) this.recentSabiIds = [...this.recentSabiIds, ...used].slice(-200);
+    }
     for (const s of room.seats) {
       if (s.status === "left" || s.status === "away") Object.assign(s, emptySeat());
       if (s.userId) s.ready = false;
@@ -949,7 +957,13 @@ export class GameRoom extends Server<Env> {
     const carry = tour?.squads
       ? room.seats.map((x) => tour.squads?.[x.key ?? ""] ?? null)
       : undefined;
-    room.state = def.setup(
+    // Sabi: fetch a fresh match deck from Neon Postgres once at kickoff (falls back to curated bank).
+    let startDef = def;
+    if (room.game === "sabi") {
+      const liveDeck = await fetchSabiDeck(this.env, room.rules as SabiRules, this.recentSabiIds);
+      if (liveDeck?.length) startDef = sabiGameWithDeck(liveDeck);
+    }
+    room.state = startDef.setup(
       room.seats.length,
       { rng, rules: room.rules, now: Date.now() },
       first,

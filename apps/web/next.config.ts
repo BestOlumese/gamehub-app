@@ -14,7 +14,7 @@ const config: NextConfig = {
   reactCompiler: true,
   cacheComponents: true,
   poweredByHeader: false,
-  transpilePackages: ["@gamehub/ui", "@gamehub/engine", "@gamehub/protocol"],
+  transpilePackages: ["@gamehub/ui", "@gamehub/engine", "@gamehub/protocol", "@gamehub/sabi-data"],
   // The bot route loads Stockfish's files at runtime; make sure they ship with that function.
   outputFileTracingIncludes: { "/api/bots/chess/move": ["./server/bots/stockfish/**/*"] },
   async headers() {

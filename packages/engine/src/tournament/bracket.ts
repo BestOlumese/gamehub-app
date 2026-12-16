@@ -20,6 +20,7 @@ export const STAGE_GAMES: Record<GameSlug, { name: string; min: number; max: num
   plots: { name: "Naija Plots", min: 2, max: 8 },
   // A solo run isn't a table: football tables have at least two managers.
   football: { name: "Football Draft", min: 2, max: 8 },
+  sabi: { name: "Sabi", min: 2, max: 8 },
 };
 
 export type StageSpec = {

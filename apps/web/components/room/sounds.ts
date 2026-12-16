@@ -141,4 +141,36 @@ export const sfx = {
     ]),
   swoosh: () => tones([{ f: 280, dur: 0.22, type: "sine", gain: 0.09, to: 840 }]),
   cardFlip: () => tones([{ f: 820, dur: 0.045, type: "triangle", gain: 0.06, to: 420 }]),
+  // Sabi trivia studio cues (zero audio files).
+  quizCorrect: () =>
+    tones([
+      { f: 523, dur: 0.09, type: "triangle", gain: 0.11 },
+      { f: 659, at: 0.08, dur: 0.1, type: "triangle", gain: 0.11 },
+      { f: 784, at: 0.16, dur: 0.18, type: "triangle", gain: 0.12 },
+    ]),
+  quizWrong: () =>
+    tones([
+      { f: 210, dur: 0.14, type: "sawtooth", gain: 0.045, to: 155 },
+      { f: 165, at: 0.12, dur: 0.18, type: "sawtooth", gain: 0.04, to: 120 },
+    ]),
+  quizClose: () =>
+    tones([
+      { f: 440, dur: 0.07, type: "sine", gain: 0.08 },
+      { f: 494, at: 0.07, dur: 0.09, type: "sine", gain: 0.08 },
+    ]),
+  quizSteal: () =>
+    tones([
+      { f: 587, dur: 0.07, type: "triangle", gain: 0.12 },
+      { f: 880, at: 0.06, dur: 0.16, type: "triangle", gain: 0.12 },
+    ]),
+  quizStreak: () =>
+    tones(
+      [523, 659, 784, 1047].map((f, i) => ({
+        f,
+        at: i * 0.06,
+        dur: 0.14,
+        type: "triangle" as const,
+        gain: 0.1,
+      })),
+    ),
 };
