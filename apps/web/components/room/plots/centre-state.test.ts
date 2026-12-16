@@ -1,6 +1,7 @@
 import {
   plots,
   plotsNaija,
+  plotsParty,
   seededRng,
   type PlotsAction,
   type PlotsRules,
@@ -76,6 +77,7 @@ describe("Naija Plots table offers only what the game accepts", () => {
   for (const [name, rules, players] of [
     ["classic, 4 players", { ...plotsNaija, mode: "classic" as const }, 4],
     ["timed, 3 players", plotsNaija, 3],
+    ["party preset, 4 players", { ...plotsParty, mode: "classic" as const }, 4],
     [
       "classic, 6 players, house rules",
       {

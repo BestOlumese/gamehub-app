@@ -2,5 +2,15 @@
 export * from "./board";
 export * from "./cards";
 export * from "./core";
-export { plotsNaija, type PlotsRules } from "./rules";
-export type { Auction, Bundle, Debt, Offer, PlotsAction, PlotsState, PlotsView } from "./state";
+export { plotsNaija, plotsParty, type PlotsRules } from "./rules";
+export type {
+  Auction,
+  Bundle,
+  Debt,
+  FreePass,
+  FreePassGrant,
+  Offer,
+  PlotsAction,
+  PlotsState,
+  PlotsView,
+} from "./state";

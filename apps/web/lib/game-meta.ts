@@ -6,7 +6,7 @@ import type { TttRules } from "@gamehub/engine/tictactoe";
 import { ludoNaija, type LudoRules } from "@gamehub/engine/ludo";
 import { chessNaija, timeLabel, type ChessRules } from "@gamehub/engine/chess";
 import { draughtsNaija, effective, type DraughtsRules } from "@gamehub/engine/draughts";
-import { naira, plotsNaija, type PlotsRules } from "@gamehub/engine/plots";
+import { naira, plotsNaija, plotsParty, type PlotsRules } from "@gamehub/engine/plots";
 import { footballNaija, type FootballRules } from "@gamehub/engine/football";
 import { BOARDS, snakesNaija, type SnakesRules } from "@gamehub/engine/snakes";
 import { whotNaija, type WhotRules } from "@gamehub/engine/whot";
@@ -242,15 +242,26 @@ export function plotsRuleChanges(r: PlotsRules): string[] {
   if (!r.rentWhileDetained) out.push("No rent at the Police Post");
   if (r.owambeJackpot) out.push("Owambe jackpot");
   if (r.doubleSalaryOnExactLanding) out.push("Double salary on Payday");
+  if (r.cityBoom === false) out.push("No city booms");
+  if (r.cityBoss === false) out.push("No City Boss bonus");
+  if (r.freePassTrades === false) out.push("No free-pass trades");
+  if (r.transportExpress === false) out.push("No Transport Express");
+  if (r.quickStart) out.push("Quick start");
+  if (r.ajoPot) out.push("Ajo pot");
+  if (r.buyoutChallenge) out.push("Buyout challenges");
+  if (r.auctionEveryPlot) out.push("Auction every plot");
   return out;
 }
 
-export const describePlotsRules = (r: PlotsRules) =>
-  [
+export const describePlotsRules = (r: PlotsRules) => {
+  const isParty = JSON.stringify({ ...plotsNaija, ...r }) === JSON.stringify(plotsParty);
+  const changes = plotsRuleChanges(r);
+  return [
     r.mode === "timed" ? `Timed, ${r.timedMinutes} min` : "Last one standing",
     `${r.turnSeconds} s actions`,
-    ...(plotsRuleChanges(r).length ? plotsRuleChanges(r) : ["Naija Standard"]),
+    ...(isParty ? ["Naija Party"] : changes.length ? changes : ["Naija Standard"]),
   ].join(" · ");
+};
 
 const MODE_NAME: Record<FootballRules["mode"], string> = {
   auto: "Format by players",

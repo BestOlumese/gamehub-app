@@ -1,6 +1,9 @@
 "use client";
 
 import {
+  bidCost,
+  boomInfo,
+  EXPRESS_FARE,
   GROUP_COLOUR,
   naira,
   priceOf,
@@ -58,14 +61,21 @@ function AuctionPanel({
   const sp = SPACES[a.space];
   const cash = me === null ? 0 : (view.cash[me] ?? 0);
   const bid = (amount: number) => act({ type: "bid", amount });
+  const isBuyout = a.seller !== undefined;
   // Small boards (phones) get the essentials: name and price, the ring, quick bids and Pass;
   // a custom amount from 420 px up.
   return (
     <div className="flex w-full flex-col items-center gap-[1.2cqw]">
       <p className="flex items-center gap-1.5 text-[max(12px,2.6cqw)] font-bold">
-        <Swatch space={a.space} /> Auction: {sp?.name}
+        <Swatch space={a.space} /> {isBuyout ? "Buyout" : "Auction"}: {sp?.name}
       </p>
-      <p className="text-[max(10px,1.8cqw)] text-ink-2">Price {naira(priceOf(a.space))}</p>
+      <p className="text-[max(10px,1.8cqw)] text-ink-2">
+        {isBuyout && a.seller !== undefined
+          ? a.seller === me
+            ? `Your plot · you pay only over ${naira(priceOf(a.space))}`
+            : `Owned by ${seatName(seats, a.seller)} · list ${naira(priceOf(a.space))}`
+          : `Price ${naira(priceOf(a.space))}`}
+      </p>
       <div className="relative flex items-center justify-center" style={{ width: 46, height: 46 }}>
         <TimerRing
           key={a.endsAt}
@@ -121,7 +131,7 @@ function AuctionPanel({
             onSubmit={(e) => {
               e.preventDefault();
               const k = Math.round(Number(custom));
-              if (k >= cs.min && k <= cash) {
+              if (k >= cs.min && me !== null && bidCost(a, me, k) <= cash) {
                 bid(k);
                 setCustom("");
               }
@@ -299,6 +309,22 @@ export function Centre({
               </Button>
             </div>
           ) : null}
+          {cs.express.length ? (
+            <div className="flex w-full flex-wrap justify-center gap-1">
+              {cs.express.map((to) => (
+                <Button
+                  key={to}
+                  size="md"
+                  variant="secondary"
+                  className="h-9 px-2 text-xs"
+                  disabled={!go}
+                  onClick={() => act({ type: "express_jump", to })}
+                >
+                  Express → {SPACES[to]?.name} ({naira(EXPRESS_FARE)})
+                </Button>
+              ))}
+            </div>
+          ) : null}
         </div>
       );
       break;
@@ -330,9 +356,38 @@ export function Centre({
       break;
     case "manage":
       body = playing ? null : (
-        <Button block disabled={!go} onClick={() => act({ type: "end_turn" })}>
-          End turn
-        </Button>
+        <div className="flex w-full flex-col items-center gap-1.5">
+          {cs.buyout ? (
+            <Button
+              block
+              size="md"
+              variant="secondary"
+              disabled={!go}
+              onClick={() => act({ type: "buyout" })}
+            >
+              Buyout {SPACES[cs.buyout.space]?.name} ({naira(cs.buyout.floor)})
+            </Button>
+          ) : null}
+          {cs.express.length ? (
+            <div className="flex w-full flex-wrap justify-center gap-1">
+              {cs.express.map((to) => (
+                <Button
+                  key={to}
+                  size="md"
+                  variant="secondary"
+                  className="h-9 px-2 text-xs"
+                  disabled={!go}
+                  onClick={() => act({ type: "express_jump", to })}
+                >
+                  Express → {SPACES[to]?.name} ({naira(EXPRESS_FARE)})
+                </Button>
+              ))}
+            </div>
+          ) : null}
+          <Button block disabled={!go} onClick={() => act({ type: "end_turn" })}>
+            End turn
+          </Button>
+        </div>
       );
       break;
     case "turn":
@@ -362,7 +417,15 @@ export function Centre({
         ) : rules.mode === "timed" ? (
           <span className="ml-2">{rules.timedMinutes} min</span>
         ) : null}
+        {rules.ajoPot && (view.ajo ?? 0) > 0 ? (
+          <span className="ml-2 text-brand-strong">Ajo {naira(view.ajo ?? 0)}</span>
+        ) : null}
       </p>
+      {view.boom && !view.auction ? (
+        <p className="max-w-full truncate rounded-full border border-accent/60 bg-accent-soft px-2.5 py-0.5 text-[max(10px,1.7cqw)] font-bold text-ink">
+          {boomInfo(view.boom.id).title}: {boomInfo(view.boom.id).detail}
+        </p>
+      ) : null}
       {!view.auction ? (
         <div
           className="flex gap-2"

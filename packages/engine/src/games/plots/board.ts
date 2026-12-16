@@ -124,6 +124,13 @@ export const GROUP_SPACES: Record<Group, readonly number[]> = Object.fromEntries
   GROUPS.map((g) => [g, SPACES.flatMap((s, i) => (s.kind === "plot" && s.group === g ? [i] : []))]),
 ) as Record<Group, number[]>;
 
+export const CITIES: readonly City[] = ["LAG", "ABJ", "PH", "IBD", "ENU", "KAN"];
+
+/** Plot spaces in each city, in board order (for the City Boss bonus). */
+export const CITY_SPACES: Record<City, readonly number[]> = Object.fromEntries(
+  CITIES.map((c) => [c, SPACES.flatMap((s, i) => (s.kind === "plot" && s.city === c ? [i] : []))]),
+) as Record<City, number[]>;
+
 export const TRANSPORTS: readonly number[] = SPACES.flatMap((s, i) =>
   s.kind === "transport" ? [i] : [],
 );
@@ -144,7 +151,46 @@ export const groupOf = (i: number): Group | null => {
   const s = SPACES[i];
   return s?.kind === "plot" ? s.group : null;
 };
+export const cityOf = (i: number): City | null => {
+  const s = SPACES[i];
+  return s?.kind === "plot" ? s.city : null;
+};
 export const mortgageValue = (i: number) => Math.round(priceOf(i) / 2);
+
+// ---- Signature Naija Plots constants (City Boom, Ajo, Transport Express, Buyout) ----
+
+export type BoomId =
+  "lagos" | "abuja" | "ph" | "ibadan" | "enugu" | "kano" | "fuel" | "nepa" | "promo";
+
+export type BoomInfo = {
+  id: BoomId;
+  title: string;
+  detail: string;
+  city?: City;
+};
+
+/** Board headlines that hit every few rounds under the City Boom rule (last 2 rounds). */
+export const BOOMS: readonly BoomInfo[] = [
+  { id: "lagos", title: "Detty December", detail: "Lagos plots earn +50% rent", city: "LAG" },
+  { id: "abuja", title: "Abuja summit", detail: "Abuja plots earn +50% rent", city: "ABJ" },
+  { id: "ph", title: "Oil city rush", detail: "Port Harcourt plots earn +50% rent", city: "PH" },
+  { id: "ibadan", title: "Ibadan market week", detail: "Ibadan plots earn +50% rent", city: "IBD" },
+  { id: "enugu", title: "Coal City carnival", detail: "Enugu plots earn +50% rent", city: "ENU" },
+  { id: "kano", title: "Kano trade fair", detail: "Kano plots earn +50% rent", city: "KAN" },
+  { id: "fuel", title: "Fuel scarcity", detail: "Transport spaces pay double" },
+  { id: "nepa", title: "NEPA took light", detail: "Utilities collect ₦0" },
+  { id: "promo", title: "Building promo", detail: "Houses cost 10% less" },
+];
+
+export const boomInfo = (id: BoomId): BoomInfo =>
+  BOOMS.find((b) => b.id === id) ?? (BOOMS[0] as BoomInfo);
+
+/** Fare to jump between two transport spaces you own (Transport Express). */
+export const EXPRESS_FARE = 20;
+/** Contribution into the rotating Ajo pot on each Payday (Ajo / Esusu rule). */
+export const AJO_CONTRIB = 50;
+/** Opening bid for a buyout challenge on an opponent's unbuilt single plot (1.5× price). */
+export const buyoutFloor = (space: number) => Math.round((priceOf(space) * 1.5) / 10) * 10;
 
 // ---- Rents (our formula, docs/games/property.md) ----
 
@@ -237,6 +283,13 @@ export function buildingsCost(space: number, houses: number): number {
 export const SELL_RETURN_PCT = 90;
 export const sellValue = (space: number, level: number) =>
   Math.round((houseCost(space, level) * SELL_RETURN_PCT) / 100);
+
+/**
+ * Actual build price right now: during the Building promo headline, houses are 10 % off (equal to
+ * `sellValue`, so buying during a promo and selling later can never generate free cash).
+ */
+export const effectiveHouseCost = (space: number, level: number, boom?: BoomId | null) =>
+  boom === "promo" ? Math.round((houseCost(space, level) * 90) / 100) : houseCost(space, level);
 
 /** Transport rent by how many the owner has (1–4). */
 export const transportRent = (owned: number) => (owned > 0 ? 30 * 2 ** (owned - 1) : 0);

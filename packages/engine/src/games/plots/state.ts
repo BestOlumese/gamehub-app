@@ -1,5 +1,5 @@
 import type { SeatIndex } from "../../types";
-import type { Deck } from "./board";
+import type { BoomId, Deck, Group } from "./board";
 
 /** Money owed that the debtor couldn't pay at once: they raise cash (sell, mortgage) or go bankrupt. */
 export type Debt = {
@@ -18,9 +18,20 @@ export type Auction = {
   endsAt: number;
   /** Seats that passed (or can't afford to bid). */
   out: SeatIndex[];
+  /** Buyout challenge: current owner of `space` (receives winning bid, or pays over list to defend). */
+  seller?: SeatIndex;
 };
 
-export type Bundle = { cash: number; plots: number[]; bail: number };
+export type FreePassGrant = { group: Group; count: 1 | 2 };
+export type FreePass = { holder: SeatIndex; grantor: SeatIndex; group: Group; left: number };
+
+export type Bundle = {
+  cash: number;
+  plots: number[];
+  bail: number;
+  /** Free rent landings granted by the giver on plots they own in each group. */
+  passes?: FreePassGrant[];
+};
 export type Offer = {
   id: number;
   from: SeatIndex;
@@ -82,6 +93,19 @@ export type PlotsState = {
   places: SeatIndex[][] | null;
   /** Hard bots: the turn of their last trade proposal to each seat ("from>to"). */
   proposals: Record<string, number>;
+  /** Full rounds started so far (1-based; increments when turn wraps around `order`). */
+  round?: number;
+  /** Active City Boom headline (null when none). */
+  boom?: { id: BoomId; endsRound: number } | null;
+  /** Rotating Ajo / Esusu pot (₦1k units) and index in `order` of next recipient. */
+  ajo?: number;
+  ajoTurn?: number;
+  /** Active free-pass immunities granted via trades. */
+  passes?: FreePass[];
+  /** Transport Express already used since last roll. */
+  expressUsed?: boolean;
+  /** Buyout challenge already used since last roll. */
+  buyoutUsed?: boolean;
 };
 
 export type PlotsAction =
@@ -103,7 +127,11 @@ export type PlotsAction =
   | { type: "declare_bankruptcy" }
   | { type: "end_turn" }
   /** "Raise it for me" (also timeouts and bots): sell and mortgage to pay what you owe, else go bankrupt. */
-  | { type: "auto_pay" };
+  | { type: "auto_pay" }
+  /** Transport Express: jump from a transport you own to another you own for ₦20k. */
+  | { type: "express_jump"; to: number }
+  /** Buyout challenge: start a forced auction at 1.5× price on the opponent's single unbuilt plot here. */
+  | { type: "buyout" };
 
 export type PlotsView = Omit<PlotsState, "decks" | "offers"> & {
   decksLeft: Record<Deck, number>;

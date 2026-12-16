@@ -1,19 +1,38 @@
 "use client";
 
-import { naira, plotsNaija, type PlotsRules } from "@gamehub/engine/plots";
+import { naira, plotsNaija, plotsParty, type PlotsRules } from "@gamehub/engine/plots";
 import { Segmented } from "@gamehub/ui/forms/segmented";
 import { PresetStrip, Section, Toggle } from "./rule-controls";
 
 type Props = { rules: PlotsRules; onChange: (r: PlotsRules) => void };
 
-/** Mode and time first, then money, play and house rules. Starts on Naija Standard. */
+/** Mode and time first, then money, signature Naija rules, play and house rules. */
 export function PlotsRulesStep({ rules, onChange }: Props) {
-  const standard = JSON.stringify(rules) === JSON.stringify(plotsNaija);
-  const set = <K extends keyof PlotsRules>(k: K, v: PlotsRules[K]) =>
-    onChange({ ...rules, [k]: v });
+  const norm = { ...plotsNaija, ...rules };
+  const standard = JSON.stringify(norm) === JSON.stringify(plotsNaija);
+  const party = JSON.stringify(norm) === JSON.stringify(plotsParty);
+  const set = <K extends keyof PlotsRules>(k: K, v: PlotsRules[K]) => onChange({ ...norm, [k]: v });
   return (
     <div className="space-y-5">
-      <PresetStrip standard={standard} onReset={() => onChange(plotsNaija)} />
+      <div className="space-y-2">
+        <PresetStrip standard={standard} onReset={() => onChange(plotsNaija)} />
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={() => onChange(plotsNaija)}
+            className={`flex-1 rounded-control border px-3 py-2 text-xs font-bold transition-colors ${standard ? "border-brand bg-brand-soft text-brand-strong" : "border-line bg-surface text-ink-2 hover:bg-surface-2"}`}
+          >
+            Naija Standard
+          </button>
+          <button
+            type="button"
+            onClick={() => onChange(plotsParty)}
+            className={`flex-1 rounded-control border px-3 py-2 text-xs font-bold transition-colors ${party ? "border-brand bg-brand-soft text-brand-strong" : "border-line bg-surface text-ink-2 hover:bg-surface-2"}`}
+          >
+            Naija Party (all specials on)
+          </button>
+        </div>
+      </div>
 
       <div className="space-y-4">
         <Segmented
@@ -124,7 +143,58 @@ export function PlotsRulesStep({ rules, onChange }: Props) {
         />
       </Section>
 
+      <Section title="Naija Plots specials">
+        <Toggle
+          label="City Boom headlines"
+          hint="Board events every few rounds: Detty December, Fuel scarcity, NEPA, Building promo."
+          checked={norm.cityBoom ?? true}
+          onChange={(v) => set("cityBoom", v)}
+        />
+        <Toggle
+          label="City Boss bonus"
+          hint="Own every plot in one city (Kano, Enugu, Ibadan…) for +20% rent on those plots."
+          checked={norm.cityBoss ?? true}
+          onChange={(v) => set("cityBoss", v)}
+        />
+        <Toggle
+          label="Free pass trades"
+          hint="Include 1 or 2 free rent landings on a group when making a trade."
+          checked={norm.freePassTrades ?? true}
+          onChange={(v) => set("freePassTrades", v)}
+        />
+        <Toggle
+          label="Transport Express"
+          hint="Land on your own transport (with 2+ owned) and pay ₦20k to jump to another."
+          checked={norm.transportExpress ?? true}
+          onChange={(v) => set("transportExpress", v)}
+        />
+      </Section>
+
       <Section title="House rules">
+        <Toggle
+          label="Quick start"
+          hint="Deal 2 random plots to each player at kickoff (prices deducted from start cash)."
+          checked={norm.quickStart ?? false}
+          onChange={(v) => set("quickStart", v)}
+        />
+        <Toggle
+          label="Ajo / Esusu pot"
+          hint="₦50k from each Payday goes into a shared pot paid out in turn order."
+          checked={norm.ajoPot ?? false}
+          onChange={(v) => set("ajoPot", v)}
+        />
+        <Toggle
+          label="Buyout challenge"
+          hint="Land on an opponent's unbuilt single plot to force an auction starting at 1.5× price."
+          checked={norm.buyoutChallenge ?? false}
+          onChange={(v) => set("buyoutChallenge", v)}
+        />
+        <Toggle
+          label="Auction every plot"
+          hint="Every unowned plot goes straight to an 8 s auction instead of first-land buy."
+          checked={norm.auctionEveryPlot ?? false}
+          onChange={(v) => set("auctionEveryPlot", v)}
+        />
         <Toggle
           label="Owambe jackpot"
           hint="Taxes and card fines go into a pot. Land on Owambe and it's yours."

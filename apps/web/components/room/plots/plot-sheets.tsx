@@ -1,13 +1,14 @@
 "use client";
 
 import {
-  houseCost,
   CITY_NAME,
+  effectiveHouseCost,
   GROUP_COLOUR,
   GROUP_SPACES,
   groupOf,
   mortgageValue,
   naira,
+  ownsCity,
   ownsGroup,
   plotRent,
   plotsOf,
@@ -47,6 +48,7 @@ export function PlotCard({
   me,
   ready,
   act,
+  onOffer,
   onClose,
 }: {
   space: number | null;
@@ -56,6 +58,8 @@ export function PlotCard({
   me: number | null;
   ready: boolean;
   act: Act;
+  /** Open TradeSheet prefilled with this opponent's plot. */
+  onOffer?: (owner: number, space: number) => void;
   onClose: () => void;
 }) {
   const sp = space === null ? null : SPACES[space];
@@ -74,6 +78,21 @@ export function PlotCard({
   const ownable = sp.kind === "plot" || sp.kind === "transport" || sp.kind === "utility";
   // The rent row that applies now: the whole group (unbuilt) doubles it.
   const fullGroup = owner !== null && ownsGroup(view, space, owner);
+  const cityBoss = !!rules.cityBoss && owner !== null && ownsCity(view, space, owner);
+  const promo = view.boom?.id === "promo";
+  const groupClean = !g || GROUP_SPACES[g].every((i) => !(view.houses[i] ?? 0));
+  const canOffer =
+    !!onOffer &&
+    !mine &&
+    owner !== null &&
+    me !== null &&
+    rules.trading &&
+    !view.places &&
+    !view.auction &&
+    !view.debts.length &&
+    !view.out.includes(me) &&
+    !view.out.includes(owner) &&
+    groupClean;
   // Selling a hotel goes back to as many houses as the bank can give (up to 4).
   const sellTo = h === 5 ? Math.min(4, view.bank.houses) : h - 1;
   let sellRefund = 0;
@@ -112,11 +131,21 @@ export function PlotCard({
             <Row
               key={`c${level}`}
               label={level === 5 ? "Building the hotel" : `Building house ${level}`}
-              value={naira(houseCost(space, level))}
+              value={naira(effectiveHouseCost(space, level, view.boom?.id))}
               strong={h + 1 === level}
             />
           ))}
           <Row label="Mortgage value" value={naira(mortgageValue(space))} />
+          {cityBoss ? (
+            <p className="mt-1 inline-block rounded-full bg-brand-soft px-2.5 py-0.5 text-xs font-bold text-brand-strong">
+              City Boss · +20% rent on {CITY_NAME[sp.city]}
+            </p>
+          ) : null}
+          {promo ? (
+            <p className="mt-1 text-xs font-semibold text-brand-strong">
+              Building promo active: 10% off houses right now.
+            </p>
+          ) : null}
           <p className="mt-1 text-xs text-ink-2">
             Selling a building back gives 90% of what that level cost (10% fee).
           </p>
@@ -164,7 +193,8 @@ export function PlotCard({
               disabled={!ready || !!reasons.build}
               onClick={() => act({ type: "build", space })}
             >
-              {h === 4 ? "Build hotel" : "Build"} {naira(houseCost(space, h + 1))}
+              {h === 4 ? "Build hotel" : "Build"}{" "}
+              {naira(effectiveHouseCost(space, h + 1, view.boom?.id))}
             </Button>
           ) : null}
           {g ? (
@@ -208,6 +238,12 @@ export function PlotCard({
               .filter(Boolean)
               .join(" · ")}
           </p>
+        </div>
+      ) : canOffer && owner !== null ? (
+        <div className="mt-4">
+          <Button block variant="secondary" disabled={!ready} onClick={() => onOffer(owner, space)}>
+            Offer to buy from {seatName(seats, owner)}
+          </Button>
         </div>
       ) : null}
     </Dialog>
@@ -281,7 +317,8 @@ export function MyPlots({
                     disabled={!ready}
                     onClick={() => act({ type: "build", space: p })}
                   >
-                    {h === 4 ? "Hotel" : "Build"} {naira(houseCost(p, h + 1))}
+                    {h === 4 ? "Hotel" : "Build"}{" "}
+                    {naira(effectiveHouseCost(p, h + 1, view.boom?.id))}
                   </Button>
                 ) : null}
               </li>

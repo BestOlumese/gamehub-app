@@ -1,13 +1,16 @@
 import { err, ok } from "../../result";
 import type { GameDefinition, GameEvent, RuleErrorCode, SeatIndex } from "../../types";
-import { priceOf, SPACES } from "./board";
+import { GROUP_SPACES, groupOf, priceOf, SPACES } from "./board";
 import { BAIL_CARD } from "./cards";
 import { botAction, wantsOffer } from "./bots";
 import {
   activeSeats,
   bailCount,
+  bidCost,
+  canBuyout,
   canManageNow,
   emptyBundle,
+  expressTargets,
   turnSeat,
   unmortgageCost,
   whyNotBuild,
@@ -23,6 +26,7 @@ import {
   build,
   checkClock,
   endAuction,
+  expressJump,
   mortgage,
   nextTurn,
   raiseCash,
@@ -30,10 +34,11 @@ import {
   sellBuilding,
   settle,
   startAuction,
+  startBuyout,
   tradeBundles,
   type C,
 } from "./logic";
-import { plotsNaija, type PlotsRules } from "./rules";
+import { plotsNaija, plotsParty, type PlotsRules } from "./rules";
 import { plotsActionSchema, plotsRulesSchema } from "./schemas";
 import type { PlotsAction, PlotsState, PlotsView } from "./state";
 
@@ -62,6 +67,8 @@ function draft(s: PlotsState): PlotsState {
     out: [...s.out],
     ledger: { ...s.ledger },
     proposals: { ...s.proposals },
+    boom: s.boom ? { ...s.boom } : null,
+    passes: s.passes ? s.passes.map((p) => ({ ...p })) : [],
   };
 }
 
@@ -136,7 +143,8 @@ function apply(c: C, seat: SeatIndex, action: PlotsAction): RuleErrorCode | null
         return null;
       }
       const min = a.by === null ? rules.minBidIncrement : a.high + rules.minBidIncrement;
-      if (action.amount < min || action.amount > (d.cash[seat] ?? 0)) return "NOT_ALLOWED";
+      if (action.amount < min || bidCost(a, seat, action.amount) > (d.cash[seat] ?? 0))
+        return "NOT_ALLOWED";
       a.high = action.amount;
       a.by = seat;
       a.endsAt = now + rules.auctionSecondsPerBid * 1000;
@@ -196,7 +204,11 @@ function apply(c: C, seat: SeatIndex, action: PlotsAction): RuleErrorCode | null
       if (emptyBundle(give) && emptyBundle(get)) return "NOT_ALLOWED";
       if (d.offers.some((o) => o.from === seat && o.to === to)) return "NOT_ALLOWED";
       if (d.offers.filter((o) => o.from === seat).length >= MAX_OPEN_OFFERS) return "NOT_ALLOWED";
-      if (whyNotBundle(d, seat, give) || whyNotBundle(d, to, get)) return "NOT_ALLOWED";
+      if (
+        whyNotBundle(d, seat, give, rules, get.plots) ||
+        whyNotBundle(d, to, get, rules, give.plots)
+      )
+        return "NOT_ALLOWED";
       const id = d.nextOfferId++;
       d.offers.push({ id, from: seat, to, give, get, expiresAt: now + OFFER_MS });
       d.proposals[`${seat}>${to}`] = d.turns;
@@ -208,7 +220,10 @@ function apply(c: C, seat: SeatIndex, action: PlotsAction): RuleErrorCode | null
       const o = d.offers.find((x) => x.id === action.id);
       if (!o || o.to !== seat || d.auction || d.debts.length) return "NOT_ALLOWED";
       d.offers = d.offers.filter((x) => x.id !== o.id);
-      if (whyNotBundle(d, o.from, o.give) || whyNotBundle(d, o.to, o.get)) {
+      if (
+        whyNotBundle(d, o.from, o.give, rules, o.get.plots) ||
+        whyNotBundle(d, o.to, o.get, rules, o.give.plots)
+      ) {
         c.ev.push({ type: "offer_void", id: o.id, from: o.from, to: o.to });
         return null;
       }
@@ -253,6 +268,20 @@ function apply(c: C, seat: SeatIndex, action: PlotsAction): RuleErrorCode | null
       return null;
     }
 
+    case "express_jump": {
+      const targets = expressTargets(d, seat, rules);
+      if (!targets.includes(action.to)) return "NOT_ALLOWED";
+      expressJump(c, seat, action.to);
+      return null;
+    }
+
+    case "buyout": {
+      const info = canBuyout(d, seat, rules);
+      if (!info) return "NOT_ALLOWED";
+      startBuyout(c, seat, info.space);
+      return null;
+    }
+
     case "end_turn":
       if (!onTurn || d.step !== "manage") return "NOT_ALLOWED";
       nextTurn(c);
@@ -267,13 +296,35 @@ export const plots: GameDefinition<PlotsState, PlotsAction, PlotsView, PlotsRule
   slug: "plots",
   minPlayers: 2,
   maxPlayers: 8,
-  presets: { naija: plotsNaija },
+  presets: { naija: plotsNaija, party: plotsParty },
   ruleSchema: plotsRulesSchema,
   actionSchema: plotsActionSchema,
 
   setup(players, { rules, rng, now }, first = 0) {
     const order = Array.from({ length: players }, (_, i) => (first + i) % players);
     const deck = () => rng.shuffle(Array.from({ length: 16 }, (_, i) => i));
+    const cash = Array<number>(players).fill(rules.startCash);
+    const owner = Array<SeatIndex | null>(SPACES.length).fill(null);
+    let bankIn = 0;
+    if (rules.quickStart) {
+      // Deal 2 random plots to each player, deducting their price and avoiding Turn-0 monopolies.
+      const pool = rng.shuffle(SPACES.flatMap((sp, i) => (sp.kind === "plot" ? [i] : [])));
+      for (let round = 0; round < 2; round++) {
+        for (const seat of order) {
+          const idx = pool.findIndex((p) => {
+            if ((cash[seat] ?? 0) - priceOf(p) < 200) return false;
+            const g = groupOf(p);
+            return !g || !GROUP_SPACES[g].every((i) => i === p || owner[i] === seat);
+          });
+          if (idx === -1) continue;
+          const p = pool.splice(idx, 1)[0] as number;
+          const price = priceOf(p);
+          owner[p] = seat;
+          cash[seat] = (cash[seat] ?? 0) - price;
+          bankIn += price;
+        }
+      }
+    }
     return {
       players,
       order,
@@ -283,8 +334,8 @@ export const plots: GameDefinition<PlotsState, PlotsAction, PlotsView, PlotsRule
       doubles: 0,
       dice: null,
       pos: Array(players).fill(0),
-      cash: Array(players).fill(rules.startCash),
-      owner: Array(SPACES.length).fill(null),
+      cash,
+      owner,
       houses: Array(SPACES.length).fill(0),
       mortgaged: Array(SPACES.length).fill(false),
       bank: { houses: rules.houseSupply, hotels: rules.hotelSupply },
@@ -304,9 +355,16 @@ export const plots: GameDefinition<PlotsState, PlotsAction, PlotsView, PlotsRule
       lastRound: false,
       since: now,
       turns: 1,
-      ledger: { bankOut: 0, bankIn: 0 },
+      ledger: { bankOut: 0, bankIn },
       places: null,
       proposals: {},
+      round: 1,
+      boom: null,
+      ajo: 0,
+      ajoTurn: 0,
+      passes: [],
+      expressUsed: false,
+      buyoutUsed: false,
     };
   },
 
@@ -319,7 +377,8 @@ export const plots: GameDefinition<PlotsState, PlotsAction, PlotsView, PlotsRule
       if (!auctionBidders(s).includes(seat)) return [];
       const min =
         s.auction.by === null ? rules.minBidIncrement : s.auction.high + rules.minBidIncrement;
-      if (min <= (s.cash[seat] ?? 0)) out.push({ type: "bid", amount: min });
+      if (bidCost(s.auction, seat, min) <= (s.cash[seat] ?? 0))
+        out.push({ type: "bid", amount: min });
       out.push({ type: "pass_bid" });
       return out;
     }
@@ -341,6 +400,8 @@ export const plots: GameDefinition<PlotsState, PlotsAction, PlotsView, PlotsRule
       }
     }
     if (turnSeat(s) === seat && !s.debts.length) {
+      for (const to of expressTargets(s, seat, rules)) out.push({ type: "express_jump", to });
+      if (canBuyout(s, seat, rules)) out.push({ type: "buyout" });
       if (s.step === "roll") {
         out.push({ type: "roll" });
         if (s.detained[seat] !== null) {
@@ -437,6 +498,6 @@ export const plots: GameDefinition<PlotsState, PlotsAction, PlotsView, PlotsRule
   },
 };
 
-export { plotsNaija, type PlotsRules } from "./rules";
+export { plotsNaija, plotsParty, type PlotsRules } from "./rules";
 export { plotsRulesSchema } from "./schemas";
 export type { PlotsAction, PlotsState, PlotsView } from "./state";

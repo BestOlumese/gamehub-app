@@ -212,6 +212,16 @@ export type PropertyRules = {
   trading: boolean;                          // default true
   bankruptTo: "creditor" | "bank";           // a bankrupt player's plots; default "creditor" (Oct 2026)
   buildOnLanding: boolean;                   // build only on the plot you landed on this turn; default false (Oct 2026)
+  // Signature Naija Plots rules — ON in Naija Standard (Dec 2026)
+  cityBoom: boolean;                         // board headlines every 4 rounds (last 2 rounds): city +50% rent, fuel scarcity, NEPA, building promo (10% off)
+  cityBoss: boolean;                         // own every plot in a city for +20% rent on those plots
+  freePassTrades: boolean;                   // allow trading 1–2 free rent landings on a group
+  transportExpress: boolean;                 // land on own transport (2+ owned) → pay ₦20k to jump to another
+  // Wilder optional rules — OFF in Naija Standard, ON in Naija Party (Dec 2026)
+  quickStart: boolean;                       // deal 2 random plots per player at start (deducting price)
+  ajoPot: boolean;                           // ₦50k per Payday into a rotating Ajo pot paid out in seat order
+  buyoutChallenge: boolean;                  // land on opponent's single unbuilt plot → force auction from 1.5× price
+  auctionEveryPlot: boolean;                 // every unowned plot goes straight to auction
   // House rules — all off in Naija Standard
   owambeJackpot: boolean;                    // taxes and card fines go to Owambe; landing there collects them
   doubleSalaryOnExactLanding: boolean;       // land exactly on Payday → ₦600k

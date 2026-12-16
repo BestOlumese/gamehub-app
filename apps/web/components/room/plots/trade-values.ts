@@ -2,16 +2,17 @@
 // (Best, Oct 2026: offers like "give me your plot and pay me too" caught people out).
 import { mortgageValue, naira, priceOf, type Bundle, type PlotsView } from "@gamehub/engine/plots";
 
-/** Cash, plus each plot at its price (half if mortgaged), plus Bail cards at the police fine. */
+/** Cash, plus each plot at its price (half if mortgaged), Bail cards, and Free passes. */
 export function bundleValue(view: Pick<PlotsView, "mortgaged">, b: Bundle, bailValue: number) {
   return (
     b.cash +
     b.plots.reduce((n, p) => n + (view.mortgaged[p] ? mortgageValue(p) : priceOf(p)), 0) +
-    b.bail * bailValue
+    b.bail * bailValue +
+    (b.passes ?? []).reduce((n, p) => n + p.count * 60, 0)
   );
 }
 
-export const isEmpty = (b: Bundle) => !b.cash && !b.plots.length && !b.bail;
+export const isEmpty = (b: Bundle) => !b.cash && !b.plots.length && !b.bail && !b.passes?.length;
 
 /**
  * A warning for `me`, who gives `give` and gets `get`: nothing back, or much less (under half the

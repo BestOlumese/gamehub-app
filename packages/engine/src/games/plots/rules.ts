@@ -39,6 +39,24 @@ export type PlotsRules = {
    * Standard; missing in rooms saved before Oct 2026: off.
    */
   buildOnLanding?: boolean;
+  // Signature Naija Plots rules — ON by default in Naija Standard (Dec 2026).
+  /** Board headlines every few rounds (Detty December, Fuel scarcity, NEPA, Building promo). */
+  cityBoom?: boolean;
+  /** Own every plot in a city (e.g. Kano, Enugu, Ibadan) for +20 % rent on those plots. */
+  cityBoss?: boolean;
+  /** Allow trading 1–2 free rent landings on a colour group alongside cash and plots. */
+  freePassTrades?: boolean;
+  /** Land on a transport you own (with 2+ owned) → pay ₦20k to jump to another transport you own. */
+  transportExpress?: boolean;
+  // Wilder optional rules — OFF in Naija Standard, ON in Naija Party (Dec 2026).
+  /** Deal 2 random plots to each player at the start (deducting their price from starting cash). */
+  quickStart?: boolean;
+  /** Rotating Ajo / Esusu pot: ₦50k per Payday into a shared pot paid out in seat order. */
+  ajoPot?: boolean;
+  /** Land on an opponent's unbuilt single plot → force a buyout auction starting at 1.5× price. */
+  buyoutChallenge?: boolean;
+  /** Every unowned plot goes straight to an 8 s auction instead of first-land buy. */
+  auctionEveryPlot?: boolean;
   // House rules, all off in Naija Standard.
   /** Taxes and card fines go to Owambe; landing there collects them. */
   owambeJackpot: boolean;
@@ -70,6 +88,23 @@ export const plotsNaija: PlotsRules = {
   trading: true,
   bankruptTo: "creditor",
   buildOnLanding: false,
+  cityBoom: true,
+  cityBoss: true,
+  freePassTrades: true,
+  transportExpress: true,
+  quickStart: false,
+  ajoPot: false,
+  buyoutChallenge: false,
+  auctionEveryPlot: false,
   owambeJackpot: false,
   doubleSalaryOnExactLanding: false,
+};
+
+/** One-tap party preset: all signature and fast-paced Naija Plots rules turned on. */
+export const plotsParty: PlotsRules = {
+  ...plotsNaija,
+  quickStart: true,
+  ajoPot: true,
+  buyoutChallenge: true,
+  auctionEveryPlot: true,
 };

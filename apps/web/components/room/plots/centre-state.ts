@@ -2,7 +2,10 @@
 // against the engine (every button it shows is one the game accepts, and nobody is left stuck).
 import {
   bailCount,
+  bidCost,
+  canBuyout,
   canManageNow,
+  expressTargets,
   priceOf,
   raisable,
   whyNotBuild,
@@ -19,6 +22,7 @@ export type CentreState =
   | {
       kind: "auction";
       space: number;
+      seller?: number;
       /** Still in it (not passed, not the high bidder). */
       bidding: boolean;
       /** Quick bids you can afford: [label step, amount]. */
@@ -27,9 +31,20 @@ export type CentreState =
     }
   | { kind: "owe"; amount: number; to: number | "bank"; cash: number; raisable: number }
   | { kind: "raising"; seat: number; amount: number }
-  | { kind: "roll"; detained: boolean; again: boolean; canPay: boolean; canBail: boolean }
+  | {
+      kind: "roll";
+      detained: boolean;
+      again: boolean;
+      canPay: boolean;
+      canBail: boolean;
+      express: number[];
+    }
   | { kind: "buy"; space: number; price: number; canBuy: boolean }
-  | { kind: "manage" }
+  | {
+      kind: "manage";
+      express: number[];
+      buyout: { space: number; floor: number } | null;
+    }
   | { kind: "turn"; seat: number };
 
 const QUICK_STEPS = [0, 50, 100];
@@ -47,8 +62,15 @@ export function centreState(view: PlotsView, rules: PlotsRules, me: number | nul
     const quick = QUICK_STEPS.map((step, k) => {
       const s = k === 0 ? inc : step;
       return { step: s, amount: a.by === null ? Math.max(inc, s) : a.high + s };
-    }).filter((q) => q.amount <= cash);
-    return { kind: "auction", space: a.space, bidding, quick: bidding ? quick : [], min };
+    }).filter((q) => me !== null && bidCost(a, me, q.amount) <= cash);
+    return {
+      kind: "auction",
+      space: a.space,
+      ...(a.seller !== undefined ? { seller: a.seller } : {}),
+      bidding,
+      quick: bidding ? quick : [],
+      min,
+    };
   }
   const debt = view.debts[0];
   if (debt) {
@@ -71,6 +93,7 @@ export function centreState(view: PlotsView, rules: PlotsRules, me: number | nul
       again: view.again,
       canPay: detained && (view.cash[me] ?? 0) >= rules.policeFine,
       canBail: detained && bailCount(view, me) > 0,
+      express: expressTargets(view, me, rules),
     };
   }
   if (view.step === "buy") {
@@ -78,7 +101,11 @@ export function centreState(view: PlotsView, rules: PlotsRules, me: number | nul
     const price = priceOf(space);
     return { kind: "buy", space, price, canBuy: (view.cash[me] ?? 0) >= price };
   }
-  return { kind: "manage" };
+  return {
+    kind: "manage",
+    express: expressTargets(view, me, rules),
+    buyout: canBuyout(view, me, rules),
+  };
 }
 
 /** The actions behind the centre panel's enabled buttons. */
@@ -98,11 +125,16 @@ export function centreActions(c: CentreState): PlotsAction[] {
         { type: "roll" },
         ...(c.canPay ? [{ type: "pay_fine" as const }] : []),
         ...(c.canBail ? [{ type: "use_bail" as const }] : []),
+        ...c.express.map((to) => ({ type: "express_jump" as const, to })),
       ];
     case "buy":
       return [...(c.canBuy ? [{ type: "buy" as const }] : []), { type: "decline" }];
     case "manage":
-      return [{ type: "end_turn" }];
+      return [
+        { type: "end_turn" },
+        ...c.express.map((to) => ({ type: "express_jump" as const, to })),
+        ...(c.buyout ? [{ type: "buyout" as const }] : []),
+      ];
     default:
       return [];
   }

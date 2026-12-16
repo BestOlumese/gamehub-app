@@ -2,9 +2,19 @@ import { fc, test } from "@fast-check/vitest";
 import { describe, expect, it } from "vitest";
 import { seededRng } from "../../rng";
 import type { Rng, SeatIndex } from "../../types";
-import { buildingsCost, houseCost, naira, plotRent, priceOf, sellValue, SPACES } from "./board";
-import { netWorth, rentOf } from "./core";
-import { plots, plotsNaija, type PlotsRules } from "./index";
+import {
+  BOOMS,
+  buildingsCost,
+  effectiveHouseCost,
+  houseCost,
+  naira,
+  plotRent,
+  priceOf,
+  sellValue,
+  SPACES,
+} from "./board";
+import { netWorth, ownsCity, rentOf } from "./core";
+import { plots, plotsNaija, plotsParty, type PlotsRules } from "./index";
 import { checkInvariants, simulate, T0 } from "./sim";
 import type { PlotsAction, PlotsState } from "./state";
 
@@ -529,5 +539,140 @@ describe("whole games", () => {
   it("price lookups", () => {
     expect(priceOf(39)).toBe(520);
     expect(priceOf(0)).toBe(0);
+  });
+});
+
+describe("Naija Plots signature and party rules (Dec 2026)", () => {
+  it("City Boom: promo never drops build cost below sellValue; city, fuel, and NEPA change rent", () => {
+    SPACES.forEach((sp, i) => {
+      if (sp.kind !== "plot") return;
+      for (let l = 1; l <= 5; l++) {
+        for (const b of BOOMS) {
+          expect(effectiveHouseCost(i, l, b.id)).toBeGreaterThanOrEqual(sellValue(i, l));
+        }
+      }
+    });
+    const base = owned();
+    expect(rentOf({ ...base, boom: { id: "lagos", endsRound: 5 } }, 1, 7, rules())).toBe(
+      Math.round(12 * 1.5),
+    );
+    expect(rentOf({ ...base, boom: { id: "fuel", endsRound: 5 } }, 4, 7, rules())).toBe(120);
+    const u = { ...base, owner: base.owner.map((o, i) => (i === 13 ? 1 : o)) };
+    expect(rentOf({ ...u, boom: { id: "nepa", endsRound: 5 } }, 13, 7, rules())).toBe(0);
+  });
+
+  it("City Boss: owning every plot in a city adds +20 % rent on those plots", () => {
+    const s = start();
+    // Kano has 2 plots: 19 (Sabon Gari) and 29 (Nassarawa GRA).
+    const owner = s.owner.map((o, i) => (i === 19 || i === 29 ? 0 : o));
+    const withKano = { ...s, owner };
+    expect(ownsCity(withKano, 19, 0)).toBe(true);
+    expect(rentOf(withKano, 19, 7, rules({ cityBoss: true }))).toBe(
+      Math.round(plotRent(19, 0) * 1.2),
+    );
+    expect(rentOf(withKano, 19, 7, rules({ cityBoss: false }))).toBe(plotRent(19, 0));
+  });
+
+  it("Quick Start: deals 2 random plots each, deducts price, never deals a Turn-0 monopoly, conserves money", () => {
+    const r = rules({ quickStart: true });
+    const s = start(r, 4);
+    for (let seat = 0; seat < 4; seat++) {
+      const mine = s.owner.flatMap((o, i) => (o === seat ? [i] : []));
+      expect(mine).toHaveLength(2);
+      const spent = mine.reduce((sum, p) => sum + priceOf(p), 0);
+      expect(s.cash[seat]).toBe(r.startCash - spent);
+    }
+    checkInvariants(s, r);
+  });
+
+  it("Ajo pot: takes ₦50k per Payday and pays out in turn order while conserving money", () => {
+    const r = rules({ ajoPot: true, auctions: false });
+    let s = { ...start(r, 2), pos: [36, 36] } as PlotsState;
+    s = rollTo(s, 2, 2, r).state; // seat 0: 36 → 0 Payday (+300 salary, −50 to ajo)
+    expect(s.ajo).toBe(50);
+    expect(s.cash[0]).toBe(2250);
+    s = rollTo(s, 1, 2, r).state; // seat 0 doubles roll: 0 → 3 Challenge
+    s = act(s, 0, { type: "decline" }, r).state;
+    s = act(s, 0, { type: "end_turn" }, r).state;
+    const res = rollTo(s, 1, 3, r); // seat 1: 36 → 0 Payday (+300, −50 → pot hits 100 → seat 0 paid ₦100k!)
+    expect(res.events).toContainEqual({ type: "ajo_paid", seat: 0, amount: 100 });
+    expect(res.state.ajo).toBe(0);
+    expect(res.state.cash[0]).toBe(2350);
+    checkInvariants(res.state, r);
+  });
+
+  it("Free pass trades: trade grants free landings that waive rent when landing on grantor's group", () => {
+    const r = rules({ freePassTrades: true });
+    let s = owned(); // seat 0 owns Clay (1, 3)
+    s = act(
+      s,
+      0,
+      {
+        type: "offer",
+        to: 1,
+        give: { cash: 0, plots: [], bail: 0, passes: [{ group: "clay", count: 1 }] },
+        get: { cash: 100, plots: [], bail: 0 },
+      },
+      r,
+    ).state;
+    s = act(s, 1, { type: "accept_offer", id: 1 }, r).state;
+    expect(s.passes).toEqual([{ holder: 1, grantor: 0, group: "clay", left: 1 }]);
+    s = act(s, 0, { type: "end_turn" }, r).state;
+    const before = s.cash[1] as number;
+    const landed = rollTo(s, 1, 2, r); // seat 1: 0 → 3 Challenge (owned by seat 0, Clay)
+    expect(landed.events).toContainEqual({
+      type: "free_pass",
+      seat: 1,
+      to: 0,
+      space: 3,
+      left: 0,
+    });
+    expect(landed.state.cash[1]).toBe(before);
+    expect(landed.state.passes).toEqual([]);
+  });
+
+  it("Transport Express: landing on own transport lets you pay ₦20k to jump to another owned transport", () => {
+    const r = rules({ transportExpress: true });
+    const base = owned(); // seat 1 owns 4 (Danfo) and 14 (BRT)
+    let s = { ...base, turn: 1, step: "roll", pos: [0, 0] } as PlotsState;
+    s = rollTo(s, 1, 3, r).state; // seat 1 lands on 4 (Danfo Park)
+    const jumped = act(s, 1, { type: "express_jump", to: 14 }, r);
+    expect(jumped.state.pos[1]).toBe(14);
+    expect(jumped.state.cash[1]).toBe(1980);
+    expect(reject(jumped.state, 1, { type: "express_jump", to: 4 }, r)).toBe("NOT_ALLOWED");
+  });
+
+  it("Buyout challenge: challenger opens at 1.5× price; winner pays seller, or owner defends over list", () => {
+    const r = rules({ buyoutChallenge: true });
+    let s = start(r, 2);
+    // Seat 1 owns 6 (Ikorodu, ₦120k) — single unbuilt plot, not full group.
+    s = { ...s, owner: s.owner.map((o, i) => (i === 6 ? 1 : o)), pos: [0, 0] };
+    s = rollTo(s, 2, 4, r).state; // seat 0 lands on 6, pays ₦9k rent
+    const started = act(s, 0, { type: "buyout" }, r);
+    expect(started.state.auction?.seller).toBe(1);
+    expect(started.state.auction?.high).toBe(180); // 1.5 × 120
+    // Owner passes → challenger wins and pays ₦180k directly to owner.
+    const won = act(started.state, 1, { type: "pass_bid" }, r);
+    expect(won.state.owner[6]).toBe(0);
+    expect(won.state.cash[0]).toBe(2000 - 9 - 180);
+    expect(won.state.cash[1]).toBe(2000 + 9 + 180);
+    // Or owner outbids to ₦200k, challenger passes → owner keeps plot and pays 200 − 120 = ₦80k to bank.
+    const bid = act(started.state, 1, { type: "bid", amount: 200 }, r).state;
+    const kept = act(bid, 0, { type: "pass_bid" }, r);
+    expect(kept.state.owner[6]).toBe(1);
+    expect(kept.state.cash[1]).toBe(2000 + 9 - 80);
+  });
+
+  it("Auction every plot: landing on unowned plot opens an auction immediately", () => {
+    const r = rules({ auctionEveryPlot: true });
+    const s = rollTo(start(r, 2), 1, 2, r).state; // lands on 3 Challenge (unowned)
+    expect(s.auction?.space).toBe(3);
+  });
+
+  it("Naija Party preset plays whole 4-player games cleanly with all invariants conserved", () => {
+    for (const seed of ["p1", "p2", "p3"]) {
+      const { state } = simulate({ ...plotsParty, mode: "classic" }, 4, seed, { check: true });
+      expect(state.places).not.toBeNull();
+    }
   });
 });

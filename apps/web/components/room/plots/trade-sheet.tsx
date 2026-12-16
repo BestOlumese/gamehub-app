@@ -4,11 +4,14 @@ import {
   bailCount,
   GROUP_COLOUR,
   GROUP_SPACES,
+  GROUPS,
   groupOf,
   naira,
   plotsOf,
   SPACES,
   type Bundle,
+  type FreePassGrant,
+  type Group,
   type Offer,
   type PlotsAction,
   type PlotsView,
@@ -19,9 +22,10 @@ import { Dialog } from "@gamehub/ui/overlays/dialog";
 import { useState } from "react";
 import { seatName } from "../rps/names";
 import { Token } from "./tokens";
-import { bundleValue, clampCash, tradeWarning } from "./trade-values";
+import { bundleValue, clampCash, isEmpty, tradeWarning } from "./trade-values";
 
 const EMPTY: Bundle = { cash: 0, plots: [], bail: 0 };
+const cap = (s: string) => `${s.charAt(0).toUpperCase()}${s.slice(1)}`;
 
 /** Plots that can be traded: no buildings anywhere in their group. */
 const tradable = (view: PlotsView, seat: number) =>
@@ -126,6 +130,8 @@ function Side({
   view,
   seat,
   bundle,
+  receiving,
+  allowPasses,
   edit,
   onChange,
 }: {
@@ -133,11 +139,34 @@ function Side({
   view: PlotsView;
   seat: number;
   bundle: Bundle;
+  receiving: readonly number[];
+  allowPasses: boolean;
   edit: boolean;
   onChange: (b: Bundle) => void;
 }) {
   const list = edit ? tradable(view, seat) : bundle.plots;
   const bails = bailCount(view, seat);
+  const passGroups: Group[] = allowPasses
+    ? GROUPS.filter((g) =>
+        GROUP_SPACES[g].some(
+          (i) => (view.owner[i] === seat && !bundle.plots.includes(i)) || receiving.includes(i),
+        ),
+      )
+    : [];
+  const passes = bundle.passes ?? [];
+  const cyclePass = (g: Group) => {
+    const cur = passes.find((x) => x.group === g);
+    let next: FreePassGrant[];
+    if (!cur) {
+      if (passes.length >= 2) return;
+      next = [...passes, { group: g, count: 1 }];
+    } else if (cur.count === 1) {
+      next = passes.map((x) => (x.group === g ? { group: g, count: 2 as const } : x));
+    } else {
+      next = passes.filter((x) => x.group !== g);
+    }
+    onChange({ ...bundle, ...(next.length ? { passes: next } : { passes: undefined }) });
+  };
   return (
     <div className="min-w-0 space-y-1.5">
       <p className="text-xs font-semibold tracking-wide text-ink-2 uppercase">{title}</p>
@@ -183,6 +212,44 @@ function Side({
       ) : !edit && bundle.bail ? (
         <p className="text-xs font-semibold">Bail card</p>
       ) : null}
+      {edit && passGroups.length ? (
+        <div className="space-y-1 pt-1">
+          <p className="text-[11px] font-semibold text-ink-2">Free passes (tap 1× / 2×)</p>
+          <div className="flex flex-wrap gap-1">
+            {passGroups.map((g) => {
+              const cur = passes.find((x) => x.group === g);
+              return (
+                <button
+                  key={g}
+                  type="button"
+                  onClick={() => cyclePass(g)}
+                  disabled={!cur && passes.length >= 2}
+                  className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold disabled:opacity-40 ${cur ? "border-brand bg-brand-soft text-brand-strong" : "border-line bg-surface text-ink-2"}`}
+                >
+                  <span
+                    className="size-2 rounded-full"
+                    style={{ background: GROUP_COLOUR[g] }}
+                    aria-hidden="true"
+                  />
+                  {cap(g)}
+                  {cur ? ` ×${cur.count}` : ""}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ) : !edit && passes.length ? (
+        <div className="flex flex-wrap gap-1 pt-0.5">
+          {passes.map((p) => (
+            <span
+              key={p.group}
+              className="inline-flex items-center gap-1 rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-semibold text-brand-strong"
+            >
+              {p.count}× free on {cap(p.group)}
+            </span>
+          ))}
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -227,6 +294,10 @@ type Props = {
   now: number;
   /** An offer made to you, to answer (else: make a new one). */
   incoming: Offer | null;
+  /** Pre-fill from a plot card's "Offer to buy" button. */
+  prefill?: { partner: number; getPlot: number } | null;
+  /** Allow Free Pass grants in trades (rules.freePassTrades). */
+  allowPasses?: boolean;
   /** What a Bail card counts as in the values shown (the police fine). */
   bailValue: number;
   act: (a: PlotsAction) => void;
@@ -242,13 +313,17 @@ export function TradeSheet({
   ready,
   now,
   incoming,
+  prefill = null,
+  allowPasses = true,
   bailValue,
   act,
   onClose,
 }: Props) {
-  const [partner, setPartner] = useState<number | null>(null);
+  const [partner, setPartner] = useState<number | null>(prefill?.partner ?? null);
   const [give, setGive] = useState<Bundle>(EMPTY);
-  const [get, setGet] = useState<Bundle>(EMPTY);
+  const [get, setGet] = useState<Bundle>(
+    prefill ? { cash: 0, plots: [prefill.getPlot], bail: 0 } : EMPTY,
+  );
   const others = view.order.filter((x) => x !== me && !view.out.includes(x));
 
   function close() {
@@ -274,6 +349,8 @@ export function TradeSheet({
             view={view}
             seat={me}
             bundle={incoming.get}
+            receiving={incoming.give.plots}
+            allowPasses={allowPasses}
             edit={false}
             onChange={() => {}}
           />
@@ -282,6 +359,8 @@ export function TradeSheet({
             view={view}
             seat={incoming.from}
             bundle={incoming.give}
+            receiving={incoming.get.plots}
+            allowPasses={allowPasses}
             edit={false}
             onChange={() => {}}
           />
@@ -356,14 +435,31 @@ export function TradeSheet({
 
   const hint = completes(view, me, get.plots);
   const theirHint = completes(view, partner, give.plots);
-  const empty =
-    !give.cash && !give.plots.length && !give.bail && !get.cash && !get.plots.length && !get.bail;
+  const empty = isEmpty(give) && isEmpty(get);
   const pending = view.offers.some((o) => o.from === me && o.to === partner);
   return (
     <Dialog open={open} onClose={close} title={`Trade with ${seatName(seats, partner)}`}>
       <div className="grid grid-cols-2 gap-3">
-        <Side title="You give" view={view} seat={me} bundle={give} edit onChange={setGive} />
-        <Side title="You get" view={view} seat={partner} bundle={get} edit onChange={setGet} />
+        <Side
+          title="You give"
+          view={view}
+          seat={me}
+          bundle={give}
+          receiving={get.plots}
+          allowPasses={allowPasses}
+          edit
+          onChange={setGive}
+        />
+        <Side
+          title="You get"
+          view={view}
+          seat={partner}
+          bundle={get}
+          receiving={give.plots}
+          allowPasses={allowPasses}
+          edit
+          onChange={setGet}
+        />
       </div>
       <Fairness view={view} give={give} get={get} bailValue={bailValue} />
       <p className="mt-3 min-h-5 text-sm font-semibold text-brand-strong">

@@ -1,10 +1,11 @@
 // Naija Plots bots (docs/games/property.md → Bots). All plain arithmetic over the board: well
 // under a millisecond a decision.
 import type { BotLevel, Rng, SeatIndex } from "../../types";
-import { GROUP_SPACES, groupOf, houseCost, priceOf, SPACES, TRANSPORTS } from "./board";
+import { effectiveHouseCost, GROUP_SPACES, groupOf, priceOf, SPACES, TRANSPORTS } from "./board";
 import {
   activeSeats,
   bailCount,
+  bidCost,
   plotsOf,
   turnSeat,
   unmortgageCost,
@@ -78,6 +79,7 @@ function bundleValue(
 ) {
   let v = b.cash + b.bail * rules.policeFine;
   for (const p of b.plots) v += value(s, p, seat, level) * (s.mortgaged[p] ? 0.5 : 1);
+  for (const p of b.passes ?? []) v += p.count * 60;
   return v;
 }
 
@@ -89,7 +91,11 @@ export function wantsOffer(
   level: BotLevel,
   rules: PlotsRules,
 ): boolean {
-  if (whyNotBundle(s, o.from, o.give) || whyNotBundle(s, seat, o.get)) return false;
+  if (
+    whyNotBundle(s, o.from, o.give, rules, o.get.plots) ||
+    whyNotBundle(s, seat, o.get, rules, o.give.plots)
+  )
+    return false;
   const gets = bundleValue(s, o.give, seat, level, rules);
   const gives = bundleValue(s, o.get, seat, level, rules);
   // Don't hand someone the last plot of a group cheaply, unless it completes one of ours too.
@@ -112,15 +118,18 @@ function bid(
   const a = s.auction;
   if (!a) return { type: "pass_bid" };
   const price = priceOf(a.space);
+  const cash = s.cash[seat] ?? 0;
+  const maxCash = a.seller === seat ? cash + price : cash;
   const max =
     level === "easy"
-      ? price * 0.8
+      ? price * (a.seller === seat ? 1.6 : 0.8)
       : Math.min(
-          value(s, a.space, seat, level) * (level === "medium" ? 0.9 : 1),
-          (s.cash[seat] ?? 0) - reserve(s) / 2,
+          value(s, a.space, seat, level) *
+            (a.seller === seat ? 1.25 : level === "medium" ? 0.9 : 1),
+          maxCash - reserve(s) / 2,
         );
   const min = a.by === null ? rules.minBidIncrement : a.high + rules.minBidIncrement;
-  if (min > max || min > (s.cash[seat] ?? 0)) return { type: "pass_bid" };
+  if (min > max || bidCost(a, seat, min) > cash) return { type: "pass_bid" };
   if (level === "easy" && rng.int(5) === 0) return { type: "pass_bid" };
   // Bid in steps of about a tenth of the price, so auctions between bots don't drag on.
   const step = Math.max(rules.minBidIncrement, round10(price / 10));
@@ -128,7 +137,7 @@ function bid(
     Math.floor(max),
     a.by === null ? Math.max(min, round10(price / 2)) : a.high + step,
   );
-  return { type: "bid", amount: Math.max(min, Math.min(amount, s.cash[seat] ?? 0)) };
+  return { type: "bid", amount: Math.max(min, Math.min(amount, maxCash)) };
 }
 
 function wantsToBuy(s: PlotsState, seat: SeatIndex, level: BotLevel): boolean {
@@ -154,7 +163,7 @@ function toBuild(
     .filter((p) => !whyNotBuild(s, p, seat, rules))
     .filter((p) => {
       const g = groupOf(p);
-      return !!g && cash - houseCost(p, (s.houses[p] ?? 0) + 1) >= keep;
+      return !!g && cash - effectiveHouseCost(p, (s.houses[p] ?? 0) + 1, s.boom?.id) >= keep;
     })
     .sort((a, b) => (s.houses[a] ?? 0) - (s.houses[b] ?? 0) || priceOf(b) - priceOf(a));
   const pick = options[0];

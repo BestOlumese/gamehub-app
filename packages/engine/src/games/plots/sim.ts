@@ -12,10 +12,13 @@ export const T0 = 1_000_000;
 /** Money and buildings are never created or lost, and the board stays legal. Throws if not. */
 export function checkInvariants(s: PlotsState, rules: PlotsRules) {
   const cash = s.cash.reduce((a, b) => a + b, 0);
-  // Everything players hold (plus the Owambe pot) = what they started with + paid out − paid in.
-  if (cash + s.jackpot !== rules.startCash * s.players + s.ledger.bankOut - s.ledger.bankIn)
+  // Everything players hold (plus Owambe and Ajo pots) = what they started with + paid out − paid in.
+  if (
+    cash + s.jackpot + (s.ajo ?? 0) !==
+    rules.startCash * s.players + s.ledger.bankOut - s.ledger.bankIn
+  )
     throw new Error(
-      `money: ${cash} + ${s.jackpot} ≠ start + ${s.ledger.bankOut} − ${s.ledger.bankIn}`,
+      `money: ${cash} + ${s.jackpot} + ${s.ajo ?? 0} ≠ start + ${s.ledger.bankOut} − ${s.ledger.bankIn}`,
     );
   if (s.cash.some((x) => x < 0)) throw new Error(`negative cash ${s.cash}`);
   let houses = 0;

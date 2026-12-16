@@ -1,6 +1,14 @@
 "use client";
 
-import { CARDS, naira, SPACES, type Deck, type PlotsState } from "@gamehub/engine/plots";
+import {
+  boomInfo,
+  CARDS,
+  naira,
+  SPACES,
+  type BoomId,
+  type Deck,
+  type PlotsState,
+} from "@gamehub/engine/plots";
 import type { SeatPublic } from "@gamehub/protocol";
 import { useEffect, useRef, useState } from "react";
 import { useRoom, type RoomEvent } from "@/lib/room/store";
@@ -98,6 +106,34 @@ export function usePlotsFeed(seats: SeatPublic[], me: number | null) {
           return say(
             `${who(seat)} built ${Number(e.level) === 5 ? "a hotel" : "a house"} on ${nameOf(e.space)}`,
           );
+        case "sold":
+          sound(sfx.play);
+          return say(`${who(seat)} sold a building on ${nameOf(e.space)}`);
+        case "boom": {
+          const b = boomInfo(e.id as BoomId);
+          sound(sfx.special);
+          return say(`${b.title}! ${b.detail}`);
+        }
+        case "boom_ended":
+          return say("Market news ended");
+        case "ajo_paid":
+          sound(sfx.win);
+          return say(`Ajo payout! ${who(seat)} collected ${naira(Number(e.amount))}`);
+        case "free_pass":
+          sound(sfx.special);
+          return say(`${who(seat)} used a free pass on ${nameOf(e.space)}`);
+        case "express":
+          sound(sfx.hop);
+          return say(`${who(seat)} took express to ${nameOf(e.to)}`);
+        case "buyout_started":
+          sound(sfx.turn);
+          return say(`${who(seat)} challenged ${nameOf(e.space)} at ${naira(Number(e.amount))}`);
+        case "buyout_won":
+          sound(sfx.castle);
+          return say(`${who(seat)} bought out ${nameOf(e.space)} for ${naira(Number(e.amount))}`);
+        case "buyout_kept":
+          sound(sfx.castle);
+          return say(`${who(seat)} kept ${nameOf(e.space)}`);
         case "mortgaged":
           return say(`${who(seat)} mortgaged ${nameOf(e.space)}`);
         case "owes":

@@ -42,7 +42,10 @@ export default function PlotsTable({ snap, send }: Props) {
   const now = useNow(!ended, 1000) + offset;
   const [plot, setPlot] = useState<number | null>(null);
   const [mine, setMine] = useState(false);
-  const [trade, setTrade] = useState<{ incoming: number | null } | null>(null);
+  const [trade, setTrade] = useState<{
+    incoming: number | null;
+    prefill?: { partner: number; getPlot: number };
+  } | null>(null);
   const [player, setPlayer] = useState<number | null>(null);
 
   const ready = connection === "open" && pending === null;
@@ -87,6 +90,7 @@ export default function PlotsTable({ snap, send }: Props) {
       <div className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center gap-2 px-3 py-3 lg:max-w-2xl">
         <PlayersStrip
           view={view}
+          rules={rules}
           seats={snap.seats}
           me={me}
           waiting={feed.playing ? [] : waiting}
@@ -183,6 +187,10 @@ export default function PlotsTable({ snap, send }: Props) {
           me={me}
           ready={ready}
           act={act}
+          onOffer={(owner, space) => {
+            setPlot(null);
+            setTrade({ incoming: null, prefill: { partner: owner, getPlot: space } });
+          }}
           onClose={() => setPlot(null)}
         />
         {me !== null ? (
@@ -209,6 +217,8 @@ export default function PlotsTable({ snap, send }: Props) {
             ready={ready}
             now={now}
             incoming={answering}
+            prefill={trade.prefill ?? null}
+            allowPasses={rules.freePassTrades ?? true}
             bailValue={rules.policeFine}
             act={act}
             onClose={() => setTrade(null)}

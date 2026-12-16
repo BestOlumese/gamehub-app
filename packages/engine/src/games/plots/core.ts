@@ -3,7 +3,12 @@
 import type { SeatIndex } from "../../types";
 import {
   buildingsCost,
-  houseCost,
+  boomInfo,
+  buyoutFloor,
+  CITY_SPACES,
+  cityOf,
+  effectiveHouseCost,
+  EXPRESS_FARE,
   sellValue,
   GROUP_SPACES,
   groupOf,
@@ -18,11 +23,11 @@ import {
   utilityRate,
 } from "./board";
 import type { PlotsRules } from "./rules";
-import type { Bundle, PlotsState } from "./state";
+import type { Auction, Bundle, PlotsState } from "./state";
 
 type S = Pick<
   PlotsState,
-  "owner" | "houses" | "mortgaged" | "bank" | "cash" | "out" | "bail" | "detained"
+  "owner" | "houses" | "mortgaged" | "bank" | "cash" | "out" | "bail" | "detained" | "boom"
 >;
 
 /**
@@ -61,6 +66,19 @@ export function ownsGroup(s: Pick<PlotsState, "owner">, space: number, seat: Sea
   return !!g && GROUP_SPACES[g].every((i) => s.owner[i] === seat);
 }
 
+/** Does `seat` own every plot in this space's city (City Boss bonus)? */
+export function ownsCity(s: Pick<PlotsState, "owner">, space: number, seat: SeatIndex): boolean {
+  const c = cityOf(space);
+  return !!c && CITY_SPACES[c].every((i) => s.owner[i] === seat);
+}
+
+/** Actual cash `seat` would pay if they win this auction at `amount` (buyout sellers pay only over list). */
+export const bidCost = (
+  a: Pick<Auction, "space" | "seller">,
+  seat: SeatIndex,
+  amount: number,
+): number => (a.seller === seat ? Math.max(0, amount - priceOf(a.space)) : amount);
+
 const groupHasBuildings = (s: Pick<PlotsState, "houses">, space: number) => {
   const g = groupOf(space);
   return !!g && GROUP_SPACES[g].some((i) => (s.houses[i] ?? 0) > 0);
@@ -68,25 +86,100 @@ const groupHasBuildings = (s: Pick<PlotsState, "houses">, space: number) => {
 
 /** Rent due on landing here (0 if unowned, mortgaged or your own). `dice`: the roll, for utilities. */
 export function rentOf(
-  s: Pick<PlotsState, "owner" | "houses" | "mortgaged">,
+  s: Pick<PlotsState, "owner" | "houses" | "mortgaged" | "boom">,
   space: number,
   dice: number,
-  rules: Pick<PlotsRules, "groupRentMultiplier">,
+  rules: Pick<PlotsRules, "groupRentMultiplier" | "cityBoss">,
 ): number {
   const owner = s.owner[space];
   if (owner === null || owner === undefined || s.mortgaged[space]) return 0;
   const sp = SPACES[space];
   if (!sp) return 0;
+  const boom = s.boom ? boomInfo(s.boom.id) : null;
   if (sp.kind === "plot") {
     const h = s.houses[space] ?? 0;
-    if (h > 0) return plotRent(space, h);
-    return plotRent(space, 0) * (ownsGroup(s, space, owner) ? rules.groupRentMultiplier : 1);
+    let rent =
+      h > 0
+        ? plotRent(space, h)
+        : plotRent(space, 0) * (ownsGroup(s, space, owner) ? rules.groupRentMultiplier : 1);
+    if (rules.cityBoss && ownsCity(s, space, owner)) rent = Math.round(rent * 1.2);
+    if (boom?.city === sp.city) rent = Math.round(rent * 1.5);
+    return rent;
   }
-  if (sp.kind === "transport")
-    return transportRent(TRANSPORTS.filter((i) => s.owner[i] === owner).length);
-  if (sp.kind === "utility")
+  if (sp.kind === "transport") {
+    let rent = transportRent(TRANSPORTS.filter((i) => s.owner[i] === owner).length);
+    if (boom?.id === "fuel") rent *= 2;
+    return rent;
+  }
+  if (sp.kind === "utility") {
+    if (boom?.id === "nepa") return 0;
     return dice * utilityRate(UTILITIES.filter((i) => s.owner[i] === owner).length);
+  }
   return 0;
+}
+
+/** Other unmortgaged transport spaces `seat` can jump to right now via Transport Express. */
+export function expressTargets(
+  s: Pick<
+    PlotsState,
+    | "auction"
+    | "debts"
+    | "out"
+    | "places"
+    | "order"
+    | "turn"
+    | "pos"
+    | "step"
+    | "again"
+    | "owner"
+    | "mortgaged"
+    | "cash"
+    | "expressUsed"
+  >,
+  seat: SeatIndex,
+  rules: Pick<PlotsRules, "transportExpress">,
+): number[] {
+  if (!rules.transportExpress || s.expressUsed || s.step === "buy") return [];
+  if (!canManageNow(s, seat, false)) return [];
+  const at = s.pos[seat] ?? 0;
+  if (!landedOn(s, seat, at) || SPACES[at]?.kind !== "transport") return [];
+  if (s.owner[at] !== seat || s.mortgaged[at]) return [];
+  if ((s.cash[seat] ?? 0) < EXPRESS_FARE) return [];
+  return TRANSPORTS.filter((i) => i !== at && s.owner[i] === seat && !s.mortgaged[i]);
+}
+
+/** Buyout challenge details if `seat` can force a buyout auction on the plot they stand on. */
+export function canBuyout(
+  s: Pick<
+    PlotsState,
+    | "auction"
+    | "debts"
+    | "out"
+    | "places"
+    | "order"
+    | "turn"
+    | "pos"
+    | "step"
+    | "again"
+    | "owner"
+    | "houses"
+    | "mortgaged"
+    | "cash"
+    | "buyoutUsed"
+  >,
+  seat: SeatIndex,
+  rules: Pick<PlotsRules, "buyoutChallenge" | "auctions">,
+): { space: number; floor: number } | null {
+  if (!rules.buyoutChallenge || !rules.auctions || s.buyoutUsed || s.step !== "manage") return null;
+  if (!canManageNow(s, seat, false)) return null;
+  const at = s.pos[seat] ?? 0;
+  if (!landedOn(s, seat, at) || SPACES[at]?.kind !== "plot") return null;
+  const owner = s.owner[at];
+  if (owner === null || owner === undefined || owner === seat) return null;
+  if (s.mortgaged[at] || (s.houses[at] ?? 0) > 0 || ownsGroup(s, at, owner)) return null;
+  const floor = buyoutFloor(at);
+  if ((s.cash[seat] ?? 0) < floor) return null;
+  return { space: at, floor };
 }
 
 /** Why `seat` can't build a house (or hotel) here now, or null if they can. */
@@ -108,7 +201,7 @@ export function whyNotBuild(
     return "Build evenly: the others in the group first";
   if (h === 4 ? s.bank.hotels < 1 : s.bank.houses < 1)
     return h === 4 ? "No hotels left in the bank" : "No houses left in the bank";
-  if ((s.cash[seat] ?? 0) < houseCost(space, h + 1)) return "Not enough cash";
+  if ((s.cash[seat] ?? 0) < effectiveHouseCost(space, h + 1, s.boom?.id)) return "Not enough cash";
   return null;
 }
 
@@ -183,8 +276,14 @@ export function netWorth(
 export const plotsOf = (s: Pick<PlotsState, "owner">, seat: SeatIndex) =>
   s.owner.flatMap((o, i) => (o === seat ? [i] : []));
 
-/** Why this bundle can't come from `seat` now, or null. */
-export function whyNotBundle(s: S, seat: SeatIndex, b: Bundle): string | null {
+/** Why this bundle can't come from `seat` now, or null. `receiving` lets you grant a pass on a group you're getting in this trade. */
+export function whyNotBundle(
+  s: S,
+  seat: SeatIndex,
+  b: Bundle,
+  rules?: Pick<PlotsRules, "freePassTrades">,
+  receiving: readonly number[] = [],
+): string | null {
   if (!Number.isInteger(b.cash) || b.cash < 0) return "Bad cash amount";
   if (b.cash > (s.cash[seat] ?? 0)) return "Not enough cash";
   if (new Set(b.plots).size !== b.plots.length) return "A plot is listed twice";
@@ -193,10 +292,25 @@ export function whyNotBundle(s: S, seat: SeatIndex, b: Bundle): string | null {
     if (groupHasBuildings(s, p)) return "Sell the buildings in that group first";
   }
   if (b.bail < 0 || b.bail > bailCount(s, seat)) return "Not enough Bail cards";
+  if (b.passes?.length) {
+    if (rules && !rules.freePassTrades) return "Free pass trades are off";
+    if (b.passes.length > 2) return "At most 2 free pass groups per trade";
+    const seen = new Set<string>();
+    for (const p of b.passes) {
+      if (seen.has(p.group)) return "Same group listed twice";
+      seen.add(p.group);
+      if (p.count !== 1 && p.count !== 2) return "Bad free pass count";
+      const keepsPlot = GROUP_SPACES[p.group].some(
+        (i) => (s.owner[i] === seat && !b.plots.includes(i)) || receiving.includes(i),
+      );
+      if (!keepsPlot) return "You must hold a plot in that group";
+    }
+  }
   return null;
 }
 
-export const emptyBundle = (b: Bundle) => b.cash === 0 && b.plots.length === 0 && b.bail === 0;
+export const emptyBundle = (b: Bundle) =>
+  b.cash === 0 && b.plots.length === 0 && b.bail === 0 && !b.passes?.length;
 
 /** Cash a seat could raise right now: every building sold, every free plot mortgaged. */
 export function raisable(s: Pick<PlotsState, "owner" | "houses" | "mortgaged">, seat: SeatIndex) {
