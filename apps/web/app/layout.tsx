@@ -21,9 +21,12 @@ const bricolage = localFont({
 
 export const metadata: Metadata = {
   metadataBase: siteUrl,
-  title: { default: "GameHub — Whot, Ludo and more with your people", template: "%s · GameHub" },
+  title: {
+    default: "GameHub — Whot, Ludo, Chess and more with your people",
+    template: "%s · GameHub",
+  },
   description:
-    "Play Whot, Ludo, Snakes & Ladders, Tic-tac-toe and Rock Paper Scissors with friends, live in your browser. Free.",
+    "Play Whot, Ludo, Snakes & Ladders, Chess, Draft, Naija Plots, Football Draft and more with friends, live in your browser. Free.",
   applicationName: "GameHub",
   openGraph: { type: "website", siteName: "GameHub", locale: "en_NG" },
 };

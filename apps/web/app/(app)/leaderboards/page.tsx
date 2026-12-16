@@ -79,14 +79,14 @@ async function Boards({ searchParams }: { searchParams: Search }) {
         ) : null}
         <nav
           aria-label="Period"
-          className="grid grid-cols-2 rounded-control border border-line bg-surface p-1"
+          className="grid grid-cols-2 gap-1 rounded-control border border-line bg-surface-2 p-1"
         >
           {(["week", "all"] as const).map((p) => (
             <Link
               key={p}
               href={href({ p })}
               aria-current={p === period ? "page" : undefined}
-              className={`rounded-[calc(var(--radius-control)-4px)] py-2 text-center text-sm font-semibold ${p === period ? "bg-brand-soft text-brand-strong" : "text-ink-2"}`}
+              className={`rounded-[calc(var(--radius-control)-4px)] py-2 text-center text-sm font-bold transition-colors ${p === period ? "bg-surface text-ink shadow-[0_2px_0_var(--color-line-edge)]" : "text-ink-2 hover:text-ink"}`}
             >
               {p === "week" ? "This week" : "All time"}
             </Link>

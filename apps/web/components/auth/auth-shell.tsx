@@ -27,7 +27,7 @@ export function AuthShell({ panelLine, panelSub, children }: AuthShellProps) {
           </Link>
         </header>
         <main className="flex flex-1 items-center justify-center py-6">
-          <div className="w-full max-w-[400px]">{children}</div>
+          <div className="tile w-full max-w-[430px] p-6 sm:p-8">{children}</div>
         </main>
         <footer className="flex justify-center gap-5 py-5 text-sm text-ink-2">
           <Link href="/legal/terms" className="hover:text-ink">
@@ -39,23 +39,40 @@ export function AuthShell({ panelLine, panelSub, children }: AuthShellProps) {
         </footer>
       </div>
 
-      <aside className="relative hidden overflow-hidden bg-brand lg:block" aria-hidden="true">
+      <aside
+        className="relative hidden overflow-hidden border-l border-brand-strong bg-brand lg:block"
+        aria-hidden="true"
+      >
         <div className="absolute inset-0 bg-ankara-brand opacity-50" />
         <div className="absolute inset-0 bg-[radial-gradient(closest-side,var(--color-brand)_55%,transparent)]" />
         <div className="relative flex h-full flex-col justify-center px-14 py-16">
-          <ArtImage
-            name="hero-table"
-            className="mx-auto h-auto w-full max-w-[460px] drop-shadow-[0_24px_40px_rgb(0_0_0/0.25)]"
-          />
-          <p className="mx-auto mt-6 max-w-[460px] text-center font-display text-3xl leading-[1.15] font-extrabold tracking-tight text-white">
+          <div className="mx-auto w-full max-w-[440px] rounded-card border border-white/15 bg-white/8 p-6">
+            <ArtImage
+              name="hero-table"
+              className="mx-auto h-auto w-full drop-shadow-[0_20px_32px_rgb(0_0_0/0.25)]"
+            />
+          </div>
+          <p className="mx-auto mt-7 max-w-[440px] text-center font-display text-3xl leading-[1.12] font-extrabold tracking-tight text-white">
             {panelLine}
           </p>
           {panelSub ? (
-            <p className="mx-auto mt-3 max-w-[400px] text-center text-lg text-brand-soft">
+            <p className="mx-auto mt-3 max-w-[390px] text-center text-base text-brand-soft">
               {panelSub}
             </p>
           ) : null}
+          <div className="mx-auto mt-7 flex flex-wrap justify-center gap-2 text-xs font-bold text-white/90">
+            <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1">
+              Free forever
+            </span>
+            <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1">
+              9 live games
+            </span>
+            <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1">
+              Works on 4G
+            </span>
+          </div>
         </div>
+        <span aria-hidden="true" className="strip absolute inset-x-0 bottom-0" />
       </aside>
     </div>
   );

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AppHeader } from "@/components/app/app-header";
+import { PageBanner } from "@/components/app/page-banner";
 import { ReportCard } from "@/components/admin/report-card";
 import { UserLookup } from "@/components/admin/user-lookup";
 import { findUser, openReports, requireAdmin } from "@/server/admin";
@@ -20,9 +21,10 @@ async function Admin({ searchParams }: { searchParams: Search }) {
     <>
       <AppHeader user={me} />
       <main className="mx-auto w-full max-w-2xl space-y-5 px-4 py-8 sm:px-8">
-        <h1 className="font-display text-3xl font-extrabold tracking-tight">
-          Reports · {queue.length} open
-        </h1>
+        <PageBanner
+          title={`Reports · ${queue.length} open`}
+          sub="Review flagged chat lines and manage accounts."
+        />
         <UserLookup query={query} found={found ? JSON.parse(JSON.stringify(found)) : null} />
         {plain.length ? (
           <ul className="space-y-3">

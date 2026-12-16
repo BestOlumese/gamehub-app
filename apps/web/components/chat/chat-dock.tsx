@@ -95,7 +95,7 @@ export default function ChatDock({
         className={
           inBar
             ? "relative flex size-10 items-center justify-center rounded-control hover:bg-surface-2"
-            : `fixed right-4 z-30 grid size-12 place-items-center rounded-full border border-line bg-surface text-ink shadow-md transition-[bottom] duration-(--dur-sheet) hover:bg-surface-2 ${
+            : `fixed right-4 z-30 grid size-12 place-items-center rounded-full border border-line-edge bg-surface text-ink shadow-lg transition-[bottom] duration-(--dur-sheet) hover:bg-surface-2 ${
                 lift
                   ? "bottom-[calc(env(safe-area-inset-bottom)+6.5rem)]"
                   : "bottom-[calc(env(safe-area-inset-bottom)+1rem)]"

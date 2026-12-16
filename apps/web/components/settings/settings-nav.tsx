@@ -61,7 +61,7 @@ export function SettingsNav({ variant }: { variant: "sidebar" | "list" }) {
   }
 
   return (
-    <nav aria-label="Settings">
+    <nav aria-label="Settings" className="tile p-2">
       <ul className="space-y-1">
         {SETTINGS_SECTIONS.map((s) => {
           const current = active === s.href;
@@ -70,7 +70,7 @@ export function SettingsNav({ variant }: { variant: "sidebar" | "list" }) {
               <Link
                 href={s.href}
                 aria-current={current ? "page" : undefined}
-                className={`flex items-center gap-3 rounded-control px-3 py-2.5 text-sm font-semibold transition-colors duration-(--dur-press) ${
+                className={`flex items-center gap-3 rounded-control px-3 py-2.5 text-sm font-bold transition-colors duration-(--dur-press) ${
                   current
                     ? "bg-brand-soft text-brand-strong"
                     : "text-ink-2 hover:bg-surface-2 hover:text-ink"

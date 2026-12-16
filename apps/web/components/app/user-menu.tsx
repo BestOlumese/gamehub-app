@@ -117,7 +117,7 @@ export function UserMenu({ username, email, image }: UserMenuProps) {
             <Users size={18} aria-hidden="true" className="text-ink-2" />
             Friends
             {requests ? (
-              <span className="ml-auto rounded-full bg-accent px-2 text-xs font-bold text-white">
+              <span className="ml-auto rounded-full bg-accent px-2 text-xs font-extrabold text-ink tabular-nums">
                 {requests}
               </span>
             ) : null}

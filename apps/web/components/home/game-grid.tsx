@@ -16,7 +16,7 @@ export function GameGrid() {
         return (
           <li
             key={g.slug}
-            className={`tone-${g.slug} tile flex flex-col overflow-hidden ${playable ? "" : "opacity-75"}`}
+            className={`tone-${g.slug} tile tile-lift flex flex-col overflow-hidden ${playable ? "" : "opacity-75"}`}
           >
             <div className="relative flex h-36 items-center justify-center border-b-4 border-(--g) bg-(--g-soft)">
               <span aria-hidden="true" className="pat absolute inset-0" />
@@ -38,6 +38,7 @@ export function GameGrid() {
                   {g.players}
                 </span>
               </div>
+              <p className="mt-1.5 flex-1 text-sm leading-snug text-ink-2">{g.blurb}</p>
               <div className="mt-4">
                 {isPlayable(g.slug) ? (
                   <div className="grid gap-2">

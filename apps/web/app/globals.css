@@ -152,6 +152,19 @@
   box-shadow: 0 3px 0 var(--color-line-edge);
 }
 
+/* Interactive tabletop card: lifts gently on hover like a physical piece on the table. */
+@utility tile-lift {
+  transition:
+    translate var(--dur-press) ease-out,
+    box-shadow var(--dur-press) ease-out,
+    border-color var(--dur-press) ease-out;
+  &:hover {
+    translate: 0 -2px;
+    border-color: var(--color-line-edge);
+    box-shadow: 0 5px 0 var(--color-line-edge);
+  }
+}
+
 /* Woven strip under the header (green, gold, red, ink triangles). */
 @utility strip {
   background-image: url("/art/strip.svg");

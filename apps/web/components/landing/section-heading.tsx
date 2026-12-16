@@ -1,9 +1,20 @@
-export function SectionHeading({ id, title, lead }: { id: string; title: string; lead?: string }) {
+export function SectionHeading({
+  id,
+  eyebrow,
+  title,
+  lead,
+}: {
+  id: string;
+  eyebrow?: string;
+  title: string;
+  lead?: string;
+}) {
   return (
     <div className="max-w-2xl">
+      {eyebrow ? <p className="eyebrow mb-2 text-brand-strong">{eyebrow}</p> : null}
       <h2
         id={id}
-        className="font-display text-2xl leading-[1.15] font-extrabold tracking-tight sm:text-3xl"
+        className="font-display text-2xl leading-[1.12] font-extrabold tracking-tight sm:text-3xl"
       >
         {title}
       </h2>

@@ -294,3 +294,11 @@ Best: the layouts stay; the signed-in app looked "plain and AI" (every page the 
 - **Chat at the table.** In the lobby the chat button floats bottom right (above the Start bar). From the moment the game starts (and on the result screen) it sits in the top bar next to the menu, so it never covers a game's controls.
 - Room closed, 404 and the queue's waiting state carry a drawing.
 
+### Tactile Tabletop Studio pass (Dec 2026)
+
+Unified the marketing, auth, join, legal, status and signed-in pages with the Naija table look (NYT Games × Duolingo × Naija craft, light theme only):
+- **Primary app navigation (`AppNav` / `MobileAppNav`):** direct Games, Friends (with live request badge), Leaderboards and Tournaments links in `AppHeader` (desktop pills + compact mobile strip) while keeping the account menu intact.
+- **Marketing & public pages:** sticky `SiteHeader` with `.strip` and quick `Join room` link; framed tabletop hero showcase; 3×3 `.tone-<game> .tile .tile-lift` game grid (`"Nine games, one table"`); tactile `.tile` cards for How it works, Why it works, FAQ accordion, Ankara-framed brand `FinalCta`, `/join`, `/legal/*`, `/banned`, and `/not-found`.
+- **Auth:** forms framed inside a `.tile` card; right-hand brand panel framed with tabletop showcase and feature pills.
+- **Home & Profiles:** bento top row on Home (`Got a room code?` beside `Run a tournament`), game blurbs + `.tile-lift` on Home tiles, game-tinted profile cards, Win/Loss pills and AA-contrast `text-danger-strong` rating deltas, tactile segmented controls on Leaderboards, pill-framed room code in `RoomTopBar`, and `shadow-lg` on floating `ChatDock`.
+

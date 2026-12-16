@@ -28,7 +28,7 @@ export function RoomTopBar({
         >
           <ChevronLeft size={18} aria-hidden="true" /> {back.label}
         </Link>
-        <div className="flex items-center gap-2 font-display font-bold tracking-[0.15em] tabular-nums">
+        <div className="flex items-center gap-2 rounded-full border border-line bg-paper px-3 py-1 font-display text-sm font-extrabold tracking-[0.15em] tabular-nums">
           <span
             className={`size-2 rounded-full ${live ? "bg-brand" : "bg-accent"}`}
             role="img"

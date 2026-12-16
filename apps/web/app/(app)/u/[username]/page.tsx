@@ -78,31 +78,40 @@ async function ProfilePage({ params }: { params: Promise<{ username: string }> }
             Games
           </h2>
           {p.cards.length ? (
-            <ul className="grid grid-cols-2 gap-3">
-              {p.cards.map((c) => (
-                <li
-                  key={`${c.game}-${c.variant}`}
-                  className={`tone-${c.game} tile relative overflow-hidden p-4 pt-5`}
-                >
-                  <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5 bg-(--g)" />
-                  <p className="truncate text-sm font-bold text-(--g)">
-                    {poolName(c.game, c.variant)}
-                  </p>
-                  {c.rating !== null ? (
-                    <p className="font-display text-3xl font-extrabold tabular-nums">{c.rating}</p>
-                  ) : c.ranked ? (
-                    <p className="mt-1 text-sm font-semibold text-ink-2">
-                      Placement {c.ranked}/{PLACEMENT_GAMES}
-                    </p>
-                  ) : (
-                    <p className="mt-1 text-sm text-ink-2">Not ranked yet</p>
-                  )}
-                  <p className="mt-1 text-sm text-ink-2 tabular-nums">
-                    {c.played} played · {Math.round((c.won / Math.max(1, c.played)) * 100)}% won
-                    {c.currentStreak > 1 ? ` · ${c.currentStreak} in a row` : ""}
-                  </p>
-                </li>
-              ))}
+            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {p.cards.map((c) => {
+                const winPct = Math.round((c.won / Math.max(1, c.played)) * 100);
+                return (
+                  <li
+                    key={`${c.game}-${c.variant}`}
+                    className={`tone-${c.game} tile relative overflow-hidden`}
+                  >
+                    <div className="relative border-b-4 border-(--g) bg-(--g-soft) px-4 py-2.5">
+                      <span aria-hidden="true" className="pat absolute inset-0" />
+                      <p className="relative truncate text-sm font-extrabold text-(--g)">
+                        {poolName(c.game, c.variant)}
+                      </p>
+                    </div>
+                    <div className="p-4">
+                      {c.rating !== null ? (
+                        <p className="font-display text-3xl leading-none font-extrabold tabular-nums">
+                          {c.rating}
+                        </p>
+                      ) : c.ranked ? (
+                        <p className="text-sm font-bold text-ink-2">
+                          Placement {c.ranked}/{PLACEMENT_GAMES}
+                        </p>
+                      ) : (
+                        <p className="text-sm font-semibold text-ink-2">Not ranked yet</p>
+                      )}
+                      <p className="mt-2 text-sm text-ink-2 tabular-nums">
+                        {c.played} played · {winPct}% won
+                        {c.currentStreak > 1 ? ` · ${c.currentStreak} in a row` : ""}
+                      </p>
+                    </div>
+                  </li>
+                );
+              })}
             </ul>
           ) : (
             <EmptyState art="game-chess" title={mine ? "No games yet" : "Nothing played yet"}>
@@ -122,22 +131,31 @@ async function ProfilePage({ params }: { params: Promise<{ username: string }> }
                   m.ratingBefore !== null && m.ratingAfter !== null
                     ? m.ratingAfter - m.ratingBefore
                     : null;
+                const outcome = result(m);
+                const pill =
+                  outcome === "Won" || outcome === "1st"
+                    ? "bg-brand-soft text-brand-strong"
+                    : outcome === "Lost"
+                      ? "bg-danger-soft text-danger-strong"
+                      : "bg-surface-2 text-ink-2";
                 return (
                   <li
                     key={m.id}
                     className={`tone-${m.game} flex items-center gap-3 px-4 py-3 text-sm`}
                   >
                     <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full bg-(--g)" />
-                    <span className="min-w-0 flex-1 truncate">{where(m)}</span>
-                    <span className="font-semibold">{result(m)}</span>
+                    <span className="min-w-0 flex-1 truncate font-medium">{where(m)}</span>
+                    <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${pill}`}>
+                      {outcome}
+                    </span>
                     {delta !== null ? (
                       <span
-                        className={`w-10 text-right font-semibold tabular-nums ${delta >= 0 ? "text-brand" : "text-danger"}`}
+                        className={`w-10 text-right font-bold tabular-nums ${delta >= 0 ? "text-brand-strong" : "text-danger-strong"}`}
                       >
                         {delta >= 0 ? `+${delta}` : delta}
                       </span>
                     ) : null}
-                    <span className="w-20 text-right text-ink-2">{ago(m.endedAt)}</span>
+                    <span className="w-20 text-right text-xs text-ink-2">{ago(m.endedAt)}</span>
                   </li>
                 );
               })}

@@ -36,28 +36,35 @@ const faqs: Array<{ q: string; a: ReactNode }> = [
 
 export function Faq() {
   return (
-    <section aria-labelledby="faq-heading" className="bg-surface">
+    <section aria-labelledby="faq-heading" className="border-t border-line bg-paper-2/60">
       <div className="mx-auto grid max-w-content gap-8 px-4 py-16 sm:px-8 sm:py-20 lg:grid-cols-[1fr_1.6fr]">
-        <SectionHeading id="faq-heading" title="Questions people ask" />
-        <div className="divide-y divide-line border-y border-line">
+        <SectionHeading
+          id="faq-heading"
+          eyebrow="FAQ"
+          title="Questions people ask"
+          lead="Short answers, no fine-print tricks."
+        />
+        <div className="tile divide-y divide-line overflow-hidden">
           {faqs.map((f) => (
-            <details key={f.q} className="group py-1">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-lg font-semibold [&::-webkit-details-marker]:hidden">
+            <details key={f.q} className="group px-5 py-1 sm:px-6">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-display text-base font-bold sm:text-lg [&::-webkit-details-marker]:hidden">
                 {f.q}
-                <svg
-                  viewBox="0 0 16 16"
-                  className="size-4 shrink-0 text-ink-2 transition-transform duration-(--dur-sheet) group-open:rotate-45"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M8 2v12M2 8h12"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                  />
-                </svg>
+                <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-surface-2 text-ink-2 transition-colors group-open:bg-brand-soft group-open:text-brand-strong">
+                  <svg
+                    viewBox="0 0 16 16"
+                    className="size-3.5 transition-transform duration-(--dur-sheet) group-open:rotate-45"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M8 2v12M2 8h12"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </span>
               </summary>
-              <p className="pb-5 text-ink-2">{f.a}</p>
+              <p className="pb-5 text-sm leading-relaxed text-ink-2 sm:text-base">{f.a}</p>
             </details>
           ))}
         </div>

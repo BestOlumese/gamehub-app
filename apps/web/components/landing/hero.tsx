@@ -4,13 +4,13 @@ import { ArtImage } from "@/components/site/art-image";
 
 export function Hero() {
   return (
-    <section className="mx-auto grid max-w-content items-center gap-8 px-4 pt-6 pb-12 sm:px-8 lg:grid-cols-[1.05fr_1fr] lg:gap-6 lg:pt-14 lg:pb-20">
+    <section className="mx-auto grid max-w-content items-center gap-10 px-4 pt-8 pb-14 sm:px-8 lg:grid-cols-[1.05fr_1fr] lg:gap-10 lg:pt-14 lg:pb-20">
       <div>
-        <p className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-sm font-semibold text-ink-2">
-          <span className="size-1.5 rounded-full bg-brand" aria-hidden="true" />
-          Free · No download · Any phone
+        <p className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-1 text-xs font-extrabold tracking-wide text-ink-2 uppercase shadow-[0_2px_0_var(--color-line-edge)]">
+          <span className="size-2 rounded-full bg-brand" aria-hidden="true" />
+          Free · 9 games · Any phone
         </p>
-        <h1 className="mt-5 font-display text-4xl leading-[1.05] font-extrabold tracking-tight sm:text-[56px]">
+        <h1 className="mt-5 font-display text-4xl leading-[1.04] font-extrabold tracking-tight sm:text-[58px]">
           Your games.
           <br />
           Your people.
@@ -18,8 +18,8 @@ export function Hero() {
           <span className="text-brand">No wahala.</span>
         </h1>
         <p className="mt-5 max-w-md text-lg text-ink-2">
-          Play Whot, Ludo and more with your friends, live in your browser. Make a room, drop the
-          link in your WhatsApp group, and play.
+          Whot, Ludo, Chess, Draft, Naija Plots and Football Draft — live in your browser. Open a
+          room, drop the link in your WhatsApp group, and play.
         </p>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
           <Link href="/signup" className={buttonClasses("primary", "lg", "sm:px-7")}>
@@ -29,14 +29,35 @@ export function Hero() {
             I have a room code
           </Link>
         </div>
+        <dl className="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-t border-line pt-5 text-sm font-semibold text-ink-2">
+          <div>
+            <dt className="sr-only">Cost</dt>
+            <dd>Free forever, no ads</dd>
+          </div>
+          <div>
+            <dt className="sr-only">Devices</dt>
+            <dd>Nothing to install</dd>
+          </div>
+          <div>
+            <dt className="sr-only">Resilience</dt>
+            <dd>60 s disconnect hold</dd>
+          </div>
+        </dl>
       </div>
 
-      <div className="relative">
+      <div className="tile relative overflow-hidden bg-paper-2 p-5 sm:p-8">
         <div
-          className="absolute inset-[4%_2%_6%_8%] rounded-[40px] bg-ankara [mask-image:radial-gradient(closest-side,black_55%,transparent)]"
+          className="absolute inset-0 bg-ankara opacity-75 [mask-image:radial-gradient(closest-side,black_58%,transparent)]"
           aria-hidden="true"
         />
-        <ArtImage name="hero-table" className="relative mx-auto h-auto w-full max-w-[520px]" />
+        <div className="relative flex items-center justify-between gap-2 pb-2">
+          <span className="eyebrow text-brand-strong">Live table</span>
+          <span className="rounded-full border border-line bg-surface px-2.5 py-0.5 text-xs font-bold text-ink">
+            2–32 players
+          </span>
+        </div>
+        <ArtImage name="hero-table" className="relative mx-auto h-auto w-full max-w-[480px]" />
+        <span aria-hidden="true" className="strip absolute inset-x-0 bottom-0" />
       </div>
     </section>
   );

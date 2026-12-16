@@ -86,7 +86,7 @@ export function FriendsView({
   return (
     <div className="space-y-6">
       <form
-        className="flex gap-2"
+        className="tile flex gap-2 p-3"
         onSubmit={(e) => {
           e.preventDefault();
           if (!name.trim()) return;
