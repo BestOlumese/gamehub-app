@@ -3,6 +3,7 @@ import type { GameSlug } from "@gamehub/engine";
 import { chessNaija } from "@gamehub/engine/chess";
 import { draughtsNaija } from "@gamehub/engine/draughts";
 import { footballNaija } from "@gamehub/engine/football";
+import { jackpotNaija } from "@gamehub/engine/jackpot";
 import { ludoNaija } from "@gamehub/engine/ludo";
 import { plotsNaija } from "@gamehub/engine/plots";
 import { rpsNaija } from "@gamehub/engine/rps";
@@ -26,6 +27,7 @@ export type { StageSpec };
 
 export const STAGE_ORDER: readonly GameSlug[] = [
   "sabi",
+  "jackpot",
   "whot",
   "ludo",
   "snakes",
@@ -48,6 +50,7 @@ export const PRESETS: Record<GameSlug, unknown> = {
   plots: plotsNaija,
   football: footballNaija,
   sabi: sabiNaija,
+  jackpot: jackpotNaija,
 };
 
 /** A sensible new stage for `game` with `n` players left (the host adjusts it in the sheet). */
@@ -63,11 +66,14 @@ export function defaultStage(game: GameSlug, n: number, last: boolean): StageSpe
       advance: last ? 1 : Math.max(2, nextPow2(n) / 4),
       bestOf: 1,
     };
-  const size = last ? Math.min(g.max, n) : Math.min(g.max, 4, n);
+  let size = last ? Math.min(g.max, n) : Math.min(g.max, 4, n);
+  if (g.evenOnly) {
+    size = Math.max(g.min, size - (size % 2));
+  }
   return {
     game,
     rules,
-    tableSize: Math.max(2, size),
+    tableSize: Math.max(g.min, size),
     advance: last ? 1 : Math.max(1, Math.floor(size / 2)),
     bestOf: 1,
   };
@@ -98,6 +104,7 @@ const TABLE_ROWS: Record<GameSlug, number> = {
   plots: 250,
   football: 80,
   sabi: 55,
+  jackpot: 95,
 };
 
 /** How much of a day's free capacity (100k rows) this plan would use, in percent. */
@@ -134,7 +141,10 @@ export function normalise(entrants: number, stages: StageSpec[]): StageSpec[] {
   return stages.map((s, i) => {
     if (i !== stages.length - 1 || isKnockout(s)) return s;
     const n = counts[i] ?? s.tableSize;
-    return { ...s, tableSize: Math.max(2, Math.min(n, STAGE_GAMES[s.game].max)), advance: 1 };
+    const g = STAGE_GAMES[s.game];
+    let size = Math.max(g.min, Math.min(n, g.max));
+    if (g.evenOnly && size % 2 !== 0) size = Math.max(g.min, size - 1);
+    return { ...s, tableSize: size, advance: 1 };
   });
 }
 

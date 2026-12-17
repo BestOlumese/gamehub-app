@@ -1,0 +1,50 @@
+// Browser-safe Jackpot exports (zero zod).
+export {
+  cardGroup,
+  handProgress,
+  hasFourOfAKind,
+  isWildCard,
+  parseCard,
+  type ClassicSuit,
+  type ParsedCard,
+  type WhotShape,
+} from "./deck";
+export { jackpotChaos, jackpotKemps, jackpotNaija, jackpotQuick } from "./rules";
+export {
+  allowedBuiltInSignals,
+  isSignalAllowed,
+  JACKPOT_LETTERS,
+  JACKPOT_SIGNALS,
+  PAIR_COLOURS,
+  PAIR_NAMES,
+  partnerOf,
+  signalInfo,
+  teamOf,
+  teamSeats,
+  type JackpotSignalMeta,
+} from "./signals";
+export { JACKPOT_BUILT_IN_SIGNALS } from "./types";
+export type {
+  JackpotAction,
+  JackpotBuiltInSignalId,
+  JackpotCorrectSuspect,
+  JackpotDeckStyle,
+  JackpotFalseJackpot,
+  JackpotHuddleFreq,
+  JackpotPassMode,
+  JackpotPhase,
+  JackpotPublicTell,
+  JackpotReveal,
+  JackpotRevealKind,
+  JackpotRules,
+  JackpotSignalCategory,
+  JackpotSignalId,
+  JackpotSignalPool,
+  JackpotState,
+  JackpotSuspectLimit,
+  JackpotSuspectMode,
+  JackpotTeamSign,
+  JackpotView,
+  JackpotWrongCooldown,
+  JackpotWrongSuspect,
+} from "./types";

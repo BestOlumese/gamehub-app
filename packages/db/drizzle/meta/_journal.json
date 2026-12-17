@@ -57,6 +57,13 @@
       "when": 1797450121031,
       "tag": "0007_brown_colossus",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797508062301,
+      "tag": "0008_productive_karen_page",
+      "breakpoints": true
     }
   ]
 }

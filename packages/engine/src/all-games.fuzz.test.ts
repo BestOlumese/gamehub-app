@@ -10,6 +10,7 @@ import { plots } from "./games/plots";
 import { rps } from "./games/rps";
 import { createSabiGame, sabiBlitz, sabiChain, sabiKnockout, sabiNaija } from "./games/sabi";
 import { sabiTestBank } from "./games/sabi/test-data";
+import { jackpot, jackpotKemps, jackpotNaija, jackpotQuick } from "./games/jackpot";
 import { snakes } from "./games/snakes";
 import { tictactoe } from "./games/tictactoe";
 import { whot } from "./games/whot";
@@ -145,13 +146,31 @@ const games: Array<[string, Any, RuleConfigBase, number, number, number]> = [
     1200,
   ],
   ["sabi chain", sabi as unknown as Any, { ...sabiChain, lives: 2 } as RuleConfigBase, 2, 8, 1200],
+  [
+    "jackpot relay",
+    jackpot as unknown as Any,
+    { ...jackpotNaija, targetScore: 4 } as RuleConfigBase,
+    4,
+    8,
+    1500,
+  ],
+  ["jackpot simultaneous", jackpot as unknown as Any, jackpotQuick as RuleConfigBase, 4, 8, 1500],
+  [
+    "jackpot center swap",
+    jackpot as unknown as Any,
+    { ...jackpotKemps, targetScore: 4 } as RuleConfigBase,
+    4,
+    8,
+    1500,
+  ],
 ];
 
 for (const [name, def, rules, min, max, steps] of games)
   test.prop([fc.integer({ min, max }), fc.string({ maxLength: 8 })], {
     numRuns: Number(process.env.ALL_FUZZ_RUNS ?? 40),
   })(`${name}: played like the room plays it, nothing breaks`, (players, seed) => {
-    expect(() => fuzz(def, rules, players, seed, steps)).not.toThrow();
+    const p = def.slug === "jackpot" && players % 2 === 1 ? players - 1 : players;
+    expect(() => fuzz(def, rules, p, seed, steps)).not.toThrow();
   });
 
 import { afterAll } from "vitest";

@@ -278,6 +278,7 @@ Best: the layouts stay; the signed-in app looked "plain and AI" (every page the 
 | Naija Plots | `#8A610E` | `#FBF2DC` | houses |
 | Football Draft | `#23793A` | `#E3F2E6` | mowing stripes |
 | Sabi | `#1D3B64` | `#ECF2F9` | question tiles |
+| Jackpot | `#9E4B18` | `#FDF0E7` | card diamonds |
 | Tournaments (`trophy`) | `#9A5F0C` | `#FCF1DD` | stars |
 
   The `pat` utility paints `--g-pat` in `--g` at 13 % (a CSS mask, so one SVG works in every colour).
@@ -314,4 +315,15 @@ Rebuilt the visual language and UX across every marketing, auth, signed-in, lobb
   - Editorial Question Stage card (`SabiTable`) handling Category Pick/Sabotage 3-card stage, Secret Final Wager slider, pure-SVG CC0 Flag showcase (`FlagSvg`), letter-blank Hint bar, Chain used-answers tray, live wrong/close guess ticker, and Answer Reveal with `"Matched: …"` autocorrect pills, fair-play roast tags (`Left tab`/`Pasted`), explanation, and `"Flag / Suggest alias"` (`FlagReportDialog`).
   - Thumb-zone Action Dock with 6-Lifeline chip bar, autofocus typed input or 2×2 tactile choices (`1–4` keyboard shortcuts), and dramatic Rebound Steal buzz-in alert.
   - End-of-game `SabiResult` using `ResultShell` podium + Match Awards (`Sharpest Mind`, `Fastest Hands`, `Longest Streak`, `Steal Master`).
+
+### Jackpot parlor card table UI (Dec 2026)
+
+- **Colour & identity:** Warm Terracotta / Lounge Copper (`#9E4B18` / `--g-soft: #FDF0E7`) — warm Nigerian card-table energy on GameHub's crisp light studio canvas.
+- **Responsive table (`apps/web/components/room/jackpot/`):**
+  - Top `J-A-C-K-P-O-T` letter-rack scoreboard for 2–4 pairs (`Pair A–D`), pass direction pill (`CW`/`CCW`), round counter, and countdown badge.
+  - Private Partner Huddle (`HuddleSheet`) showing real sign picker (7 Avatar Micro-Tells, 5 Naija Banter code words, 3 Card Fidgets, optional custom code word), optional Bait/Fake sign slot, partner sync status, and `Lock in sign` CTA.
+  - Studio oval card table (`JackpotTable`) rotating seats so your partner always sits directly opposite you at top, with pure-SVG animated portraits (`PortraitSvg`) performing micro-tells and organic idle blinks without layout shift.
+  - Crisp SVG `CardView` supporting both **Whot Shapes** (+ Wild Whot 20) and **Classic 52 Cards** (+ Wild Joker), interactive Center 4 Swap pool, thumb-zone **`JACKPOT!`** (+ `2×` Double) and **`SUSPECT!`** (`SuspectSheet`) controls, and zero-write quick-tell bar.
+  - Dramatic Table-Slam Reveal (`RevealOverlay`) flipping checked hands with 4-of-a-kind badges, score delta pills, and `ResultSheet` (`ResultShell` + `Smooth Operator`, `Sharpest Eyes`, `Master Bluffer` awards).
+
 

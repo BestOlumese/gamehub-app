@@ -12,6 +12,7 @@ export type Tone =
   | "plots"
   | "football"
   | "sabi"
+  | "jackpot"
   | "trophy";
 
 /**

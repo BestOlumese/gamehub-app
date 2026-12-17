@@ -71,4 +71,11 @@ export const games: readonly GameInfo[] = [
     blurb:
       "Beat the clock across 38 niches — Naija, Anime, Cooking, Geography & more. Steal misses, build streaks, prove you sabi.",
   },
+  {
+    slug: "jackpot",
+    name: "Jackpot",
+    players: "4, 6 or 8 players",
+    blurb:
+      "Pairs, secret signs and sharp eyes. Collect 4 of a kind, flash your partner the tell to shout Jackpot — or catch rivals with Suspect!",
+  },
 ];

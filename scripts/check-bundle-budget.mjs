@@ -48,6 +48,7 @@ const gameMarkers = {
   "Naija Plots": "sent you an offer",
   "Football Draft": "Pick your formation",
   Sabi: "Send answer",
+  Jackpot: "Private partner huddle",
 };
 
 function gameChunks() {

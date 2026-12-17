@@ -120,6 +120,18 @@ export const clientRoomMsg = z.discriminatedUnion("t", [
     chat: z.boolean().optional(),
   }),
   z.object({ t: z.literal("shuffle") }),
+  /** Lobby only: host swaps any two seats, or a player moves into an empty seat (partner pairing). */
+  z.object({
+    t: z.literal("swap_seat"),
+    a: z.number().int().min(0).max(7),
+    b: z.number().int().min(0).max(7),
+  }),
+  /** Ephemeral zero-write table signal/tell (Jackpot avatar tells, banter code words, card fidgets). */
+  z.object({
+    t: z.literal("tell"),
+    signal: z.string().min(1).max(32),
+    text: z.string().trim().min(1).max(40).optional(),
+  }),
   z.object({
     t: z.literal("seat_bot"),
     seat: z.number().int().min(0).max(7),

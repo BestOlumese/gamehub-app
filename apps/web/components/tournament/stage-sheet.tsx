@@ -105,7 +105,18 @@ export function StageSheet({
           </div>
         </fieldset>
 
-        {g.max > 2 && last ? (
+        {g.evenOnly ? (
+          !last ? (
+            <Segmented
+              label="Players per table (pairs)"
+              value={s.tableSize}
+              onChange={setSize}
+              options={[4, 6, 8]
+                .filter((sz) => sz <= Math.min(g.max, n))
+                .map((sz) => ({ value: sz, label: `${sz} (${sz / 2} pairs)` }))}
+            />
+          ) : null
+        ) : g.max > 2 && last ? (
           <Segmented
             label="The final"
             value={knockout ? "knockout" : "table"}

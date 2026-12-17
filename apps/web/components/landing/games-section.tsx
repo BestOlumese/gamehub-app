@@ -13,7 +13,7 @@ export function GamesSection() {
       <SectionHeading
         id="games-heading"
         eyebrow="The games"
-        title="Ten games, one table"
+        title="Eleven games, one table"
         lead="Every house rule you argue about is a toggle. Start on Naija Standard, then tune your room."
       />
       <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

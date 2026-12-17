@@ -132,6 +132,11 @@
   --g-soft: #ecf2f9;
   --g-pat: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22 width=%2240%22 height=%2240%22%3E%3Cpath d=%22M12 4l2.2 5.8L20 12l-5.8 2.2L12 20l-2.2-5.8L4 12l5.8-2.2zM29 22a4 4 0 1 1 0 8 4 4 0 0 1 0-8z%22/%3E%3C/svg%3E");
 }
+.tone-jackpot {
+  --g: #9e4b18;
+  --g-soft: #fdf0e7;
+  --g-pat: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22 width=%2240%22 height=%2240%22%3E%3Cpath d=%22M11 5l5 7-5 7-5-7zM29 21l5 7-5 7-5-7z%22/%3E%3C/svg%3E");
+}
 .tone-trophy {
   --g: #9e620a;
   --g-soft: #fdf4df;
@@ -782,6 +787,193 @@
 }
 .sabi-steal-pulse {
   animation: sabi-steal-pulse 1.1s ease-in-out infinite;
+}
+
+/* ── Jackpot secret-signal & table-slam studio animations ── */
+@keyframes jp-wink {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  30%,
+  70% {
+    transform: scaleY(0.12);
+  }
+}
+
+@keyframes jp-blink {
+  0%,
+  35%,
+  70%,
+  100% {
+    transform: scaleY(1);
+  }
+  18%,
+  52% {
+    transform: scaleY(0.12);
+  }
+}
+
+@keyframes jp-nod {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  35% {
+    transform: translateY(3.5px);
+  }
+  70% {
+    transform: translateY(-1px);
+  }
+}
+
+@keyframes jp-sip {
+  0%,
+  100% {
+    transform: translateY(8px) rotate(0deg);
+    opacity: 0;
+  }
+  25%,
+  75% {
+    transform: translateY(0) rotate(-8deg);
+    opacity: 1;
+  }
+}
+
+@keyframes jp-cough {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  30% {
+    transform: translateY(-2px) rotate(-3deg);
+  }
+  65% {
+    transform: translateY(1px) rotate(2deg);
+  }
+}
+
+@keyframes jp-ear {
+  0%,
+  100% {
+    transform: translateX(0) rotate(0deg);
+  }
+  35%,
+  65% {
+    transform: translateX(2.5px) rotate(6deg);
+  }
+}
+
+@keyframes jp-glasses {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  35%,
+  65% {
+    transform: translateY(-2.8px);
+  }
+}
+
+@keyframes jp-fan {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  35% {
+    transform: rotate(-7deg) scale(1.06);
+  }
+  70% {
+    transform: rotate(6deg) scale(1.04);
+  }
+}
+
+@keyframes jp-slam {
+  0% {
+    opacity: 0;
+    transform: scale(0.86) translateY(14px);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.02) translateY(-2px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes jp-idle-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.18);
+  }
+}
+
+.jp-wink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: jp-wink 700ms ease-in-out 2;
+}
+.jp-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: jp-blink 650ms ease-in-out 2;
+}
+.jp-nod {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: jp-nod 650ms ease-in-out 2;
+}
+.jp-sip {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: jp-sip 1.4s ease-in-out 1;
+}
+.jp-cough {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: jp-cough 520ms ease-in-out 2;
+}
+.jp-ear {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: jp-ear 650ms ease-in-out 2;
+}
+.jp-glasses {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: jp-glasses 650ms ease-in-out 2;
+}
+.jp-fan {
+  animation: jp-fan 650ms ease-in-out 2;
+}
+.jp-slam {
+  animation: jp-slam 280ms var(--ease-standard) both;
+}
+.jp-idle-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: jp-idle-blink 7.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jp-wink,
+  .jp-blink,
+  .jp-nod,
+  .jp-sip,
+  .jp-cough,
+  .jp-ear,
+  .jp-glasses,
+  .jp-fan,
+  .jp-slam,
+  .jp-idle-blink {
+    animation: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

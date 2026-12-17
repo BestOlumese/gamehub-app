@@ -9,7 +9,10 @@ export const MAX_ENTRANTS = 32;
 export const MAX_STAGES = 6;
 
 /** The games a stage can use, with the table sizes each allows. */
-export const STAGE_GAMES: Record<GameSlug, { name: string; min: number; max: number }> = {
+export const STAGE_GAMES: Record<
+  GameSlug,
+  { name: string; min: number; max: number; evenOnly?: boolean }
+> = {
   whot: { name: "Whot", min: 2, max: 8 },
   ludo: { name: "Ludo", min: 2, max: 4 },
   snakes: { name: "Snakes & Ladders", min: 2, max: 8 },
@@ -21,6 +24,7 @@ export const STAGE_GAMES: Record<GameSlug, { name: string; min: number; max: num
   // A solo run isn't a table: football tables have at least two managers.
   football: { name: "Football Draft", min: 2, max: 8 },
   sabi: { name: "Sabi", min: 2, max: 8 },
+  jackpot: { name: "Jackpot", min: 4, max: 8, evenOnly: true },
 };
 
 export type StageSpec = {
@@ -91,6 +95,8 @@ export function stageFlow(
           ? `${at}: ${g.name} is for ${g.min} players.`
           : `${at}: ${g.name} tables are ${g.min}–${g.max} players.`,
       );
+    else if (g.evenOnly && s.tableSize % 2 !== 0)
+      errors.push(`${at}: ${g.name} is played in pairs (4, 6 or 8 players per table).`);
     if (isKnockout(s)) {
       const target = last ? 1 : s.advance;
       if (!last && (!isPow2(target) || target < 2 || target > nextPow2(n) / 2))
@@ -104,10 +110,12 @@ export function stageFlow(
       } else {
         if (s.advance < 1 || s.advance >= s.tableSize)
           errors.push(`${at}: 1–${s.tableSize - 1} can go through from each table.`);
-        n = spread(n, s.tableSize).reduce(
-          (sum, size) => sum + goThrough(size, s.tableSize, s.advance),
-          0,
-        );
+        const sizes = spread(n, s.tableSize);
+        if (g.evenOnly && sizes.some((sz) => sz < g.min || sz % 2 !== 0))
+          errors.push(
+            `${at}: ${n} players can't split into even ${g.name} tables of ${s.tableSize}.`,
+          );
+        n = sizes.reduce((sum, size) => sum + goThrough(size, s.tableSize, s.advance), 0);
         if (n < 2) errors.push(`${at}: only one player would be left.`);
       }
     }

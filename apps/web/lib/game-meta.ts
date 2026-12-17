@@ -8,6 +8,13 @@ import { chessNaija, timeLabel, type ChessRules } from "@gamehub/engine/chess";
 import { draughtsNaija, effective, type DraughtsRules } from "@gamehub/engine/draughts";
 import { naira, plotsNaija, plotsParty, type PlotsRules } from "@gamehub/engine/plots";
 import { footballNaija, type FootballRules } from "@gamehub/engine/football";
+import {
+  jackpotChaos,
+  jackpotKemps,
+  jackpotNaija,
+  jackpotQuick,
+  type JackpotRules,
+} from "@gamehub/engine/jackpot";
 import { sabiNaija, type SabiRules } from "@gamehub/engine/sabi";
 import { BOARDS, snakesNaija, type SnakesRules } from "@gamehub/engine/snakes";
 import { whotNaija, type WhotRules } from "@gamehub/engine/whot";
@@ -23,6 +30,7 @@ export const GAME_NAMES: Record<GameSlug, string> = {
   plots: "Naija Plots",
   football: "Football Draft",
   sabi: "Sabi",
+  jackpot: "Jackpot",
 };
 
 /** Seats each game allows (matches the engines' min/maxPlayers; checked in games.test.ts). */
@@ -37,7 +45,15 @@ export const PLAYER_RANGE: Record<GameSlug, readonly [number, number]> = {
   plots: [2, 8],
   football: [1, 8],
   sabi: [2, 8],
+  jackpot: [4, 8],
 };
+
+/** Valid seat counts for a game (Jackpot is pairs-only: 4, 6, or 8). */
+export function playerCountsFor(game: GameSlug): number[] {
+  if (game === "jackpot") return [4, 6, 8];
+  const [min, max] = PLAYER_RANGE[game];
+  return Array.from({ length: max - min + 1 }, (_, k) => min + k);
+}
 
 /** RPS players throw together, so nobody "goes first". */
 export const hasFirstPlayer = (game: GameSlug) => game !== "rps" && game !== "football";
@@ -319,6 +335,81 @@ export function describeSabiRules(raw: SabiRules): string {
   return parts.join(" · ");
 }
 
+const JACKPOT_PASS_LABEL: Record<JackpotRules["passMode"], string> = {
+  relay: "5-card relay",
+  simultaneous: "1-2-3 pass",
+  center_swap: "Center 4 swap",
+};
+
+/** Jackpot rules that differ from Naija Standard, in plain words. */
+export function jackpotRuleChanges(raw: JackpotRules): string[] {
+  const r = { ...jackpotNaija, ...raw };
+  const n = jackpotNaija;
+  const out: string[] = [];
+  if (r.deck !== n.deck) out.push("Classic 52 cards");
+  if (r.passMode !== n.passMode) out.push(JACKPOT_PASS_LABEL[r.passMode]);
+  if (r.wildWhot !== n.wildWhot)
+    out.push(`${r.wildWhot} wild ${r.wildWhot === 1 ? "card" : "cards"}`);
+  if (r.noPassBack) out.push("No pass-back");
+  if (r.alternateDirection) out.push("Alternating direction");
+  if (r.signalPool !== n.signalPool) {
+    out.push(r.signalPool === "tells_banter" ? "Avatar tells + banter" : "Avatar tells only");
+  }
+  if (!r.customWord) out.push("No custom code words");
+  if (!r.fakeSignSlot) out.push("No bait sign slot");
+  if (!r.idleFidgets) out.push("No idle fidgets");
+  if (r.huddleFrequency !== n.huddleFrequency) {
+    out.push(
+      r.huddleFrequency === "every_round"
+        ? "Huddle every round"
+        : r.huddleFrequency === "every_two"
+          ? "Huddle every 2 rounds"
+          : "Sign locked all match",
+    );
+  }
+  if (r.suspectMode !== n.suspectMode) out.push("Suspect whole pair");
+  if (r.strictSignalOnly) out.push("Strict signal-only suspect");
+  if (r.suspectLimit !== n.suspectLimit)
+    out.push(r.suspectLimit === 0 ? "Unlimited suspects" : `${r.suspectLimit} suspect/round`);
+  if (r.correctSuspect !== n.correctSuspect)
+    out.push(r.correctSuspect === "caught_minus" ? "Caught loses 1" : "Catch cuts hand");
+  if (r.wrongSuspect !== n.wrongSuspect)
+    out.push(
+      r.wrongSuspect === "accused_plus"
+        ? "Wrong suspect: rival +1"
+        : "Wrong suspect: round lockout",
+    );
+  if (r.falseJackpot !== n.falseJackpot) out.push("False Jackpot: rivals +1");
+  if (!r.doubleJackpot) out.push("No Double Jackpot");
+  if (r.winOnJackpotOnly) out.push("Win on Jackpot only");
+  if (r.selfJackpot) out.push("Self-Jackpot allowed");
+  if (r.randomPairs) out.push("Random pairs");
+  if (r.shuffleOnRematch) out.push("Shuffle on rematch");
+  return out;
+}
+
+export function describeJackpotRules(raw: JackpotRules): string {
+  const r = { ...jackpotNaija, ...raw };
+  const s = JSON.stringify(r);
+  const preset =
+    s === JSON.stringify(jackpotNaija)
+      ? "Naija Standard"
+      : s === JSON.stringify(jackpotQuick)
+        ? "Quick Street"
+        : s === JSON.stringify(jackpotKemps)
+          ? "Kemps Center"
+          : s === JSON.stringify(jackpotChaos)
+            ? "Boarding School Chaos"
+            : null;
+  const target = r.targetScore === 7 ? "J-A-C-K-P-O-T (7)" : `First to ${r.targetScore}`;
+  const changes = jackpotRuleChanges(r);
+  return [
+    target,
+    `${r.turnSeconds} s clock`,
+    ...(preset ? [preset] : changes.length ? changes.slice(0, 4) : ["Naija Standard"]),
+  ].join(" · ");
+}
+
 export function describeRules(game: GameSlug, rules: unknown): string {
   if (game === "tictactoe") return describeTttRules(rules as TttRules);
   if (game === "rps") return describeRpsRules(rules as RpsRules);
@@ -331,5 +422,6 @@ export function describeRules(game: GameSlug, rules: unknown): string {
   if (game === "football")
     return describeFootballRules({ ...footballNaija, ...(rules as FootballRules) });
   if (game === "sabi") return describeSabiRules(rules as SabiRules);
+  if (game === "jackpot") return describeJackpotRules(rules as JackpotRules);
   return "";
 }

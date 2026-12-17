@@ -8,6 +8,7 @@ import { ludoNaija } from "../games/ludo/rules";
 import { plotsNaija } from "../games/plots/rules";
 import { rpsNaija } from "../games/rps/rules";
 import { sabiNaija, sabiNaijaCulture } from "../games/sabi/rules";
+import { jackpotNaija } from "../games/jackpot/rules";
 import { snakesNaija } from "../games/snakes/rules";
 import { tttNaija } from "../games/tictactoe/rules";
 import { whotNaija } from "../games/whot/rules";
@@ -40,6 +41,7 @@ export const QUICK_GAMES: Record<GameSlug, QuickGame> = {
   plots: { game: "plots", sizes: [2, 3, 4, 5, 6, 7, 8], ranked: false },
   football: { game: "football", sizes: [2], ranked: false },
   sabi: { game: "sabi", sizes: [2, 3, 4, 5, 6, 7, 8], ranked: true },
+  jackpot: { game: "jackpot", sizes: [4], ranked: true },
 };
 
 export type TimeControl = { baseSeconds: number; incrementSeconds: number };
@@ -87,6 +89,7 @@ const PRESETS: Record<GameSlug, unknown> = {
   plots: plotsNaija,
   football: footballNaija,
   sabi: sabiNaija,
+  jackpot: jackpotNaija,
 };
 
 /** The queue a request joins, with its fixed rules; null if the request isn't one we offer. */
@@ -135,6 +138,15 @@ export function queueOf(q: QueueSpec): Queue | null {
       key: `sabi-${v}-${q.players}`,
       rules,
       variant: v,
+      timeControl: null,
+    };
+  }
+  if (q.game === "jackpot") {
+    return {
+      ...base,
+      key: `jackpot-${q.players}`,
+      rules: jackpotNaija,
+      variant: "standard",
       timeControl: null,
     };
   }

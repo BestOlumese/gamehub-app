@@ -173,4 +173,37 @@ export const sfx = {
         gain: 0.1,
       })),
     ),
+  // Jackpot card-table & table-slam cues (zero audio files).
+  cardPass: () => tones([{ f: 420, dur: 0.055, type: "triangle", gain: 0.09, to: 260 }]),
+  tellTap: () => tones([{ f: 680, dur: 0.05, type: "sine", gain: 0.05, to: 860 }]),
+  jackpotWin: () =>
+    tones([
+      { f: 523, dur: 0.1, type: "triangle", gain: 0.13 },
+      { f: 659, at: 0.08, dur: 0.11, type: "triangle", gain: 0.13 },
+      { f: 784, at: 0.16, dur: 0.12, type: "triangle", gain: 0.13 },
+      { f: 1047, at: 0.25, dur: 0.28, type: "triangle", gain: 0.15 },
+    ]),
+  doubleJackpot: () =>
+    tones([
+      { f: 523, dur: 0.08, type: "triangle", gain: 0.13 },
+      { f: 659, at: 0.07, dur: 0.09, type: "triangle", gain: 0.13 },
+      { f: 784, at: 0.14, dur: 0.1, type: "triangle", gain: 0.14 },
+      { f: 1047, at: 0.22, dur: 0.14, type: "triangle", gain: 0.15 },
+      { f: 1318, at: 0.34, dur: 0.32, type: "triangle", gain: 0.16 },
+    ]),
+  suspectSlam: () =>
+    tones([
+      { f: 150, dur: 0.07, type: "triangle", gain: 0.22, to: 80 },
+      { f: 540, at: 0.05, dur: 0.12, type: "square", gain: 0.05, to: 720 },
+    ]),
+  caughtAlarm: () =>
+    tones([
+      { f: 880, dur: 0.11, type: "triangle", gain: 0.11, to: 660 },
+      { f: 660, at: 0.11, dur: 0.14, type: "triangle", gain: 0.11, to: 440 },
+    ]),
+  falseAlarm: () =>
+    tones([
+      { f: 220, dur: 0.15, type: "sawtooth", gain: 0.045, to: 150 },
+      { f: 165, at: 0.14, dur: 0.22, type: "sawtooth", gain: 0.04, to: 110 },
+    ]),
 };

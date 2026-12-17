@@ -56,3 +56,12 @@ export type {
   SabiState,
   SabiView,
 } from "./games/sabi";
+export {
+  jackpot,
+  jackpotChaos,
+  jackpotKemps,
+  jackpotNaija,
+  jackpotQuick,
+  jackpotRulesSchema,
+} from "./games/jackpot";
+export type { JackpotAction, JackpotRules, JackpotState, JackpotView } from "./games/jackpot";

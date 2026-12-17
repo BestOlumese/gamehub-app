@@ -1,11 +1,18 @@
 "use client";
 
+import {
+  PAIR_COLOURS,
+  PAIR_NAMES,
+  partnerOf,
+  teamOf,
+  type JackpotRules,
+} from "@gamehub/engine/jackpot";
 import type { BotLevel, ClientRoomMsg } from "@gamehub/protocol";
 import { Avatar } from "@gamehub/ui/data-display/avatar";
 import { Alert } from "@gamehub/ui/forms/alert";
 import { Button } from "@gamehub/ui/forms/button";
 import { Switch } from "@gamehub/ui/forms/switch";
-import { Bot, Crown, Pencil, Shuffle, UserRoundPlus, X } from "lucide-react";
+import { ArrowLeftRight, Bot, Crown, Pencil, Shuffle, UserRoundPlus, X } from "lucide-react";
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import type { CreatableGame } from "@/components/create-room/create-room-sheet";
@@ -26,9 +33,12 @@ type Props = { snap: Snapshot; send: (m: ClientRoomMsg) => void; notice: string 
 
 export function Lobby({ snap, send, notice }: Props) {
   const [editing, setEditing] = useState(false);
+  const [swapFrom, setSwapFrom] = useState<number | null>(null);
   const me = snap.you === "spectator" ? null : snap.seats[snap.you];
   // Naija Plots: everyone's token (picked, or the first free one).
   const plots = snap.room.game === "plots";
+  const isJackpot = snap.room.game === "jackpot";
+  const jpRules = isJackpot ? (snap.room.rules as JackpotRules) : null;
   const tokens = plots ? tokensFor(snap.seats) : [];
   const isHost = !!me?.host;
   const host = snap.seats.find((s) => s.host);
@@ -38,15 +48,29 @@ export function Lobby({ snap, send, notice }: Props) {
   // The website goes live before the game server updates; an older server doesn't send this yet.
   const firstPlayer = snap.room.firstPlayer ?? "random";
   // Empty seats get bots at start (if the host chose that), or are dropped if enough people are in.
-  const canStart = empty === 0 || !!snap.room.botFill || filled >= snap.room.minPlayers;
+  const evenOk = !isJackpot || empty === 0 || !!snap.room.botFill || filled % 2 === 0;
+  const canStart = evenOk && (empty === 0 || !!snap.room.botFill || filled >= snap.room.minPlayers);
   const startLabel =
     empty === 0
       ? "Start game"
       : snap.room.botFill
         ? `Start game · bots take ${empty} ${empty === 1 ? "seat" : "seats"}`
-        : filled >= snap.room.minPlayers
-          ? `Start with ${filled} players`
-          : "Waiting for players";
+        : !evenOk
+          ? `Need an even number of players (${filled} seated)`
+          : filled >= snap.room.minPlayers
+            ? `Start with ${filled} players`
+            : "Waiting for players";
+
+  function handleSwapTap(seatIndex: number) {
+    if (swapFrom === null) {
+      setSwapFrom(seatIndex);
+      return;
+    }
+    if (swapFrom !== seatIndex) {
+      send({ t: "swap_seat", a: swapFrom, b: seatIndex });
+    }
+    setSwapFrom(null);
+  }
 
   return (
     <div className="mx-auto w-full max-w-lg space-y-6 px-4 py-6">
@@ -81,86 +105,162 @@ export function Lobby({ snap, send, notice }: Props) {
             {filled}/{snap.room.size}
           </span>
         </div>
+        {swapFrom !== null ? (
+          <div className="mb-2 flex items-center justify-between gap-2 rounded-control border border-brand/35 bg-brand-soft/65 px-3 py-2 text-xs font-semibold text-brand-strong">
+            <span>Tap another seat to swap with Seat {swapFrom + 1}.</span>
+            <button
+              type="button"
+              onClick={() => setSwapFrom(null)}
+              className="underline hover:no-underline"
+            >
+              Cancel
+            </button>
+          </div>
+        ) : null}
         <ul className="divide-y divide-line overflow-hidden tile">
-          {snap.seats.map((seat) => (
-            <li key={seat.index} className="flex flex-wrap items-center gap-x-3 gap-y-3 px-4 py-3">
-              {seat.status === "empty" ? (
-                <span className="flex size-10 items-center justify-center rounded-full border-2 border-dashed border-line text-ink-3">
-                  <UserRoundPlus size={18} aria-hidden="true" />
-                </span>
-              ) : seat.userId ? (
-                <span className={seat.status === "away" ? "opacity-40 grayscale" : ""}>
-                  <Avatar username={seat.name} image={seat.avatar} size={40} />
-                </span>
-              ) : (
-                <span className="flex size-10 items-center justify-center rounded-full bg-surface-2 text-ink-2">
-                  <Bot size={20} aria-hidden="true" />
-                </span>
-              )}
-              <div className="min-w-0 flex-1">
-                <p className="flex items-center gap-1.5 truncate font-semibold">
-                  {seat.status === "empty"
-                    ? "Waiting for a friend…"
-                    : seat.userId
-                      ? `@${seat.name}`
-                      : seat.name}
-                  {seat.host ? <Crown size={15} className="text-accent" aria-label="Host" /> : null}
-                  {plots && seat.status !== "empty" ? (
-                    <span className="ml-1 inline-flex items-center gap-1 text-xs font-semibold text-ink-2">
-                      <TokenArt token={tokens[seat.index] ?? 0} size={18} />
-                      {TOKEN_NAMES[tokens[seat.index] ?? 0]}
+          {snap.seats.map((seat) => {
+            const pairIdx = isJackpot ? teamOf(seat.index, snap.room.size) : -1;
+            const oppIdx = isJackpot ? partnerOf(seat.index, snap.room.size) : -1;
+            const pairColor = pairIdx >= 0 ? (PAIR_COLOURS[pairIdx] ?? "#9E4B18") : null;
+            const swapSelected = swapFrom === seat.index;
+            return (
+              <li
+                key={seat.index}
+                className={`flex flex-wrap items-center gap-x-3 gap-y-3 px-4 py-3 ${swapSelected ? "bg-brand-soft/45" : ""}`}
+              >
+                {seat.status === "empty" ? (
+                  <span className="flex size-10 items-center justify-center rounded-full border-2 border-dashed border-line text-ink-3">
+                    <UserRoundPlus size={18} aria-hidden="true" />
+                  </span>
+                ) : seat.userId ? (
+                  <span className={seat.status === "away" ? "opacity-40 grayscale" : ""}>
+                    <Avatar username={seat.name} image={seat.avatar} size={40} />
+                  </span>
+                ) : (
+                  <span className="flex size-10 items-center justify-center rounded-full bg-surface-2 text-ink-2">
+                    <Bot size={20} aria-hidden="true" />
+                  </span>
+                )}
+                <div className="min-w-0 flex-1">
+                  <p className="flex flex-wrap items-center gap-1.5 font-semibold">
+                    <span className="truncate">
+                      {seat.status === "empty"
+                        ? "Waiting for a friend…"
+                        : seat.userId
+                          ? `@${seat.name}`
+                          : seat.name}
                     </span>
-                  ) : null}
-                </p>
-                <p className="text-sm text-ink-2">
-                  {seat.status === "connected"
-                    ? seat.index === snap.you
-                      ? "You"
-                      : "Here"
-                    : seat.status === "away"
-                      ? "Not here right now"
-                      : seat.status === "bot"
-                        ? "Computer player"
-                        : "Open seat"}
-                </p>
-              </div>
-              {isHost && seat.status === "empty" ? (
-                <div className="flex w-full gap-2 sm:w-auto" role="group" aria-label="Add a bot">
-                  {LEVELS.map((l) => (
-                    <Button
-                      key={l}
-                      variant="secondary"
-                      size="md"
-                      className="flex-1 px-3 sm:flex-none"
-                      onClick={() => send({ t: "seat_bot", seat: seat.index, level: l })}
-                    >
-                      {cap(l)}
-                    </Button>
-                  ))}
+                    {seat.host ? (
+                      <Crown size={15} className="shrink-0 text-accent" aria-label="Host" />
+                    ) : null}
+                    {isJackpot && pairColor ? (
+                      <span
+                        className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-bold"
+                        style={{
+                          color: pairColor,
+                          borderColor: `${pairColor}40`,
+                          backgroundColor: `${pairColor}14`,
+                        }}
+                      >
+                        <span
+                          className="size-1.5 rounded-full"
+                          style={{ backgroundColor: pairColor }}
+                          aria-hidden="true"
+                        />
+                        {PAIR_NAMES[pairIdx] ?? `Pair ${pairIdx + 1}`}
+                      </span>
+                    ) : null}
+                    {plots && seat.status !== "empty" ? (
+                      <span className="ml-1 inline-flex items-center gap-1 text-xs font-semibold text-ink-2">
+                        <TokenArt token={tokens[seat.index] ?? 0} size={18} />
+                        {TOKEN_NAMES[tokens[seat.index] ?? 0]}
+                      </span>
+                    ) : null}
+                  </p>
+                  <p className="text-sm text-ink-2">
+                    {seat.status === "connected"
+                      ? seat.index === snap.you
+                        ? "You"
+                        : "Here"
+                      : seat.status === "away"
+                        ? "Not here right now"
+                        : seat.status === "bot"
+                          ? "Computer player"
+                          : "Open seat"}
+                    {isJackpot ? ` · Seat ${seat.index + 1} (with Seat ${oppIdx + 1})` : ""}
+                  </p>
                 </div>
-              ) : null}
-              {isHost && seat.status === "bot" && !seat.userId ? (
-                <Button
-                  variant="ghost"
-                  size="md"
-                  onClick={() => send({ t: "seat_bot", seat: seat.index, level: null })}
-                >
-                  Remove
-                </Button>
-              ) : null}
-              {isHost && seat.userId && !seat.host ? (
-                <Button
-                  variant="ghost"
-                  size="md"
-                  aria-label={`Remove @${seat.name}`}
-                  onClick={() => send({ t: "kick", seat: seat.index })}
-                >
-                  <X size={18} aria-hidden="true" />
-                </Button>
-              ) : null}
-            </li>
-          ))}
+                {isJackpot && !isHost && me && seat.status === "empty" ? (
+                  <Button
+                    variant="secondary"
+                    size="md"
+                    onClick={() => send({ t: "swap_seat", a: me.index, b: seat.index })}
+                  >
+                    Sit here
+                  </Button>
+                ) : null}
+                {isJackpot && isHost ? (
+                  <Button
+                    variant={swapSelected ? "primary" : "ghost"}
+                    size="md"
+                    aria-label={
+                      swapFrom !== null && !swapSelected
+                        ? `Swap Seat ${swapFrom + 1} with Seat ${seat.index + 1}`
+                        : `Swap Seat ${seat.index + 1}`
+                    }
+                    onClick={() => handleSwapTap(seat.index)}
+                  >
+                    <ArrowLeftRight size={15} aria-hidden="true" />
+                    <span className="text-xs">
+                      {swapSelected ? "Pick…" : swapFrom !== null ? "Here" : "Swap"}
+                    </span>
+                  </Button>
+                ) : null}
+                {isHost && seat.status === "empty" ? (
+                  <div className="flex w-full gap-2 sm:w-auto" role="group" aria-label="Add a bot">
+                    {LEVELS.map((l) => (
+                      <Button
+                        key={l}
+                        variant="secondary"
+                        size="md"
+                        className="flex-1 px-3 sm:flex-none"
+                        onClick={() => send({ t: "seat_bot", seat: seat.index, level: l })}
+                      >
+                        {cap(l)}
+                      </Button>
+                    ))}
+                  </div>
+                ) : null}
+                {isHost && seat.status === "bot" && !seat.userId ? (
+                  <Button
+                    variant="ghost"
+                    size="md"
+                    onClick={() => send({ t: "seat_bot", seat: seat.index, level: null })}
+                  >
+                    Remove
+                  </Button>
+                ) : null}
+                {isHost && seat.userId && !seat.host ? (
+                  <Button
+                    variant="ghost"
+                    size="md"
+                    aria-label={`Remove @${seat.name}`}
+                    onClick={() => send({ t: "kick", seat: seat.index })}
+                  >
+                    <X size={18} aria-hidden="true" />
+                  </Button>
+                ) : null}
+              </li>
+            );
+          })}
         </ul>
+        {isJackpot ? (
+          <p className="mt-2 px-1 text-sm text-ink-2">
+            {jpRules?.randomPairs
+              ? "Random pairs is on — seats will shuffle into fresh opposite pairs at kickoff."
+              : "Partners sit opposite each other. Tap Sit here or Swap to pick your partner before starting."}
+          </p>
+        ) : null}
         {isHost && filled < snap.room.size ? (
           <p className="mt-2 px-1 text-sm text-ink-2">
             Tap Easy, Medium or Hard to put a bot in an empty seat.

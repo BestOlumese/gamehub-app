@@ -27,6 +27,7 @@ const DraughtsTable = dynamic(() => import("./draughts/draughts-table"));
 const PlotsTable = dynamic(() => import("./plots/plots-table"));
 const FootballTable = dynamic(() => import("./football/football-table"));
 const SabiTable = dynamic(() => import("./sabi/sabi-table"));
+const JackpotTable = dynamic(() => import("./jackpot/jackpot-table"));
 const ChatDock = dynamic(() => import("../chat/chat-dock"));
 const soundOn = () => useRoom.getState().soundOn;
 
@@ -158,6 +159,8 @@ export function RoomScreen({
               <FootballTable snap={snap} send={send} />
             ) : snap.room.game === "sabi" ? (
               <SabiTable snap={snap} send={send} />
+            ) : snap.room.game === "jackpot" ? (
+              <JackpotTable snap={snap} send={send} />
             ) : (
               <TttTable snap={snap} send={send} />
             )}

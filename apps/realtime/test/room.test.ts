@@ -3,6 +3,8 @@ import {
   type FootballView,
   chessNaija,
   draughtsNaija,
+  jackpotNaija,
+  jackpotQuick,
   ludoNaija,
   plotsNaija,
   sabiNaija,
@@ -10,6 +12,7 @@ import {
   whotNaija,
   type ChessState,
   type DraughtsState,
+  type JackpotView,
   type PlotsState,
   type SabiView,
   type TttState,
@@ -1555,5 +1558,129 @@ describe("sabi", () => {
     expect(info.phase).toBe("ended");
     expect(info.places?.flat().sort()).toEqual([0, 1, 2, 3]);
     expect(writes.rows + writes.alarms).toBeLessThan(120);
+  }, 60_000);
+});
+
+describe("jackpot", () => {
+  it("supports lobby partner picking (swap_seat), keeps hands & team signs secret, sends tells with 0 SQLite writes, and plays to the end within write budget", async () => {
+    const code = await createRoom({
+      game: "jackpot",
+      rules: { ...jackpotQuick, targetScore: 4, randomPairs: false },
+      players: 4,
+      botLevel: "medium",
+    });
+    const host = await connect(code, "u-host", "host");
+    host.send({ t: "hello" });
+    await host.next(snapshot);
+
+    // Guest joins in Seat 1 (Pair B), then moves themselves into Seat 2 (opposite Host -> Pair A!).
+    const guest = await connect(code, "u-guest", "guest");
+    guest.send({ t: "hello" });
+    await guest.next((m) => m.t === "snapshot" && m.you === 1);
+
+    guest.send({ t: "swap_seat", a: 1, b: 2 });
+    await guest.next((m) => m.t === "snapshot" && m.you === 2, "guest moved to partner seat 2");
+    await host.next((m) => m.t === "snapshot" && m.seats[2]?.userId === "u-guest");
+
+    // Start the 4-seat game (bots fill seats 1 and 3 -> Pair B).
+    host.send({ t: "start" });
+    await host.next((m) => m.t === "snapshot" && m.room.phase === "playing");
+    await guest.next((m) => m.t === "snapshot" && m.room.phase === "playing");
+
+    const watcher = await connect(code, "u-watch", "watcher");
+    watcher.send({ t: "hello" });
+    await watcher.next((m) => m.t === "snapshot" && m.you === "spectator");
+
+    // In huddle: host and guest share Pair A (team 0) and see each other's team sign; watcher sees null.
+    const hv0 = host.last().view as JackpotView;
+    const gv0 = guest.last().view as JackpotView;
+    const wv0 = watcher.last().view as JackpotView;
+    expect(hv0.phase).toBe("huddle");
+    expect(hv0.myTeam).toBe(0);
+    expect(hv0.myPartner).toBe(2);
+    expect(gv0.myTeam).toBe(0);
+    expect(gv0.myPartner).toBe(0);
+    expect(wv0.myTeamSign).toBeNull();
+    expect(wv0.myHand).toEqual([]);
+
+    // Host picks "scratch_ear" and locks in; Guest locks in; bots lock via alarm -> enters "play".
+    await actOk(host, { type: "set_huddle", realSign: "scratch_ear", fakeSign: "wink" });
+    await actOk(guest, { type: "lock_huddle" });
+
+    const stub = env.Room.getByName(code);
+    for (let i = 0; i < 6 && (host.last().view as JackpotView).phase === "huddle"; i++) {
+      await fireBot(stub);
+      await new Promise((r) => setTimeout(r, 30));
+    }
+    const hvPlay = host.last().view as JackpotView;
+    const gvPlay = guest.last().view as JackpotView;
+    const wvPlay = watcher.last().view as JackpotView;
+    expect(hvPlay.phase).toBe("play");
+    expect(hvPlay.myTeamSign?.realSign).toBe("scratch_ear");
+    expect(gvPlay.myTeamSign?.realSign).toBe("scratch_ear");
+    expect(wvPlay.myTeamSign).toBeNull();
+    expect(wvPlay.myHand).toEqual([]);
+
+    // Hidden hand check: neither host nor watcher ever receives Pair B's cards or Pair B's realSign!
+    const rawState = await runInDurableObject(stub, (_i, state) => {
+      const row = state.storage.sql.exec<{ json: string }>("SELECT json FROM room").one();
+      return JSON.parse(row.json).state as {
+        hands: string[][];
+        teamSigns: Array<{ realSign: string }>;
+      };
+    });
+    const hostJson = JSON.stringify(hvPlay);
+    const watchJson = JSON.stringify(wvPlay);
+    for (const card of [...rawState.hands[1]!, ...rawState.hands[3]!]) {
+      expect(hostJson).not.toContain(`"${card}"`);
+      expect(watchJson).not.toContain(`"${card}"`);
+    }
+    expect(watchJson).not.toContain(`"scratch_ear"`);
+    expect(hostJson).not.toContain('"teamSigns"');
+
+    // Zero-write ephemeral tell: host flashes fake sign "wink" (not Pair A's realSign "scratch_ear"
+    // and neither bot holds a winning observation yet), costs 0 SQLite writes and broadcasts to all!
+    const tellWrites = await countWrites(stub);
+    host.send({ t: "tell", signal: "wink" });
+    const tellEvent = await guest.next(
+      (m) => m.t === "event" && m.e.type === "tell" && m.e.signal === "wink",
+      "ephemeral tell broadcast",
+    );
+    expect(tellEvent.t).toBe("event");
+    expect(tellWrites.rows).toBe(0);
+    expect(tellWrites.alarms).toBe(0);
+
+    // Let bots finish out the entire 4-seat game and verify write budget stays tiny.
+    host.send({ t: "leave" });
+    guest.send({ t: "leave" });
+    await Promise.all([host.closed, guest.closed]);
+    watcher.ws.close(1000);
+
+    const writes = await countWrites(stub);
+    type Live = {
+      room: {
+        phase: string;
+        v: number;
+        state: { places: number[][] | null };
+        deadlines: { bot?: number; auto?: number; turns?: Record<number, number> };
+      };
+    };
+    let info = { phase: "playing", v: 0, places: null as number[][] | null };
+    for (let i = 0; i < 600 && info.phase === "playing"; i++) {
+      await runInDurableObject(stub, (inst) => {
+        const d = (inst as unknown as Live).room.deadlines;
+        if (d.bot !== undefined) d.bot = 0;
+        if (d.auto !== undefined) d.auto = 0;
+      });
+      await runDurableObjectAlarm(stub);
+      info = await runInDurableObject(stub, (inst) => {
+        const r = (inst as unknown as Live).room;
+        return { phase: r.phase, v: r.v, places: r.state.places };
+      });
+    }
+    expect(info.phase).toBe("ended");
+    expect(info.places?.flat().sort()).toEqual([0, 1, 2, 3]);
+    expect(writes.rows + writes.alarms).toBeLessThan(260);
+    void jackpotNaija;
   }, 60_000);
 });

@@ -54,7 +54,7 @@ export function AuthShell({ panelLine, panelSub, children }: AuthShellProps) {
                 <span className="size-2 rounded-full bg-brand" />
                 GameHub Studio
               </span>
-              <span>10 live games</span>
+              <span>11 live games</span>
             </div>
             <ArtImage name="hero-table" className="mx-auto h-auto w-full" />
           </div>

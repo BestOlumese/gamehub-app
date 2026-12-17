@@ -30,11 +30,12 @@ import {
 } from "@gamehub/protocol";
 import type { BotMoveRequest, BotMoveResponse, DraughtsBotRequest } from "@gamehub/protocol/bots";
 import { signBody } from "@gamehub/protocol/hmac";
+import { cleanChat } from "@gamehub/protocol/moderation";
 import { Server, type Connection, type ConnectionContext, type WSMessage } from "partyserver";
 import { ChatDesk } from "../chat";
 import { gameFor, type AnyGame } from "./games";
 import { fetchSabiDeck, sabiGameWithDeck } from "./sabi";
-import type { SabiRules, SabiState } from "@gamehub/engine";
+import type { JackpotRules, SabiRules, SabiState } from "@gamehub/engine";
 
 /** Set by the Worker after verifying the ticket; never trusted from clients. */
 export const CLAIMS_HEADER = "x-gh-claims";
@@ -56,6 +57,16 @@ const TABLE_START_MS = 60_000;
 const NEXT_GAME_MS = 6_000;
 /** A finished tournament table stays up a while so people can see the result and go back. */
 const TABLE_ENDED_IDLE_MS = 10 * 60_000;
+/** Minimum gap between ephemeral Jackpot tells per seat (0 storage writes). */
+const TELL_COOLDOWN_MS = 1_200;
+
+function normalizeRoomSize(game: GameSlug, raw: number, min: number, max: number): number {
+  let size = Math.min(max, Math.max(min, raw));
+  if (game === "jackpot" && size % 2 !== 0) {
+    size = size < max ? size + 1 : size - 1;
+  }
+  return size;
+}
 
 type SeatRec = {
   /** Stable id for whoever sits here (person or bot), so "who went first" survives seat moves. */
@@ -262,6 +273,8 @@ export class GameRoom extends Server<Env> {
   private serviceRestUntil = 0;
   /** Per-connection token buckets. In memory only: losing them on hibernation is fine. */
   private buckets = new Map<string, { tokens: number; at: number }>();
+  /** Per-seat ephemeral tell timestamps for Jackpot (in memory only; 0 storage writes). */
+  private lastTellAt = new Map<number, number>();
 
   // ── Storage ───────────────────────────────────────────────────────────────
 
@@ -342,9 +355,11 @@ export class GameRoom extends Server<Env> {
     const rules = def.ruleSchema.safeParse(rawRules ?? def.presets.naija);
     if (!rules.success) return new Response("bad rules", { status: 400 });
 
-    const size = Math.min(
+    const size = normalizeRoomSize(
+      game,
+      parsed.data.players ?? (game === "jackpot" ? 4 : def.maxPlayers),
+      def.minPlayers,
       def.maxPlayers,
-      Math.max(def.minPlayers, parsed.data.players ?? def.maxPlayers),
     );
     const seats = Array.from({ length: size }, emptySeat);
     seats[0] = {
@@ -741,6 +756,7 @@ export class GameRoom extends Server<Env> {
       this.fixed &&
       (msg.t === "config" ||
         msg.t === "shuffle" ||
+        msg.t === "swap_seat" ||
         msg.t === "seat_bot" ||
         msg.t === "kick" ||
         msg.t === "start" ||
@@ -782,6 +798,25 @@ export class GameRoom extends Server<Env> {
         this.reseatConnections();
         return this.commit();
       }
+
+      case "swap_seat": {
+        if (room.phase !== "lobby") return "WRONG_PHASE";
+        const { a, b } = msg;
+        if (a === b || a >= room.seats.length || b >= room.seats.length) return "BAD_MESSAGE";
+        const seatA = room.seats[a];
+        const seatB = room.seats[b];
+        if (!seatA || !seatB) return "BAD_MESSAGE";
+        // Host may swap any two seats; any seated player may move themselves into an empty seat.
+        if (!isHost && !(a === seat && seatB.status === "empty")) return "NOT_HOST";
+        room.seats[a] = seatB;
+        room.seats[b] = seatA;
+        nameBots(room.seats);
+        this.reseatConnections();
+        return this.commit();
+      }
+
+      case "tell":
+        return this.handleTell(seat, msg.signal, msg.text);
 
       case "seat_bot": {
         if (room.phase !== "lobby") return "WRONG_PHASE";
@@ -836,6 +871,7 @@ export class GameRoom extends Server<Env> {
     if (!rules.success) return "BAD_MESSAGE";
     const size = msg.players;
     if (size < def.minPlayers || size > def.maxPlayers) return "BAD_MESSAGE";
+    if (msg.game === "jackpot" && size % 2 !== 0) return "BAD_MESSAGE";
     if (room.seats.filter((x) => x.userId).length > size) return "TOO_MANY_PLAYERS";
 
     const seats = [...room.seats];
@@ -871,6 +907,13 @@ export class GameRoom extends Server<Env> {
       if (s.status === "left" || s.status === "away") Object.assign(s, emptySeat());
       if (s.userId) s.ready = false;
       s.timeouts = 0;
+    }
+    this.lastTellAt.clear();
+    if (room.game === "jackpot" && !this.fixed && (room.rules as JackpotRules).shuffleOnRematch) {
+      const taken = room.seats.filter((x) => x.status !== "empty");
+      room.seats = [...shuffled(taken), ...room.seats.filter((x) => x.status === "empty")];
+      nameBots(room.seats);
+      this.reseatConnections();
     }
     room.phase = "lobby";
     room.state = null;
@@ -942,8 +985,13 @@ export class GameRoom extends Server<Env> {
     }
     const filled = room.seats.filter((s) => s.status !== "empty");
     if (filled.length < def.minPlayers) return "NOT_ENOUGH_PLAYERS";
-    room.seats = filled;
+    if (room.game === "jackpot" && filled.length % 2 !== 0) return "NOT_ENOUGH_PLAYERS";
+    room.seats =
+      room.game === "jackpot" && !this.fixed && (room.rules as JackpotRules).randomPairs
+        ? shuffled(filled)
+        : filled;
     nameBots(room.seats);
+    this.lastTellAt.clear();
 
     room.rngSeed = randomHex(16);
     room.rngCounter = 0;
@@ -1210,7 +1258,26 @@ export class GameRoom extends Server<Env> {
       this.send(conn, { t: "ack", id, v: room.v });
       return null;
     }
-    const action = this.def().actionSchema.safeParse(rawAction);
+    let sanitizedAction = rawAction;
+    if (
+      room.game === "jackpot" &&
+      rawAction &&
+      typeof rawAction === "object" &&
+      "type" in rawAction &&
+      (rawAction as { type?: unknown }).type === "set_huddle" &&
+      "customWord" in rawAction &&
+      typeof (rawAction as { customWord?: unknown }).customWord === "string"
+    ) {
+      const rawWord = (rawAction as { customWord: string }).customWord;
+      const cleaned = cleanChat(rawWord);
+      if (!cleaned.ok || !cleaned.text.trim()) {
+        this.send(conn, { t: "reject", id, code: "BAD_ACTION", v: room.v });
+        this.sendSnapshot(conn);
+        return null;
+      }
+      sanitizedAction = { ...rawAction, customWord: cleaned.text.trim().slice(0, 24) };
+    }
+    const action = this.def().actionSchema.safeParse(sanitizedAction);
     if (!action.success) {
       this.send(conn, { t: "reject", id, code: "BAD_ACTION", v: room.v });
       this.sendSnapshot(conn);
@@ -1232,12 +1299,83 @@ export class GameRoom extends Server<Env> {
     return null;
   }
 
+  /**
+   * Ephemeral zero-write Jackpot signal/tell handler (docs/games/jackpot.md).
+   * Applies the tell in memory and broadcasts immediately without a SQLite write.
+   * Only persists if an off-turn bot reacts with a real round-ending call (Jackpot / Suspect).
+   */
+  private async handleTell(
+    seat: SeatIndex,
+    signal: string,
+    rawText?: string,
+  ): Promise<RoomErrorCode | null> {
+    const room = this.r;
+    if (room.phase !== "playing" || room.game !== "jackpot") return null;
+    const now = Date.now();
+    if (now - (this.lastTellAt.get(seat) ?? 0) < TELL_COOLDOWN_MS) return null;
+
+    let text = rawText;
+    if (signal === "custom") {
+      if (!rawText) return null;
+      const cleaned = cleanChat(rawText);
+      if (!cleaned.ok || !cleaned.text.trim()) return null;
+      text = cleaned.text.trim().slice(0, 40);
+    }
+
+    const def = this.def();
+    const rng = seededRng(room.rngSeed, room.rngCounter);
+    const res = def.apply(
+      room.state,
+      { seat, action: { type: "signal", signal, ...(text ? { text } : {}) } },
+      { rng, rules: room.rules, now },
+    );
+    if (!res.ok) return null;
+
+    this.lastTellAt.set(seat, now);
+    room.state = res.state;
+    room.rngCounter = rng.counter();
+    for (const e of res.events) {
+      this.broadcast(JSON.stringify({ t: "event", v: room.v, e } satisfies ServerRoomMsg));
+    }
+
+    // If a bot partner (or eagle-eyed rival bot) reacts immediately, persist that real call.
+    let persisted = false;
+    if (def.botReply && !def.isOver(room.state)) {
+      for (let i = 0; i < room.seats.length; i++) {
+        const x = room.seats[i];
+        if (!x || i === seat || !botControlled(x) || def.isOver(room.state)) continue;
+        const reply = def.botReply(room.state, i, room.rules);
+        if (!reply) continue;
+        if (this.applyAction(i, reply)) {
+          persisted = true;
+          break;
+        }
+      }
+    }
+    if (persisted) {
+      await this.persist();
+      this.broadcastSnapshots();
+    }
+    return null;
+  }
+
   private finish() {
     const room = this.r;
     const def = this.def();
     if (def.aborted?.(room.state)) {
       if (room.tour) {
         // A tournament game must have a result: play it again (an absent side gets a bot soon).
+        this.lastTellAt.clear();
+        if (
+          room.game === "jackpot" &&
+          !this.fixed &&
+          (room.rules as JackpotRules).shuffleOnRematch
+        ) {
+          const taken = room.seats.filter((x) => x.status !== "empty");
+          room.seats = [...shuffled(taken), ...room.seats.filter((x) => x.status === "empty")];
+          nameBots(room.seats);
+          this.reseatConnections();
+        }
         room.phase = "lobby";
         room.state = null;
         room.deadlines = { grace: {}, next: Date.now() + 2000 };

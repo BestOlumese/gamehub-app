@@ -4,6 +4,7 @@ import type { GameSlug } from "@gamehub/engine";
 import type { ChessRules } from "@gamehub/engine/chess";
 import type { DraughtsRules } from "@gamehub/engine/draughts";
 import type { FootballRules } from "@gamehub/engine/football";
+import type { JackpotRules } from "@gamehub/engine/jackpot";
 import type { LudoRules } from "@gamehub/engine/ludo";
 import type { PlotsRules } from "@gamehub/engine/plots";
 import type { RpsRules } from "@gamehub/engine/rps";
@@ -14,6 +15,7 @@ import type { WhotRules } from "@gamehub/engine/whot";
 import { ChessRulesStep } from "@/components/create-room/chess-rules-step";
 import { DraughtsRulesStep } from "@/components/create-room/draughts-rules-step";
 import { FootballRulesStep } from "@/components/create-room/football-rules-step";
+import { JackpotRulesStep } from "@/components/create-room/jackpot-rules-step";
 import { LudoRulesStep } from "@/components/create-room/ludo-rules-step";
 import { PlotsRulesStep } from "@/components/create-room/plots-rules-step";
 import { RpsRulesStep } from "@/components/create-room/rps-rules-step";
@@ -55,6 +57,8 @@ export function StageRules({
       return <RpsRulesStep rules={rules as RpsRules} onChange={onChange} />;
     case "sabi":
       return <SabiRulesStep rules={rules as SabiRules} onChange={onChange} />;
+    case "jackpot":
+      return <JackpotRulesStep rules={rules as JackpotRules} onChange={onChange} />;
     default:
       return <TttRulesStep rules={rules as TttRules} onChange={onChange} />;
   }

@@ -8,6 +8,7 @@ import { chessNaija, type ChessRules } from "@gamehub/engine/chess";
 import { draughtsNaija, type DraughtsRules } from "@gamehub/engine/draughts";
 import { plotsNaija, type PlotsRules } from "@gamehub/engine/plots";
 import { footballNaija, type FootballRules } from "@gamehub/engine/football";
+import { jackpotNaija, type JackpotRules } from "@gamehub/engine/jackpot";
 import { sabiNaija, type SabiRules } from "@gamehub/engine/sabi";
 import { dealSize, whotNaija, type WhotRules } from "@gamehub/engine/whot";
 import type { BotLevel, FirstPlayer } from "@gamehub/protocol";
@@ -27,6 +28,7 @@ import {
   GAME_NAMES,
   hasFirstPlayer,
   PLAYER_RANGE,
+  playerCountsFor,
 } from "@/lib/game-meta";
 import { RpsRulesStep } from "./rps-rules-step";
 import { LudoRulesStep } from "./ludo-rules-step";
@@ -35,6 +37,7 @@ import { ChessRulesStep } from "./chess-rules-step";
 import { DraughtsRulesStep } from "./draughts-rules-step";
 import { PlotsRulesStep } from "./plots-rules-step";
 import { FootballRulesStep } from "./football-rules-step";
+import { JackpotRulesStep } from "./jackpot-rules-step";
 import { SabiRulesStep } from "./sabi-rules-step";
 import { TttRulesStep } from "./ttt-rules-step";
 import { WhotRulesStep } from "./whot-rules-step";
@@ -49,9 +52,11 @@ export type CreatableGame =
   | "draughts"
   | "plots"
   | "football"
-  | "sabi";
+  | "sabi"
+  | "jackpot";
 const CREATABLE: readonly CreatableGame[] = [
   "whot",
+  "jackpot",
   "sabi",
   "football",
   "ludo",
@@ -132,10 +137,15 @@ export function CreateRoomSheet({ open, onClose, ...props }: Props) {
     rulesFor("football", footballNaija),
   );
   const [sabiRules, setSabiRules] = useState<SabiRules>(() => rulesFor("sabi", sabiNaija));
+  const [jackpotRules, setJackpotRules] = useState<JackpotRules>(() =>
+    rulesFor("jackpot", jackpotNaija),
+  );
   const [min, max] = PLAYER_RANGE[game];
+  const counts = playerCountsFor(game);
   const [wanted, setPlayers] = useState(initial?.players ?? Math.min(4, max));
   // Switching game keeps the count where it fits, and never below the people already here.
-  const players = Math.min(max, Math.max(min, seated, wanted));
+  const clamped = Math.min(max, Math.max(min, seated, wanted));
+  const players = counts.find((c) => c >= clamped) ?? counts.at(-1) ?? clamped;
   const [i, setI] = useState(0);
   // Two players: wait for a friend or play a bot. More: wait, optionally topping up with bots at start.
   const [seat, setSeat] = useState<"friend" | "bot">("friend");
@@ -175,8 +185,9 @@ export function CreateRoomSheet({ open, onClose, ...props }: Props) {
                     ? footballRules
                     : game === "sabi"
                       ? sabiRules
-                      : tttRules;
-  const counts = Array.from({ length: max - min + 1 }, (_, k) => min + k);
+                      : game === "jackpot"
+                        ? jackpotRules
+                        : tttRules;
   const duel = players === 2;
   // In a 2-player room that already has both people, there's no other seat to fill.
   const openSeats = players - seated;
@@ -313,15 +324,17 @@ export function CreateRoomSheet({ open, onClose, ...props }: Props) {
                   ? `${players} players, ${dealSize(players, whotRules.handSize)} cards each. First to empty their hand wins.`
                   : game === "sabi"
                     ? `${players} players face off across 38 trivia niches with smart typo autocorrect, lifelines, steals and custom packs.`
-                    : game === "football"
-                      ? players === 1
-                        ? "Just you: a solo run against four bot teams, each stronger than the last."
+                    : game === "jackpot"
+                      ? `${players} players (${players / 2} pairs). Partners sit opposite each other — pick your partner in the lobby or shuffle at start.`
+                      : game === "football"
+                        ? players === 1
+                          ? "Just you: a solo run against four bot teams, each stronger than the last."
+                          : duel
+                            ? "2 managers draft at the same time, then play each other."
+                            : `${players} managers draft at the same time, then play a ${players <= 5 ? "mini league" : "knockout"} (you can change it in Rules).`
                         : duel
-                          ? "2 managers draft at the same time, then play each other."
-                          : `${players} managers draft at the same time, then play a ${players <= 5 ? "mini league" : "knockout"} (you can change it in Rules).`
-                      : duel
-                        ? "2 players: a one-on-one duel."
-                        : `${players} players: a knockout bracket. Win your match to go through.`}
+                          ? "2 players: a one-on-one duel."
+                          : `${players} players: a knockout bracket. Win your match to go through.`}
           </p>
         </div>
       ) : null}
@@ -345,6 +358,8 @@ export function CreateRoomSheet({ open, onClose, ...props }: Props) {
           <FootballRulesStep rules={footballRules} players={players} onChange={setFootballRules} />
         ) : game === "sabi" ? (
           <SabiRulesStep rules={sabiRules} onChange={setSabiRules} />
+        ) : game === "jackpot" ? (
+          <JackpotRulesStep rules={jackpotRules} onChange={setJackpotRules} />
         ) : (
           <TttRulesStep rules={tttRules} onChange={setTttRules} />
         )
@@ -423,8 +438,18 @@ export function CreateRoomSheet({ open, onClose, ...props }: Props) {
               game === "snakes" ||
               game === "plots" ||
               game === "football" ||
-              game === "sabi"
-                ? [["Players", players === 1 ? "1 (solo run)" : String(players)]]
+              game === "sabi" ||
+              game === "jackpot"
+                ? [
+                    [
+                      "Players",
+                      game === "jackpot"
+                        ? `${players} (${players / 2} pairs)`
+                        : players === 1
+                          ? "1 (solo run)"
+                          : String(players),
+                    ],
+                  ]
                 : []),
               ["Rules", describeRules(game, rules)],
               ...(players > 1 ? [[duel ? "Other seat" : "Seats", otherSeats]] : []),

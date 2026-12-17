@@ -15,6 +15,7 @@ describe("schema", () => {
       "plots",
       "football",
       "sabi",
+      "jackpot",
     ]);
   });
 

@@ -73,6 +73,7 @@ Per move we write **~1–2 rows**: 1 state upsert, plus 1 `setAlarm` only when t
 | Football 8-manager league | ~150 picks + 7 rounds × ~35 ticks (matches of a round share each tick) | **~420** | ~240 |
 | Football solo run | 19 picks + up to 4 matches × ~38 | **~170** | ~590 |
 | Sabi 4p (Hot Seat, 4 rounds + Final Wager) | ~24–35 actions + reveal advances | **~45–65** (1 Neon deck fetch at game start; 0 Neon writes mid-game) | ~1,600 |
+| Jackpot 4p (Relay / 1-2-3 / Center 4, target 7) | ~45–75 passes, calls & huddles | **~70–115** (ephemeral `tell` signals & bluffs cost **0 SQLite writes**) | ~900 |
 | Tournament 32p, 4 stages (Whot → Ludo → Chess → Football) | — | ≈ 6,500 incl. all tables | ~15 (≈ 6.5 % of the day each) |
 
 Requests: ~1 alarm per action + connects + messages/20 → roughly the same order as rows written, so requests (100k) bind at about the same point.
