@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 110">
+  <!-- Royal Obsidian back card -->
+  <g transform="translate(24 22) rotate(-14 25 36)">
+    <rect width="50" height="72" rx="7" fill="#27303F"/>
+    <rect x="4.5" y="4.5" width="41" height="63" rx="4" fill="none" stroke="#E8B021" stroke-opacity="0.65" stroke-width="1.2"/>
+    <path d="M17 42l3-11 5 5 5-5 3 11z" fill="#E8B021"/>
+  </g>
+  <!-- Ace of Spades -->
+  <g transform="translate(52 18) rotate(-2 25 36)">
+    <rect width="50" height="72" rx="7" fill="#FFFFFF" stroke="#D8DCE3" stroke-width="1.2"/>
+    <text x="7" y="15" font-size="11" font-weight="800" font-family="Arial, Helvetica, sans-serif" fill="#171614">A</text>
+    <text x="25" y="45" font-size="24" text-anchor="middle" fill="#171614">♠</text>
+  </g>
+  <!-- Mighty 2 of Hearts -->
+  <g transform="translate(76 20) rotate(10 25 36)">
+    <rect width="50" height="72" rx="7" fill="#FFFFFF" stroke="#27303F" stroke-width="1.4"/>
+    <text x="7" y="15" font-size="12" font-weight="800" font-family="Arial, Helvetica, sans-serif" fill="#C93424">2</text>
+    <text x="43" y="65" font-size="12" font-weight="800" font-family="Arial, Helvetica, sans-serif" fill="#C93424" text-anchor="end">2</text>
+    <text x="25" y="46" font-size="24" text-anchor="middle" fill="#C93424">♥</text>
+  </g>
+  <!-- Floating Master Gold Crown -->
+  <g transform="translate(58 3)">
+    <path d="M6 21L3 8l11 6 8-10 8 10 11-6-3 13z" fill="#E8B021" stroke="#9E620A" stroke-width="1.4" stroke-linejoin="round"/>
+    <rect x="6" y="21" width="32" height="4" rx="2" fill="#9E620A"/>
+  </g>
+</svg>

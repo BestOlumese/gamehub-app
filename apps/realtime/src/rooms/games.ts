@@ -5,6 +5,7 @@ import {
   ludo,
   plots,
   rps,
+  scum,
   snakes,
   tictactoe,
   whot,
@@ -28,6 +29,7 @@ const registry: Partial<Record<GameSlug, AnyGame>> = {
   draughts: draughts as unknown as AnyGame,
   plots: plots as unknown as AnyGame,
   jackpot: jackpot as unknown as AnyGame,
+  scum: scum as unknown as AnyGame,
 };
 
 export function gameFor(slug: GameSlug): AnyGame | null {

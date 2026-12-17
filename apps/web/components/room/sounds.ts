@@ -206,4 +206,27 @@ export const sfx = {
       { f: 220, dur: 0.15, type: "sawtooth", gain: 0.045, to: 150 },
       { f: 165, at: 0.14, dur: 0.22, type: "sawtooth", gain: 0.04, to: 110 },
     ]),
+  // Master & Scum table cues (zero audio files).
+  scumPlay: () => tones([{ f: 360, dur: 0.06, type: "triangle", gain: 0.13, to: 220 }]),
+  scumPass: () => tones([{ f: 240, dur: 0.06, type: "sine", gain: 0.06, to: 180 }]),
+  scumBurn: () =>
+    tones([
+      { f: 440, dur: 0.07, type: "triangle", gain: 0.12, to: 660 },
+      { f: 660, at: 0.06, dur: 0.14, type: "triangle", gain: 0.12, to: 880 },
+    ]),
+  scumBomb: () =>
+    tones([
+      { f: 160, dur: 0.09, type: "triangle", gain: 0.22, to: 75 },
+      { f: 520, at: 0.06, dur: 0.16, type: "triangle", gain: 0.13, to: 988 },
+    ]),
+  scumRevolution: () =>
+    tones([
+      { f: 880, dur: 0.1, type: "triangle", gain: 0.11, to: 440 },
+      { f: 440, at: 0.09, dur: 0.14, type: "triangle", gain: 0.12, to: 880 },
+    ]),
+  scumTax: () =>
+    tones([
+      { f: 587, dur: 0.07, type: "sine", gain: 0.09 },
+      { f: 784, at: 0.07, dur: 0.12, type: "sine", gain: 0.09 },
+    ]),
 };

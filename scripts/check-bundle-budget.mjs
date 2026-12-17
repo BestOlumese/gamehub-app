@@ -49,6 +49,7 @@ const gameMarkers = {
   "Football Draft": "Pick your formation",
   Sabi: "Send answer",
   Jackpot: "Private partner huddle",
+  "Master & Scum": "Tax exchange",
 };
 
 function gameChunks() {

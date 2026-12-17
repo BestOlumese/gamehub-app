@@ -137,6 +137,11 @@
   --g-soft: #fdf0e7;
   --g-pat: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22 width=%2240%22 height=%2240%22%3E%3Cpath d=%22M11 5l5 7-5 7-5-7zM29 21l5 7-5 7-5-7z%22/%3E%3C/svg%3E");
 }
+.tone-scum {
+  --g: #27303f;
+  --g-soft: #eef1f5;
+  --g-pat: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22 width=%2240%22 height=%2240%22%3E%3Cpath d=%22M8 18l2-8 5 4 5-6 5 6 5-4 2 8z%22/%3E%3C/svg%3E");
+}
 .tone-trophy {
   --g: #9e620a;
   --g-soft: #fdf4df;
@@ -961,6 +966,40 @@
   animation: jp-idle-blink 7.5s ease-in-out infinite;
 }
 
+/* ── Master & Scum card-slam, burn & revolution accents ── */
+@keyframes scum-play {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes scum-burn {
+  0% {
+    transform: scale(0.92);
+    box-shadow: 0 0 0 0 rgb(232 176 33 / 0.45);
+  }
+  50% {
+    transform: scale(1.03);
+    box-shadow: 0 0 0 10px rgb(232 176 33 / 0);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgb(232 176 33 / 0);
+  }
+}
+
+.scum-play {
+  animation: scum-play 200ms var(--ease-standard) both;
+}
+.scum-burn {
+  animation: scum-burn 420ms var(--ease-standard) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .jp-wink,
   .jp-blink,
@@ -971,7 +1010,9 @@
   .jp-glasses,
   .jp-fan,
   .jp-slam,
-  .jp-idle-blink {
+  .jp-idle-blink,
+  .scum-play,
+  .scum-burn {
     animation: none;
   }
 }

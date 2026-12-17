@@ -65,3 +65,23 @@ export {
   jackpotRulesSchema,
 } from "./games/jackpot";
 export type { JackpotAction, JackpotRules, JackpotState, JackpotView } from "./games/jackpot";
+export {
+  banterText,
+  SCUM_BANTER,
+  SCUM_BANTER_IDS,
+  SCUM_DECREES,
+  scum,
+  scumChaos,
+  scumDaifugo,
+  scumNaija,
+  scumQuick,
+  scumRulesSchema,
+} from "./games/scum";
+export type {
+  ScumAction,
+  ScumBanterId,
+  ScumDecree,
+  ScumRules,
+  ScumState,
+  ScumView,
+} from "./games/scum";

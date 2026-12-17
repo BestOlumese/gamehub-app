@@ -78,4 +78,11 @@ export const games: readonly GameInfo[] = [
     blurb:
       "Pairs, secret signs and sharp eyes. Collect 4 of a kind, flash your partner the tell to shout Jackpot — or catch rivals with Suspect!",
   },
+  {
+    slug: "scum",
+    name: "Master & Scum",
+    players: "3–8 players",
+    blurb:
+      "Empty your hand first to claim Master and collect card taxes from Scum. Play singles, sets, 2s burns, Revolutions and 4-of-a-kind bombs.",
+  },
 ];

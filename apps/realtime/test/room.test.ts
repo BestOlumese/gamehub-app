@@ -8,6 +8,8 @@ import {
   ludoNaija,
   plotsNaija,
   sabiNaija,
+  scumNaija,
+  scumQuick,
   snakesNaija,
   whotNaija,
   type ChessState,
@@ -15,6 +17,7 @@ import {
   type JackpotView,
   type PlotsState,
   type SabiView,
+  type ScumView,
   type TttState,
 } from "@gamehub/engine";
 import { signBody } from "@gamehub/protocol/hmac";
@@ -1682,5 +1685,88 @@ describe("jackpot", () => {
     expect(info.places?.flat().sort()).toEqual([0, 1, 2, 3]);
     expect(writes.rows + writes.alarms).toBeLessThan(260);
     void jackpotNaija;
+  }, 60_000);
+});
+
+describe("scum", () => {
+  it("hides opponent hands, broadcasts hostel banter with 0 SQLite writes, and plays a 4-player match to the end within write budget", async () => {
+    const code = await createRoom({
+      game: "scum",
+      rules: { ...scumQuick, hands: 3 },
+      players: 4,
+      botLevel: "medium",
+    });
+    const host = await connect(code, "u-host", "host");
+    host.send({ t: "hello" });
+    await host.next(snapshot);
+
+    host.send({ t: "start" });
+    await host.next((m) => m.t === "snapshot" && m.room.phase === "playing");
+
+    const watcher = await connect(code, "u-watch", "watcher");
+    watcher.send({ t: "hello" });
+    await watcher.next((m) => m.t === "snapshot" && m.you === "spectator");
+
+    const stub = env.Room.getByName(code);
+    const hv = host.last().view as ScumView;
+    const wv = watcher.last().view as ScumView;
+    expect(hv.phase).toBe("play");
+    expect(hv.myHand).toHaveLength(13);
+    expect(wv.myHand).toEqual([]);
+
+    // Verify no opponent cards appear in host or watcher views
+    const rawHands = await runInDurableObject(stub, (_i, state) => {
+      const row = state.storage.sql.exec<{ json: string }>("SELECT json FROM room").one();
+      return (JSON.parse(row.json).state as { hands: string[][] }).hands;
+    });
+    const hostJson = JSON.stringify(hv);
+    const watchJson = JSON.stringify(wv);
+    for (const card of [...rawHands[1]!, ...rawHands[2]!, ...rawHands[3]!]) {
+      expect(hostJson).not.toContain(`"${card}"`);
+      expect(watchJson).not.toContain(`"${card}"`);
+    }
+
+    // Zero-write ephemeral hostel banter
+    const banterWrites = await countWrites(stub);
+    host.send({ t: "banter", line: "bow_master" });
+    const banterEv = await watcher.next(
+      (m) => m.t === "event" && m.e.type === "banter" && m.e.line === "bow_master",
+      "hostel banter broadcast",
+    );
+    expect(banterEv.t).toBe("event");
+    expect(banterWrites.rows).toBe(0);
+    expect(banterWrites.alarms).toBe(0);
+
+    // Let bots finish the full 3-hand match and verify write budget
+    host.send({ t: "leave" });
+    await host.closed;
+    watcher.ws.close(1000);
+
+    const writes = await countWrites(stub);
+    type Live = {
+      room: {
+        phase: string;
+        v: number;
+        state: { places: number[][] | null };
+        deadlines: { bot?: number; auto?: number };
+      };
+    };
+    let info = { phase: "playing", v: 0, places: null as number[][] | null };
+    for (let i = 0; i < 1200 && info.phase === "playing"; i++) {
+      await runInDurableObject(stub, (inst) => {
+        const d = (inst as unknown as Live).room.deadlines;
+        if (d.bot !== undefined) d.bot = 0;
+        if (d.auto !== undefined) d.auto = 0;
+      });
+      await runDurableObjectAlarm(stub);
+      info = await runInDurableObject(stub, (inst) => {
+        const r = (inst as unknown as Live).room;
+        return { phase: r.phase, v: r.v, places: r.state.places };
+      });
+    }
+    expect(info.phase).toBe("ended");
+    expect(info.places?.flat().sort()).toEqual([0, 1, 2, 3]);
+    expect(writes.rows + writes.alarms).toBeLessThan(400);
+    void scumNaija;
   }, 60_000);
 });

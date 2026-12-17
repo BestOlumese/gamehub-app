@@ -11,6 +11,7 @@ import { rps } from "./games/rps";
 import { createSabiGame, sabiBlitz, sabiChain, sabiKnockout, sabiNaija } from "./games/sabi";
 import { sabiTestBank } from "./games/sabi/test-data";
 import { jackpot, jackpotKemps, jackpotNaija, jackpotQuick } from "./games/jackpot";
+import { scum, scumChaos, scumDaifugo, scumNaija } from "./games/scum";
 import { snakes } from "./games/snakes";
 import { tictactoe } from "./games/tictactoe";
 import { whot } from "./games/whot";
@@ -162,6 +163,26 @@ const games: Array<[string, Any, RuleConfigBase, number, number, number]> = [
     4,
     8,
     1500,
+  ],
+  ["scum naija", scum as unknown as Any, { ...scumNaija, hands: 3 } as RuleConfigBase, 3, 8, 2500],
+  ["scum chaos", scum as unknown as Any, { ...scumChaos, hands: 3 } as RuleConfigBase, 3, 8, 2500],
+  [
+    "scum daifugo",
+    scum as unknown as Any,
+    { ...scumDaifugo, hands: 3 } as RuleConfigBase,
+    3,
+    8,
+    2500,
+  ],
+  ["scum naija", scum as unknown as Any, { ...scumNaija, hands: 3 } as RuleConfigBase, 3, 8, 2500],
+  ["scum chaos", scum as unknown as Any, { ...scumChaos, hands: 3 } as RuleConfigBase, 3, 8, 2500],
+  [
+    "scum daifugo",
+    scum as unknown as Any,
+    { ...scumDaifugo, hands: 3 } as RuleConfigBase,
+    3,
+    8,
+    2500,
   ],
 ];
 

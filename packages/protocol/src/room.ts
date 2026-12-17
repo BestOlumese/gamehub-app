@@ -132,6 +132,11 @@ export const clientRoomMsg = z.discriminatedUnion("t", [
     signal: z.string().min(1).max(32),
     text: z.string().trim().min(1).max(40).optional(),
   }),
+  /** Ephemeral zero-write curated table banter line (Master & Scum hostel callouts). */
+  z.object({
+    t: z.literal("banter"),
+    line: z.string().min(1).max(32),
+  }),
   z.object({
     t: z.literal("seat_bot"),
     seat: z.number().int().min(0).max(7),

@@ -279,6 +279,7 @@ Best: the layouts stay; the signed-in app looked "plain and AI" (every page the 
 | Football Draft | `#23793A` | `#E3F2E6` | mowing stripes |
 | Sabi | `#1D3B64` | `#ECF2F9` | question tiles |
 | Jackpot | `#9E4B18` | `#FDF0E7` | card diamonds |
+| Master & Scum | `#27303F` | `#EEF1F5` | crowns |
 | Tournaments (`trophy`) | `#9A5F0C` | `#FCF1DD` | stars |
 
   The `pat` utility paints `--g-pat` in `--g` at 13 % (a CSS mask, so one SVG works in every colour).
@@ -325,5 +326,16 @@ Rebuilt the visual language and UX across every marketing, auth, signed-in, lobb
   - Studio oval card table (`JackpotTable`) rotating seats so your partner always sits directly opposite you at top, with pure-SVG animated portraits (`PortraitSvg`) performing micro-tells and organic idle blinks without layout shift.
   - Crisp SVG `CardView` supporting both **Whot Shapes** (+ Wild Whot 20) and **Classic 52 Cards** (+ Wild Joker), interactive Center 4 Swap pool, thumb-zone **`JACKPOT!`** (+ `2×` Double) and **`SUSPECT!`** (`SuspectSheet`) controls, and zero-write quick-tell bar.
   - Dramatic Table-Slam Reveal (`RevealOverlay`) flipping checked hands with 4-of-a-kind badges, score delta pills, and `ResultSheet` (`ResultShell` + `Smooth Operator`, `Sharpest Eyes`, `Master Bluffer` awards).
+
+### Master & Scum studio card table UI (Dec 2026)
+
+- **Colour & identity:** Royal Obsidian & Crown Gold (`#27303F` / `--g-soft: #EEF1F5` with warm gold `#E8B021` Master crowns & power-card accents).
+- **Responsive table (`apps/web/components/room/scum/`):**
+  - Top HUD with hand progress badge (`Hand N / 5`), live **Revolution (`3s HIGH`)**, **Suit Lock**, and **Master's Decree** pills, plus turn countdown clock.
+  - Opponents hierarchy rim showing social titles (`Master`, `Chief`, `Citizen`, `Vice Scum`, `Scum` — or `President` / `Naija Street` packs), golden Master crown, animated Scum `"Sweeping!"` badge on pile clears, card counts, scores, and floating zero-write hostel banter bubbles.
+  - Smart Rank-Grouped Hand (`HandTray`): auto-sorted low→high (flipping in Revolution) with stacked `×2 / ×3 / ×4` count badges, 1-tap smart set selection, `− / +` & suit fine-tuner (for Suit Lock), Power-Card Foul warning chip, and big thumb-zone `PLAY` / `PASS` buttons.
+  - Interactive Tax Exchange (`SwapStage`) displaying Scum's highest cards surrendered to Master, Master's return-card picker, and optional 2×2 Master's Decree selector.
+  - Between-hand ladder (`HandSummary`) and final `ResultSheet` (`ResultShell` + `Iron Throne`, `Clean Sweep`, `Revolutionary` awards).
+
 
 

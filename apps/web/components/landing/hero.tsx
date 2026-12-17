@@ -9,7 +9,7 @@ export function Hero() {
         <div>
           <p className="inline-flex items-center gap-2 rounded-full border border-line bg-paper px-3.5 py-1.5 text-xs font-semibold text-ink-2">
             <span className="size-2 rounded-full bg-brand" aria-hidden="true" />
-            Free forever · 11 multiplayer games · No download
+            Free forever · 12 multiplayer games · No download
           </p>
           <h1 className="mt-6 font-display text-4xl leading-[1.03] font-extrabold tracking-[-0.03em] text-ink sm:text-[60px]">
             Your games.
@@ -19,8 +19,9 @@ export function Hero() {
             <span className="text-brand">No wahala.</span>
           </h1>
           <p className="mt-5 max-w-lg text-lg leading-relaxed text-ink-2">
-            Whot, Jackpot, Ludo, Chess, Draft, Naija Plots, Football Draft and Sabi trivia — live in
-            your browser. Open a room, drop the link in your WhatsApp group, and play straight away.
+            Whot, Master &amp; Scum, Jackpot, Ludo, Chess, Draft, Naija Plots, Football Draft and
+            Sabi trivia — live in your browser. Open a room, drop the link in your WhatsApp group,
+            and play straight away.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Link href="/signup" className={buttonClasses("primary", "lg", "sm:px-7")}>
@@ -34,7 +35,7 @@ export function Hero() {
             <div className="pr-4">
               <dt className="text-xs font-semibold text-ink-2">Live tables</dt>
               <dd className="mt-0.5 font-display text-xl font-extrabold text-ink tabular-nums">
-                11 games
+                12 games
               </dd>
             </div>
             <div className="px-4">
@@ -72,6 +73,7 @@ export function Hero() {
           <div className="flex flex-wrap items-center justify-center gap-2 border-t border-line bg-surface px-5 py-3.5 text-xs font-semibold text-ink-2">
             {[
               ["Whot", "tone-whot"],
+              ["Master & Scum", "tone-scum"],
               ["Jackpot", "tone-jackpot"],
               ["Ludo", "tone-ludo"],
               ["Naija Plots", "tone-plots"],

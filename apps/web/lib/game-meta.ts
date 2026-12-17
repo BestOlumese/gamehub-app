@@ -15,6 +15,7 @@ import {
   jackpotQuick,
   type JackpotRules,
 } from "@gamehub/engine/jackpot";
+import { scumChaos, scumDaifugo, scumNaija, scumQuick, type ScumRules } from "@gamehub/engine/scum";
 import { sabiNaija, type SabiRules } from "@gamehub/engine/sabi";
 import { BOARDS, snakesNaija, type SnakesRules } from "@gamehub/engine/snakes";
 import { whotNaija, type WhotRules } from "@gamehub/engine/whot";
@@ -31,6 +32,7 @@ export const GAME_NAMES: Record<GameSlug, string> = {
   football: "Football Draft",
   sabi: "Sabi",
   jackpot: "Jackpot",
+  scum: "Master & Scum",
 };
 
 /** Seats each game allows (matches the engines' min/maxPlayers; checked in games.test.ts). */
@@ -46,6 +48,7 @@ export const PLAYER_RANGE: Record<GameSlug, readonly [number, number]> = {
   football: [1, 8],
   sabi: [2, 8],
   jackpot: [4, 8],
+  scum: [3, 8],
 };
 
 /** Valid seat counts for a game (Jackpot is pairs-only: 4, 6, or 8). */
@@ -410,6 +413,64 @@ export function describeJackpotRules(raw: JackpotRules): string {
   ].join(" · ");
 }
 
+/** Master & Scum rules that differ from Naija Standard, in plain words. */
+export function scumRuleChanges(raw: ScumRules): string[] {
+  const r = { ...scumNaija, ...raw };
+  const n = scumNaija;
+  const out: string[] = [];
+  if (r.titlePack !== n.titlePack)
+    out.push(r.titlePack === "classic" ? "President titles" : "Naija Street titles");
+  if (r.decks !== n.decks) out.push(r.decks === 1 ? "1 deck" : "2 decks");
+  if (r.jokers > 0) out.push("+2 Jokers");
+  if (r.taxLevel !== n.taxLevel)
+    out.push(
+      r.taxLevel === "off"
+        ? "No card tax"
+        : r.taxLevel === "light"
+          ? "1-card tax"
+          : "Master/Scum tax only",
+    );
+  if (r.swapMode === "auto") out.push("Auto-swap");
+  if (r.firstHandLead === "random") out.push("Random Hand 1 lead");
+  if (r.subsequentLead === "master") out.push("Master leads");
+  if (r.passMode === "soft") out.push("Soft pass");
+  if (!r.twosBurn) out.push("2s don't auto-burn");
+  if (r.revolution) out.push("Revolution");
+  if (r.fourKindBomb) out.push("4-of-a-Kind Bomb");
+  if (r.eightClear) out.push("8-Clear");
+  if (r.noPowerFinish) out.push("No power finish");
+  if (r.superTwo) out.push("Super 2");
+  if (r.equalRankRule !== "off")
+    out.push(r.equalRankRule === "skip" ? "Equal rank skips" : "Equal rank skip + 4-burn");
+  if (r.suitLock) out.push("Suit Lock");
+  if (r.mastersDecree) out.push("Master's Decree");
+  if (!r.hostelFlair) out.push("Minimal table");
+  return out;
+}
+
+export function describeScumRules(raw: ScumRules): string {
+  const r = { ...scumNaija, ...raw };
+  const s = JSON.stringify(r);
+  const preset =
+    s === JSON.stringify(scumNaija)
+      ? "Naija Standard"
+      : s === JSON.stringify(scumChaos)
+        ? "Hostel Chaos"
+        : s === JSON.stringify(scumQuick)
+          ? "Quick 3-Hand"
+          : s === JSON.stringify(scumDaifugo)
+            ? "Daifugō Pro"
+            : null;
+  const format =
+    r.matchMode === "points" ? `${r.hands} hands (points)` : `First to ${r.masterTarget} Masters`;
+  const changes = scumRuleChanges(r);
+  return [
+    format,
+    `${r.turnSeconds} s turns`,
+    ...(preset ? [preset] : changes.length ? changes.slice(0, 4) : ["Naija Standard"]),
+  ].join(" · ");
+}
+
 export function describeRules(game: GameSlug, rules: unknown): string {
   if (game === "tictactoe") return describeTttRules(rules as TttRules);
   if (game === "rps") return describeRpsRules(rules as RpsRules);
@@ -423,5 +484,6 @@ export function describeRules(game: GameSlug, rules: unknown): string {
     return describeFootballRules({ ...footballNaija, ...(rules as FootballRules) });
   if (game === "sabi") return describeSabiRules(rules as SabiRules);
   if (game === "jackpot") return describeJackpotRules(rules as JackpotRules);
+  if (game === "scum") return describeScumRules(rules as ScumRules);
   return "";
 }

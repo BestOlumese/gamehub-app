@@ -9,6 +9,7 @@ import {
   ludo,
   plots,
   rps,
+  scum,
   snakes,
   tictactoe,
   whot,
@@ -46,6 +47,7 @@ const playable = {
   football,
   sabi,
   jackpot,
+  scum,
 } as const;
 
 export type PlayableSlug = keyof typeof playable;

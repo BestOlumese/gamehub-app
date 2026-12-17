@@ -15,6 +15,7 @@ describe("gameSlugSchema", () => {
       "football",
       "sabi",
       "jackpot",
+      "scum",
     ]) {
       expect(gameSlugSchema.safeParse(slug).success).toBe(true);
     }

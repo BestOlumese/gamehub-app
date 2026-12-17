@@ -25,6 +25,7 @@ export const STAGE_GAMES: Record<
   football: { name: "Football Draft", min: 2, max: 8 },
   sabi: { name: "Sabi", min: 2, max: 8 },
   jackpot: { name: "Jackpot", min: 4, max: 8, evenOnly: true },
+  scum: { name: "Master & Scum", min: 3, max: 8 },
 };
 
 export type StageSpec = {

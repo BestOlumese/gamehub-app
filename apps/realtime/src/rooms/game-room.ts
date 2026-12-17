@@ -35,7 +35,13 @@ import { Server, type Connection, type ConnectionContext, type WSMessage } from 
 import { ChatDesk } from "../chat";
 import { gameFor, type AnyGame } from "./games";
 import { fetchSabiDeck, sabiGameWithDeck } from "./sabi";
-import type { JackpotRules, SabiRules, SabiState } from "@gamehub/engine";
+import {
+  banterText,
+  type JackpotRules,
+  type SabiRules,
+  type SabiState,
+  type ScumRules,
+} from "@gamehub/engine";
 
 /** Set by the Worker after verifying the ticket; never trusted from clients. */
 export const CLAIMS_HEADER = "x-gh-claims";
@@ -818,6 +824,9 @@ export class GameRoom extends Server<Env> {
       case "tell":
         return this.handleTell(seat, msg.signal, msg.text);
 
+      case "banter":
+        return this.handleBanter(seat, msg.line);
+
       case "seat_bot": {
         if (room.phase !== "lobby") return "WRONG_PHASE";
         if (!isHost) return "NOT_HOST";
@@ -1356,6 +1365,29 @@ export class GameRoom extends Server<Env> {
       await this.persist();
       this.broadcastSnapshots();
     }
+    return null;
+  }
+
+  /**
+   * Ephemeral zero-write Master & Scum hostel banter handler (docs/games/scum.md).
+   * Validates against curated banter IDs and broadcasts immediately with 0 SQLite writes.
+   */
+  private handleBanter(seat: SeatIndex, line: string): RoomErrorCode | null {
+    const room = this.r;
+    if (room.phase !== "playing" || room.game !== "scum") return null;
+    if ((room.rules as ScumRules).hostelFlair === false) return null;
+    const text = banterText(line);
+    if (!text) return null;
+    const now = Date.now();
+    if (now - (this.lastTellAt.get(seat) ?? 0) < 1_500) return null;
+    this.lastTellAt.set(seat, now);
+    this.broadcast(
+      JSON.stringify({
+        t: "event",
+        v: room.v,
+        e: { type: "banter", seat, line, text, at: now },
+      } satisfies ServerRoomMsg),
+    );
     return null;
   }
 

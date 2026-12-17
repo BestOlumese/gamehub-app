@@ -18,6 +18,7 @@
     "./football": "./src/games/football/client.ts",
     "./sabi": "./src/games/sabi/client.ts",
     "./jackpot": "./src/games/jackpot/client.ts",
+    "./scum": "./src/games/scum/client.ts",
     "./tournament": "./src/tournament/bracket.ts",
     "./matchmaking": "./src/matchmaking/queues.ts"
   },

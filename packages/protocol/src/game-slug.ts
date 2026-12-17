@@ -15,6 +15,7 @@ const slugs = [
   "football",
   "sabi",
   "jackpot",
+  "scum",
 ] as const satisfies readonly GameSlug[];
 type Missing = Exclude<GameSlug, (typeof slugs)[number]>;
 const _complete: [Missing] extends [never] ? true : Missing = true;
