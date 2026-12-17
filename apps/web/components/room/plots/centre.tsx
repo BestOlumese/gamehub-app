@@ -436,7 +436,7 @@ export function Centre({
       ) : null}
       {!view.auction ? (
         <div
-          className="plots-preserve flex items-center gap-3.5 rounded-2xl border border-[#d6e0d9] bg-[#edf3ef]/90 px-4 py-2 shadow-[inset_0_2px_5px_rgb(16_24_20/0.06)]"
+          className="plots-preserve pointer-events-none flex items-center gap-3.5 rounded-2xl border border-[#d6e0d9] bg-[#edf3ef]/90 px-4 py-2 shadow-[inset_0_2px_5px_rgb(16_24_20/0.06)]"
           aria-live="polite"
           aria-label={shownDice ? `Dice: ${shownDice[0]} and ${shownDice[1]}` : "Dice"}
         >
@@ -453,7 +453,7 @@ export function Centre({
           {shownDice && shownDice[0] === shownDice[1] && dice?.key ? (
             <span
               key={`dbl-${dice.key}`}
-              className="plots-pop rounded-full border border-[#d59d1e] bg-accent px-2 py-0.5 text-[max(9px,1.5cqw)] font-extrabold tracking-wider text-ink uppercase shadow-xs"
+              className="plots-pop rounded-full border border-[#d59d1e] bg-accent px-2 py-0.5 text-[max(9px,1.5cqw)] font-extrabold tracking-wider text-ink uppercase shadow-sm"
             >
               Doubles!
             </span>
@@ -461,7 +461,7 @@ export function Centre({
         </div>
       ) : null}
       {card && !view.auction ? (
-        <div key={card.key} className="plots-preserve w-full">
+        <div key={card.key} className="plots-preserve pointer-events-none w-full">
           <div className="plots-card-3d relative w-full">
             {/* Front face: crisp studio Gist / Hustle card */}
             <div
@@ -494,7 +494,7 @@ export function Centre({
           </div>
         </div>
       ) : null}
-      {body}
+      {body ? <div className="plots-centre-ui w-full">{body}</div> : null}
       <p
         className={`h-[1.3em] max-w-full truncate ${small} font-semibold text-ink-2`}
         aria-live="polite"

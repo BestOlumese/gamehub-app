@@ -207,19 +207,23 @@
 .plots-stage {
   --plots-tilt: 0deg;
   --plots-slab: 0;
-  perspective: 1150px;
+  --plots-scale: 1;
+  perspective: 1350px;
+  isolation: isolate;
 }
 
 .plots-tilt-on {
-  --plots-tilt: 10deg;
+  --plots-tilt: 9deg;
   --plots-slab: 1;
+  --plots-scale: 0.95;
 }
 
 @media (min-width: 768px) {
   .plots-tilt-auto,
   .plots-tilt-on {
-    --plots-tilt: 15deg;
+    --plots-tilt: 13deg;
     --plots-slab: 1;
+    --plots-scale: 0.91;
   }
 }
 
@@ -229,9 +233,20 @@
 
 .plots-board {
   transform-style: preserve-3d;
-  transform: rotateX(var(--plots-tilt));
-  transform-origin: center 54%;
+  transform: translateZ(calc(var(--plots-slab) * 2px)) scale(var(--plots-scale))
+    rotateX(var(--plots-tilt));
+  transform-origin: center top;
   transition: transform 340ms var(--ease-standard);
+}
+
+/* Interactive controls inside the board centre sit in a flat 2D compositing island strictly in
+   front of the tilted matte (+14px Z), so :active button transforms (scale) never Z-fight with
+   parent preserve-3d layers and lose pointerup/click events in Chromium or WebKit. */
+.plots-centre-ui {
+  position: relative;
+  transform-style: flat;
+  transform: translateZ(calc(var(--plots-slab) * 14px));
+  pointer-events: auto;
 }
 
 .plots-board-slab {
@@ -268,6 +283,9 @@
 }
 
 .plots-tile {
+  transform-style: flat;
+  transform: translateZ(calc(var(--plots-slab) * 2px));
+  pointer-events: auto;
   transition:
     transform 170ms var(--ease-standard),
     box-shadow 170ms var(--ease-standard);
@@ -276,7 +294,7 @@
 .plots-tile:hover,
 .plots-tile:focus-visible {
   z-index: 15;
-  transform: translateZ(6px);
+  transform: translateZ(calc(var(--plots-slab) * 8px + 2px));
   box-shadow:
     0 6px 14px -4px rgb(16 24 20 / 0.2),
     inset 0 0 0 1.5px var(--color-brand);
@@ -715,6 +733,7 @@
   .plots-tilt-on {
     --plots-tilt: 0deg;
     --plots-slab: 0;
+    --plots-scale: 1;
   }
 }
 

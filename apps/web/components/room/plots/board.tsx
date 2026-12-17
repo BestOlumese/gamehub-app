@@ -36,6 +36,42 @@ const ICON: Record<string, LucideIcon> = {
   Checkpoint: Siren,
 };
 
+/** Crisp short labels for phones (< 480 px board) so every plot and space stays readable on-board. */
+const SHORT_NAME: Record<string, string> = {
+  Ojo: "Ojo",
+  Challenge: "Chal.",
+  Ikorodu: "IKD",
+  Kubwa: "Kubwa",
+  Apata: "Apata",
+  Yaba: "Yaba",
+  Woji: "Woji",
+  "Trans-Ekulu": "Ekulu",
+  Surulere: "S/Lere",
+  Gwarinpa: "Gwarpa",
+  "Sabon Gari": "S.Gari",
+  Gbagada: "Gbgda",
+  Bodija: "Bodija",
+  "New GRA": "N.GRA",
+  "Magodo GRA": "Magodo",
+  "Independence Layout": "Indep.",
+  "Nassarawa GRA": "Nasra",
+  "Lekki Phase 1": "Lekki",
+  "Old GRA": "O.GRA",
+  "Wuse II": "Wuse2",
+  Maitama: "Maitma",
+  "Banana Island": "Banana",
+  "Danfo Park": "Danfo",
+  "BRT Terminal": "BRT",
+  "Rail Station": "Rail",
+  Airport: "Airpt",
+  "Power Supply": "Power",
+  "Water Board": "Water",
+  "Area Levy": "Levy",
+  "Diesel Money": "Diesel",
+  Gist: "Gist",
+  Hustle: "Hustle",
+};
+
 /** Outer corner rounding applied directly to corner tiles so the board never uses overflow-hidden. */
 const CORNER_STYLE: Record<number, { radius: string; bg: string; badge: string }> = {
   0: { radius: "rounded-br-[19px]", bg: "#EDF6F0", badge: "bg-brand-soft text-brand-strong" },
@@ -189,6 +225,7 @@ function Tile({
   const vertical = side === "left" || side === "right";
   const owned = info.owner !== null;
   const corner = CORNER_STYLE[space];
+  const short = SHORT_NAME[sp.name] ?? sp.name;
   const label = `${describeSpace(sp)}${owned ? `, owned` : ""}${info.houses === 5 ? ", hotel" : info.houses ? `, ${info.houses} houses` : ""}${info.mortgaged ? ", mortgaged" : ""}`;
 
   return (
@@ -213,7 +250,7 @@ function Tile({
         <>
           {/* Inlaid enamel group colour band with subtle sheen and 2.5D miniature buildings */}
           <span
-            className={`relative shrink-0 ${vertical ? "h-full w-[27%]" : "h-[27%] w-full"}`}
+            className={`relative shrink-0 ${vertical ? "h-full w-[24%] @min-[480px]:w-[27%]" : "h-[24%] w-full @min-[480px]:h-[27%]"}`}
             style={{
               background: GROUP_COLOUR[sp.group],
               boxShadow:
@@ -224,19 +261,22 @@ function Tile({
           </span>
           {owned ? (
             <span
-              className={`shrink-0 ${vertical ? "h-full w-[6.5%]" : "h-[6.5%] w-full"}`}
+              className={`shrink-0 ${vertical ? "h-full w-[6%]" : "h-[6%] w-full"}`}
               style={{ background: seatColour(info.owner as number) }}
               aria-hidden="true"
             />
           ) : null}
-          <span className="flex min-h-0 min-w-0 flex-1 flex-col items-center justify-center gap-[0.9cqw] px-px leading-none">
-            <span className="hidden max-w-full truncate text-[1.4cqw] font-semibold text-ink @min-[480px]:block">
+          <span className="flex min-h-0 min-w-0 flex-1 flex-col items-center justify-center gap-[1px] px-[1px] leading-none @min-[480px]:gap-[0.9cqw]">
+            <span className="max-w-full truncate text-[clamp(6px,1.72cqw,7.6px)] font-extrabold tracking-[-0.03em] text-ink @min-[480px]:hidden">
+              {short}
+            </span>
+            <span className="hidden max-w-full truncate text-[1.32cqw] font-bold tracking-[-0.02em] text-ink @min-[480px]:block">
               {sp.name}
             </span>
-            <span className="rounded-[3px] bg-[#16211c]/88 px-[max(3px,0.55cqw)] py-[0.18cqw] text-[max(6.5px,1.42cqw)] font-bold tracking-[0.06em] text-white">
+            <span className="rounded-[2px] bg-[#16211c]/88 px-[2px] py-[0.5px] text-[clamp(5px,1.2cqw,6.4px)] font-bold tracking-[0.04em] text-white @min-[480px]:rounded-[3px] @min-[480px]:px-[0.55cqw] @min-[480px]:py-[0.18cqw] @min-[480px]:text-[1.4cqw] @min-[480px]:tracking-[0.06em]">
               {sp.city}
             </span>
-            <span className="text-[max(6.5px,1.42cqw)] font-semibold text-ink-2 tabular-nums">
+            <span className="text-[clamp(5.6px,1.45cqw,7px)] font-semibold text-ink-2 tabular-nums @min-[480px]:text-[1.42cqw]">
               {naira(sp.price).replace("₦", "")}
             </span>
           </span>
@@ -259,28 +299,46 @@ function Tile({
           </span>
         </span>
       ) : (
-        <span className="flex min-h-0 flex-1 flex-col items-center justify-center gap-[0.55cqw] px-px leading-none">
+        <span className="flex min-h-0 min-w-0 flex-1 flex-col items-center justify-center gap-[1px] px-[1px] leading-none @min-[480px]:gap-[0.55cqw]">
           {Icon ? (
             <span
-              className={`flex items-center justify-center ${corner ? `rounded-full p-[0.7cqw] shadow-xs ${corner.badge}` : ""}`}
+              className={`flex items-center justify-center ${corner ? `rounded-full p-[0.7cqw] shadow-sm ${corner.badge}` : ""}`}
             >
               <Icon
                 aria-hidden="true"
-                className={side === "corner" ? "size-[3.4cqw]" : "size-[2.7cqw]"}
+                className={
+                  side === "corner" ? "size-[3.4cqw]" : "size-[2.25cqw] @min-[480px]:size-[2.7cqw]"
+                }
                 style={{ color: owned ? seatColour(info.owner as number) : undefined }}
               />
             </span>
           ) : sp.kind === "tax" ? (
-            <Landmark aria-hidden="true" className="size-[2.7cqw] text-ink-2" />
+            <Landmark
+              aria-hidden="true"
+              className="size-[2.25cqw] text-ink-2 @min-[480px]:size-[2.7cqw]"
+            />
           ) : null}
-          <span
-            className={`max-w-full truncate font-semibold ${side === "corner" ? "text-[max(7px,1.5cqw)] font-bold text-ink" : "hidden text-[1.32cqw] text-ink @min-[480px]:block"}`}
-          >
-            {sp.name}
-          </span>
+          {side === "corner" ? (
+            <span className="max-w-full truncate text-[max(7px,1.5cqw)] font-bold text-ink">
+              {sp.name}
+            </span>
+          ) : (
+            <>
+              <span className="max-w-full truncate text-[clamp(5.8px,1.65cqw,7.5px)] font-bold tracking-[-0.03em] text-ink @min-[480px]:hidden">
+                {short}
+              </span>
+              <span className="hidden max-w-full truncate text-[1.35cqw] font-semibold text-ink @min-[480px]:block">
+                {sp.name}
+              </span>
+            </>
+          )}
           {sp.kind === "tax" ? (
-            <span className="text-[max(6.5px,1.42cqw)] font-semibold text-ink-2 tabular-nums">
+            <span className="text-[clamp(5.4px,1.4cqw,6.8px)] font-semibold text-ink-2 tabular-nums @min-[480px]:text-[1.42cqw]">
               {naira(sp.amount).replace("₦", "")}
+            </span>
+          ) : sp.kind === "transport" || sp.kind === "utility" ? (
+            <span className="text-[clamp(5.2px,1.35cqw,6.6px)] font-semibold text-ink-2 tabular-nums @min-[480px]:text-[1.35cqw]">
+              {naira(sp.price).replace("₦", "")}
             </span>
           ) : null}
         </span>
@@ -399,7 +457,7 @@ export function PlotsBoard({
     <div
       className={`plots-stage @container relative aspect-square w-full select-none ${stageTiltClass} ${thumpClass}`}
     >
-      <div className="plots-board relative size-full rounded-[20px]">
+      <div className="plots-board pointer-events-none relative size-full rounded-[20px]">
         {/* Grounded ambient shadow beneath the 2.5D tabletop slab */}
         <span aria-hidden="true" className="plots-board-shadow" />
         {/* Physical 3D bottom slab edge visible in 2.5D tilt */}
@@ -407,7 +465,7 @@ export function PlotsBoard({
 
         {/* Main 11×11 board grid — deliberately NO overflow-hidden so 3D dice, standees & cards never clip */}
         <div
-          className="plots-preserve grid size-full rounded-[20px] border border-[#c3d1c8] bg-[#e5ede7] shadow-[inset_0_1px_0_rgb(255_255_255/0.85)]"
+          className="plots-preserve pointer-events-none grid size-full rounded-[20px] border border-[#c3d1c8] bg-[#e5ede7] shadow-[inset_0_1px_0_rgb(255_255_255/0.85)]"
           style={{ gridTemplateColumns: TRACKS, gridTemplateRows: TRACKS }}
         >
           {SPACES.map((_, i) => (
@@ -423,7 +481,7 @@ export function PlotsBoard({
           ))}
           {/* Refined sage-Ankara framed studio centre matte (preserve-3d, no overflow-hidden) */}
           <div
-            className="plots-preserve relative p-[2.1cqw]"
+            className="plots-preserve pointer-events-none relative p-[2.1cqw]"
             style={{ gridRow: "2 / 11", gridColumn: "2 / 11" }}
           >
             <div
@@ -431,7 +489,7 @@ export function PlotsBoard({
               className="bg-ankara pointer-events-none absolute inset-0 rounded-[1.2cqw] bg-[#dfe9e2] opacity-55"
               style={{ backgroundSize: "3.6cqw 3.6cqw" }}
             />
-            <div className="plots-preserve relative flex size-full min-h-0 flex-col items-center justify-center gap-[1.35cqw] rounded-[1.6cqw] border border-[#d0dcd4] bg-[#F7FAF8] p-[2.2cqw] text-center shadow-[inset_0_2px_8px_rgb(16_24_20/0.06)]">
+            <div className="plots-preserve pointer-events-none relative flex size-full min-h-0 flex-col items-center justify-center gap-[1.35cqw] rounded-[1.6cqw] border border-[#d0dcd4] bg-[#F7FAF8] p-[2.2cqw] text-center shadow-[inset_0_2px_8px_rgb(16_24_20/0.06)]">
               {children}
             </div>
           </div>
