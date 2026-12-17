@@ -14,6 +14,7 @@ export type Tone =
   | "sabi"
   | "jackpot"
   | "scum"
+  | "bingo"
   | "trophy";
 
 /**

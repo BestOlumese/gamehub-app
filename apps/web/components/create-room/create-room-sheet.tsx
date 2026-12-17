@@ -10,6 +10,7 @@ import { plotsNaija, type PlotsRules } from "@gamehub/engine/plots";
 import { footballNaija, type FootballRules } from "@gamehub/engine/football";
 import { jackpotNaija, type JackpotRules } from "@gamehub/engine/jackpot";
 import { scumNaija, type ScumRules } from "@gamehub/engine/scum";
+import { bingoNaija, type BingoRules } from "@gamehub/engine/bingo";
 import { sabiNaija, type SabiRules } from "@gamehub/engine/sabi";
 import { dealSize, whotNaija, type WhotRules } from "@gamehub/engine/whot";
 import type { BotLevel, FirstPlayer } from "@gamehub/protocol";
@@ -41,6 +42,7 @@ import { FootballRulesStep } from "./football-rules-step";
 import { JackpotRulesStep } from "./jackpot-rules-step";
 import { SabiRulesStep } from "./sabi-rules-step";
 import { ScumRulesStep } from "./scum-rules-step";
+import { BingoRulesStep } from "./bingo-rules-step";
 import { TttRulesStep } from "./ttt-rules-step";
 import { WhotRulesStep } from "./whot-rules-step";
 
@@ -56,9 +58,11 @@ export type CreatableGame =
   | "football"
   | "sabi"
   | "jackpot"
-  | "scum";
+  | "scum"
+  | "bingo";
 const CREATABLE: readonly CreatableGame[] = [
   "whot",
+  "bingo",
   "scum",
   "jackpot",
   "sabi",
@@ -145,6 +149,7 @@ export function CreateRoomSheet({ open, onClose, ...props }: Props) {
     rulesFor("jackpot", jackpotNaija),
   );
   const [scumRules, setScumRules] = useState<ScumRules>(() => rulesFor("scum", scumNaija));
+  const [bingoRules, setBingoRules] = useState<BingoRules>(() => rulesFor("bingo", bingoNaija));
   const [min, max] = PLAYER_RANGE[game];
   const counts = playerCountsFor(game);
   const [wanted, setPlayers] = useState(initial?.players ?? Math.min(4, max));
@@ -194,7 +199,9 @@ export function CreateRoomSheet({ open, onClose, ...props }: Props) {
                         ? jackpotRules
                         : game === "scum"
                           ? scumRules
-                          : tttRules;
+                          : game === "bingo"
+                            ? bingoRules
+                            : tttRules;
   const duel = players === 2;
   // In a 2-player room that already has both people, there's no other seat to fill.
   const openSeats = players - seated;
@@ -335,15 +342,17 @@ export function CreateRoomSheet({ open, onClose, ...props }: Props) {
                       ? `${players} players (${players / 2} pairs). Partners sit opposite each other — pick your partner in the lobby or shuffle at start.`
                       : game === "scum"
                         ? `${players} players race to shed their cards (${players >= 6 && scumRules.decks === "auto" ? "2 decks" : scumRules.decks === 2 ? "2 decks" : "1 deck"}). First out becomes Master; last becomes Scum.`
-                        : game === "football"
-                          ? players === 1
-                            ? "Just you: a solo run against four bot teams, each stronger than the last."
+                        : game === "bingo"
+                          ? `${players} players arrange hidden ${bingoRules.gridSize}×${bingoRules.gridSize} paper sheets and take turns calling numbers. First to finish ${bingoRules.targetLines === "full_house" ? "every square" : `${bingoRules.targetLines} lines`} shouts BINGO!`
+                          : game === "football"
+                            ? players === 1
+                              ? "Just you: a solo run against four bot teams, each stronger than the last."
+                              : duel
+                                ? "2 managers draft at the same time, then play each other."
+                                : `${players} managers draft at the same time, then play a ${players <= 5 ? "mini league" : "knockout"} (you can change it in Rules).`
                             : duel
-                              ? "2 managers draft at the same time, then play each other."
-                              : `${players} managers draft at the same time, then play a ${players <= 5 ? "mini league" : "knockout"} (you can change it in Rules).`
-                          : duel
-                            ? "2 players: a one-on-one duel."
-                            : `${players} players: a knockout bracket. Win your match to go through.`}
+                              ? "2 players: a one-on-one duel."
+                              : `${players} players: a knockout bracket. Win your match to go through.`}
           </p>
         </div>
       ) : null}
@@ -371,6 +380,8 @@ export function CreateRoomSheet({ open, onClose, ...props }: Props) {
           <JackpotRulesStep rules={jackpotRules} onChange={setJackpotRules} />
         ) : game === "scum" ? (
           <ScumRulesStep rules={scumRules} onChange={setScumRules} />
+        ) : game === "bingo" ? (
+          <BingoRulesStep rules={bingoRules} onChange={setBingoRules} />
         ) : (
           <TttRulesStep rules={tttRules} onChange={setTttRules} />
         )
@@ -451,7 +462,8 @@ export function CreateRoomSheet({ open, onClose, ...props }: Props) {
               game === "football" ||
               game === "sabi" ||
               game === "jackpot" ||
-              game === "scum"
+              game === "scum" ||
+              game === "bingo"
                 ? [
                     [
                       "Players",

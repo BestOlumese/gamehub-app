@@ -85,4 +85,11 @@ export const games: readonly GameInfo[] = [
     blurb:
       "Empty your hand first to claim Master and collect card taxes from Scum. Play singles, sets, 2s burns, Revolutions and 4-of-a-kind bombs.",
   },
+  {
+    slug: "bingo",
+    name: "Bingo",
+    players: "2–8 players",
+    blurb:
+      "Classic 1-to-25 paper Bingo. Arrange your hidden 5×5 sheet, take turns calling numbers, strike 5 lines to spell B-I-N-G-O and shout first.",
+  },
 ];

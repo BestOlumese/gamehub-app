@@ -85,3 +85,15 @@ export type {
   ScumState,
   ScumView,
 } from "./games/scum";
+export {
+  bingo,
+  BINGO_BANTER,
+  BINGO_BANTER_IDS,
+  bingoBanterText,
+  bingoChaos,
+  bingoMarathon,
+  bingoNaija,
+  bingoQuick,
+  bingoRulesSchema,
+} from "./games/bingo";
+export type { BingoAction, BingoBanterId, BingoRules, BingoState, BingoView } from "./games/bingo";

@@ -1,4 +1,5 @@
 import {
+  bingo,
   chess,
   draughts,
   jackpot,
@@ -30,6 +31,7 @@ const registry: Partial<Record<GameSlug, AnyGame>> = {
   plots: plots as unknown as AnyGame,
   jackpot: jackpot as unknown as AnyGame,
   scum: scum as unknown as AnyGame,
+  bingo: bingo as unknown as AnyGame,
 };
 
 export function gameFor(slug: GameSlug): AnyGame | null {

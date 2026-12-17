@@ -12,6 +12,7 @@ import { createSabiGame, sabiBlitz, sabiChain, sabiKnockout, sabiNaija } from ".
 import { sabiTestBank } from "./games/sabi/test-data";
 import { jackpot, jackpotKemps, jackpotNaija, jackpotQuick } from "./games/jackpot";
 import { scum, scumChaos, scumDaifugo, scumNaija } from "./games/scum";
+import { bingo, bingoChaos, bingoMarathon, bingoNaija, bingoQuick } from "./games/bingo";
 import { snakes } from "./games/snakes";
 import { tictactoe } from "./games/tictactoe";
 import { whot } from "./games/whot";
@@ -183,6 +184,32 @@ const games: Array<[string, Any, RuleConfigBase, number, number, number]> = [
     3,
     8,
     2500,
+  ],
+  ["bingo naija", bingo as unknown as Any, bingoNaija as RuleConfigBase, 2, 8, 600],
+  ["bingo quick", bingo as unknown as Any, bingoQuick as RuleConfigBase, 2, 8, 400],
+  [
+    "bingo chaos",
+    bingo as unknown as Any,
+    { ...bingoChaos, matchMode: "single" } as RuleConfigBase,
+    2,
+    8,
+    600,
+  ],
+  [
+    "bingo marathon",
+    bingo as unknown as Any,
+    { ...bingoMarathon, matchMode: "single" } as RuleConfigBase,
+    2,
+    8,
+    800,
+  ],
+  [
+    "bingo random caller",
+    bingo as unknown as Any,
+    { ...bingoNaija, callMode: "random_caller", prepMode: "instant" } as RuleConfigBase,
+    2,
+    8,
+    500,
   ],
 ];
 

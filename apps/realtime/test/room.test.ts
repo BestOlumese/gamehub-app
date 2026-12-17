@@ -1,5 +1,8 @@
 import {
+  bingoNaija,
+  bingoQuick,
   footballNaija,
+  type BingoView,
   type FootballView,
   chessNaija,
   draughtsNaija,
@@ -1768,5 +1771,110 @@ describe("scum", () => {
     expect(info.places?.flat().sort()).toEqual([0, 1, 2, 3]);
     expect(writes.rows + writes.alarms).toBeLessThan(400);
     void scumNaija;
+  }, 60_000);
+});
+
+describe("bingo", () => {
+  it("hides opponent grids during prep and play, broadcasts schoolyard banter with 0 writes, and finishes cleanly within write budget", async () => {
+    const code = await createRoom({
+      game: "bingo",
+      rules: bingoNaija,
+      players: 4,
+      botLevel: "medium",
+    });
+    const host = await connect(code, "u-host", "host");
+    host.send({ t: "hello" });
+    await host.next(snapshot);
+
+    host.send({ t: "start" });
+    await host.next((m) => m.t === "snapshot" && m.room.phase === "playing");
+
+    const watcher = await connect(code, "u-watch", "watcher");
+    watcher.send({ t: "hello" });
+    await watcher.next((m) => m.t === "snapshot" && m.you === "spectator");
+
+    const stub = env.Room.getByName(code);
+    const hv = host.last().view as BingoView;
+    const wv = watcher.last().view as BingoView;
+    expect(hv.phase).toBe("prep");
+    expect(hv.myBoard).toHaveLength(25);
+    expect(wv.myBoard).toBeNull();
+
+    // Verify no opponent boards appear in host or watcher views
+    const rawBoards = await runInDurableObject(stub, (_i, state) => {
+      const row = state.storage.sql.exec<{ json: string }>("SELECT json FROM room").one();
+      return (JSON.parse(row.json).state as { boards: number[][] }).boards;
+    });
+    const hostJson = JSON.stringify(hv);
+    const watchJson = JSON.stringify(wv);
+    for (const board of [rawBoards[1], rawBoards[2], rawBoards[3]]) {
+      expect(hostJson).not.toContain(JSON.stringify(board));
+      expect(watchJson).not.toContain(JSON.stringify(board));
+    }
+
+    // Zero-write ephemeral schoolyard banter
+    const banterWrites = await countWrites(stub);
+    host.send({ t: "banter", line: "on_bing" });
+    const banterEv = await watcher.next(
+      (m) => m.t === "event" && m.e.type === "banter" && m.e.line === "on_bing",
+      "bingo banter broadcast",
+    );
+    expect(banterEv.t).toBe("event");
+    expect(banterWrites.rows).toBe(0);
+    expect(banterWrites.alarms).toBe(0);
+
+    // Host locks a custom board and lets bots finish the game
+    const customBoard = Array.from({ length: 25 }, (_, i) => 25 - i);
+    act(host, { type: "submit_board", board: customBoard });
+    await until(
+      host,
+      () => (host.last().view as BingoView).players[0]?.ready === true,
+      "host ready",
+    );
+
+    host.send({ t: "leave" });
+    await host.closed;
+    watcher.ws.close(1000);
+
+    const writes = await countWrites(stub);
+    type Live = {
+      room: {
+        phase: string;
+        v: number;
+        state: {
+          matchWinners: number[];
+          lastRound: { sheets: Array<{ board: number[] }> } | null;
+        };
+        deadlines: { bot?: number; auto?: number };
+      };
+    };
+    let info = {
+      phase: "playing",
+      v: 0,
+      winners: [] as number[],
+      sheets: 0,
+    };
+    for (let i = 0; i < 400 && info.phase === "playing"; i++) {
+      await runInDurableObject(stub, (inst) => {
+        const d = (inst as unknown as Live).room.deadlines;
+        if (d.bot !== undefined) d.bot = 0;
+        if (d.auto !== undefined) d.auto = 0;
+      });
+      await runDurableObjectAlarm(stub);
+      info = await runInDurableObject(stub, (inst) => {
+        const r = (inst as unknown as Live).room;
+        return {
+          phase: r.phase,
+          v: r.v,
+          winners: r.state.matchWinners,
+          sheets: r.state.lastRound?.sheets.length ?? 0,
+        };
+      });
+    }
+    expect(info.phase).toBe("ended");
+    expect(info.winners.length).toBeGreaterThanOrEqual(1);
+    expect(info.sheets).toBe(4);
+    expect(writes.rows + writes.alarms).toBeLessThan(120);
+    void bingoQuick;
   }, 60_000);
 });

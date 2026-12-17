@@ -7,6 +7,7 @@ export const POOLS: ReadonlyArray<{ game: GameSlug; variants: readonly string[] 
   { game: "sabi", variants: ["all", "naija"] },
   { game: "jackpot", variants: ["standard"] },
   { game: "scum", variants: ["standard"] },
+  { game: "bingo", variants: ["standard"] },
   { game: "chess", variants: ["blitz", "bullet", "rapid"] },
   { game: "whot", variants: ["standard"] },
   { game: "ludo", variants: ["standard"] },

@@ -12,7 +12,8 @@ export type ArtName =
   | "game-football"
   | "game-sabi"
   | "game-jackpot"
-  | "game-scum";
+  | "game-scum"
+  | "game-bingo";
 
 const SIZES: Record<ArtName, [number, number]> = {
   "hero-table": [520, 420],
@@ -29,6 +30,7 @@ const SIZES: Record<ArtName, [number, number]> = {
   "game-sabi": [160, 110],
   "game-jackpot": [160, 110],
   "game-scum": [160, 110],
+  "game-bingo": [160, 110],
 };
 
 /** Decorative SVG from public/art. Plain <img>: static vector art needs no optimizer or client JS. */

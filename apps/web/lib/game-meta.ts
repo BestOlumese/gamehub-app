@@ -16,6 +16,13 @@ import {
   type JackpotRules,
 } from "@gamehub/engine/jackpot";
 import { scumChaos, scumDaifugo, scumNaija, scumQuick, type ScumRules } from "@gamehub/engine/scum";
+import {
+  bingoChaos,
+  bingoMarathon,
+  bingoNaija,
+  bingoQuick,
+  type BingoRules,
+} from "@gamehub/engine/bingo";
 import { sabiNaija, type SabiRules } from "@gamehub/engine/sabi";
 import { BOARDS, snakesNaija, type SnakesRules } from "@gamehub/engine/snakes";
 import { whotNaija, type WhotRules } from "@gamehub/engine/whot";
@@ -33,6 +40,7 @@ export const GAME_NAMES: Record<GameSlug, string> = {
   sabi: "Sabi",
   jackpot: "Jackpot",
   scum: "Master & Scum",
+  bingo: "Bingo",
 };
 
 /** Seats each game allows (matches the engines' min/maxPlayers; checked in games.test.ts). */
@@ -49,6 +57,7 @@ export const PLAYER_RANGE: Record<GameSlug, readonly [number, number]> = {
   sabi: [2, 8],
   jackpot: [4, 8],
   scum: [3, 8],
+  bingo: [2, 8],
 };
 
 /** Valid seat counts for a game (Jackpot is pairs-only: 4, 6, or 8). */
@@ -471,6 +480,62 @@ export function describeScumRules(raw: ScumRules): string {
   ].join(" · ");
 }
 
+/** Bingo rules that differ from Naija Standard, in plain words. */
+export function bingoRuleChanges(raw: BingoRules): string[] {
+  const r = { ...bingoNaija, ...raw };
+  const n = bingoNaija;
+  const out: string[] = [];
+  if (r.freeCenter && r.gridSize % 2 === 1) out.push("Free center ★");
+  if (r.diagonalRequired) out.push("Diagonal required");
+  if (r.prepMode === "instant") out.push("Instant auto-deal");
+  else if (r.prepMode === "blank") out.push("Blank sheet prep");
+  if (r.callMode === "random_caller") out.push(`Random caller (${r.callerSeconds} s)`);
+  if (r.shoutMode === "auto") out.push("Instant auto-win");
+  else if (r.shoutMode === "reflex") out.push("Reflex shout race");
+  if (r.tieBreaker === "lines_shared") out.push("Shared ties");
+  else if (r.tieBreaker === "sudden_death") out.push("Sudden-death ties");
+  else if (r.tieBreaker === "shout_race") out.push("First-shout ties");
+  if (r.visibility === "blind") out.push("Blind sheets");
+  if (r.doubleStrikeBonus) out.push("Double strike = call again");
+  if (r.reverseOnDouble) out.push("Reverse on double");
+  if (r.matchMode !== n.matchMode) {
+    out.push(
+      r.matchMode === "bo3"
+        ? "Best of 3"
+        : r.matchMode === "first_to_3"
+          ? "First to 3"
+          : "5-win B-I-N-G-O series",
+    );
+  }
+  if (!r.banter) out.push("No banter");
+  return out;
+}
+
+export function describeBingoRules(raw: BingoRules): string {
+  const r = { ...bingoNaija, ...raw };
+  const s = JSON.stringify(r);
+  const preset =
+    s === JSON.stringify(bingoNaija)
+      ? "Naija Standard"
+      : s === JSON.stringify(bingoQuick)
+        ? "Quick 4×4 Blitz"
+        : s === JSON.stringify(bingoChaos)
+          ? "Classroom Chaos"
+          : s === JSON.stringify(bingoMarathon)
+            ? "Big Book 6×6"
+            : null;
+  const goal = r.targetLines === "full_house" ? "Full House" : `${r.targetLines} lines`;
+  const clock =
+    r.callMode === "random_caller" ? `${r.callerSeconds} s bell` : `${r.turnSeconds} s calls`;
+  const changes = bingoRuleChanges(r);
+  return [
+    `${r.gridSize}×${r.gridSize}`,
+    goal,
+    clock,
+    ...(preset ? [preset] : changes.length ? changes.slice(0, 4) : ["Naija Standard"]),
+  ].join(" · ");
+}
+
 export function describeRules(game: GameSlug, rules: unknown): string {
   if (game === "tictactoe") return describeTttRules(rules as TttRules);
   if (game === "rps") return describeRpsRules(rules as RpsRules);
@@ -485,5 +550,6 @@ export function describeRules(game: GameSlug, rules: unknown): string {
   if (game === "sabi") return describeSabiRules(rules as SabiRules);
   if (game === "jackpot") return describeJackpotRules(rules as JackpotRules);
   if (game === "scum") return describeScumRules(rules as ScumRules);
+  if (game === "bingo") return describeBingoRules(rules as BingoRules);
   return "";
 }

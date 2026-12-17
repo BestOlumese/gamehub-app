@@ -50,6 +50,7 @@ const gameMarkers = {
   Sabi: "Send answer",
   Jackpot: "Private partner huddle",
   "Master & Scum": "Tax exchange",
+  Bingo: "Lock sheet — Ready!",
 };
 
 function gameChunks() {

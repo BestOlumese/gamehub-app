@@ -9,6 +9,7 @@ import { plotsNaija } from "@gamehub/engine/plots";
 import { rpsNaija } from "@gamehub/engine/rps";
 import { sabiNaija } from "@gamehub/engine/sabi";
 import { scumNaija } from "@gamehub/engine/scum";
+import { bingoNaija } from "@gamehub/engine/bingo";
 import { snakesNaija } from "@gamehub/engine/snakes";
 import { tttNaija } from "@gamehub/engine/tictactoe";
 import {
@@ -30,6 +31,7 @@ export const STAGE_ORDER: readonly GameSlug[] = [
   "sabi",
   "jackpot",
   "scum",
+  "bingo",
   "whot",
   "ludo",
   "snakes",
@@ -54,6 +56,7 @@ export const PRESETS: Record<GameSlug, unknown> = {
   sabi: sabiNaija,
   jackpot: jackpotNaija,
   scum: scumNaija,
+  bingo: bingoNaija,
 };
 
 /** A sensible new stage for `game` with `n` players left (the host adjusts it in the sheet). */
@@ -109,6 +112,7 @@ const TABLE_ROWS: Record<GameSlug, number> = {
   sabi: 55,
   jackpot: 95,
   scum: 110,
+  bingo: 45,
 };
 
 /** How much of a day's free capacity (100k rows) this plan would use, in percent. */

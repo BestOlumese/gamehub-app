@@ -14,4 +14,5 @@ export const gameSlug = pgEnum("game_slug", [
   "sabi",
   "jackpot",
   "scum",
+  "bingo",
 ]);

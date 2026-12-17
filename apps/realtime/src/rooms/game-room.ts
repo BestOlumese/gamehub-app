@@ -37,6 +37,8 @@ import { gameFor, type AnyGame } from "./games";
 import { fetchSabiDeck, sabiGameWithDeck } from "./sabi";
 import {
   banterText,
+  bingoBanterText,
+  type BingoRules,
   type JackpotRules,
   type SabiRules,
   type SabiState,
@@ -1374,9 +1376,17 @@ export class GameRoom extends Server<Env> {
    */
   private handleBanter(seat: SeatIndex, line: string): RoomErrorCode | null {
     const room = this.r;
-    if (room.phase !== "playing" || room.game !== "scum") return null;
-    if ((room.rules as ScumRules).hostelFlair === false) return null;
-    const text = banterText(line);
+    if (room.phase !== "playing") return null;
+    let text: string | null = null;
+    if (room.game === "scum") {
+      if ((room.rules as ScumRules).hostelFlair === false) return null;
+      text = banterText(line);
+    } else if (room.game === "bingo") {
+      if ((room.rules as BingoRules).banter === false) return null;
+      text = bingoBanterText(line);
+    } else {
+      return null;
+    }
     if (!text) return null;
     const now = Date.now();
     if (now - (this.lastTellAt.get(seat) ?? 0) < 1_500) return null;

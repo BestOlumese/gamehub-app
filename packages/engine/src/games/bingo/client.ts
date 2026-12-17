@@ -1,0 +1,48 @@
+// Browser-safe Bingo exports (zero zod).
+export {
+  allLines,
+  evaluateBoard,
+  isValidBoard,
+  qualifiesForBingo,
+  uncalledNumbers,
+  type BoardEvaluation,
+} from "./board";
+export {
+  BINGO_BANTER,
+  bingoBanterText,
+  bingoChaos,
+  bingoMarathon,
+  bingoNaija,
+  bingoQuick,
+  centerIndexFor,
+  effectiveTargetLines,
+  hasFreeCenter,
+  headerLettersFor,
+  MATCH_SERIES_LETTERS,
+  maxLinesFor,
+  maxNumberFor,
+  winsNeededFor,
+} from "./rules";
+export { BINGO_BANTER_IDS } from "./types";
+export type {
+  BingoAction,
+  BingoBanterId,
+  BingoCallMode,
+  BingoGridSize,
+  BingoLastCall,
+  BingoLine,
+  BingoMatchMode,
+  BingoPhase,
+  BingoPrepMode,
+  BingoPublicPlayer,
+  BingoRevealedPlayer,
+  BingoRoundSummary,
+  BingoRules,
+  BingoShoutMode,
+  BingoState,
+  BingoTargetLines,
+  BingoTieBreaker,
+  BingoView,
+  BingoVisibility,
+  BingoWinReason,
+} from "./types";

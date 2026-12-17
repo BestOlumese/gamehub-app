@@ -3,6 +3,7 @@ import {
   footballRulesSchema,
   sabiNaija,
   sabiRulesSchema,
+  bingo,
   chess,
   draughts,
   jackpot,
@@ -48,6 +49,7 @@ const playable = {
   sabi,
   jackpot,
   scum,
+  bingo,
 } as const;
 
 export type PlayableSlug = keyof typeof playable;

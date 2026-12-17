@@ -337,5 +337,15 @@ Rebuilt the visual language and UX across every marketing, auth, signed-in, lobb
   - Interactive Tax Exchange (`SwapStage`) displaying Scum's highest cards surrendered to Master, Master's return-card picker, and optional 2×2 Master's Decree selector.
   - Between-hand ladder (`HandSummary`) and final `ResultSheet` (`ResultShell` + `Iron Throne`, `Clean Sweep`, `Revolutionary` awards).
 
+### Bingo exercise-book & Bic biro UI (Dec 2026)
+
+- **Colour & identity:** Biro Blue (`#1E56B5` / `--g-soft: #EDF3FC`) on warm ruled exercise-book paper (`bg-board`) with a faint vertical red margin stripe and local 4-colour Bic biro pen ink switcher (Blue, Red, Black, Green — client-only preference, 0 server writes).
+- **Responsive table (`apps/web/components/room/bingo/`):**
+  - Top HUD with turn/bell/Sudden Death indicator, round & grid summary, 4-dot pen ink picker, and countdown pill.
+  - `PaperSheet`: ruled notebook card with animated SVG biro slashes across **B-I-N-G-O** header tiles, interactive `4×4`–`7×7` grid cells with individual pen crosses, subtle 1-away dots, continuous SVG line-strike overlays across completed rows/columns/diagonals, and ink-stamp `DOUBLE STRIKE!` callouts.
+  - `PrepPanel`: zero-write local **Shuffle**, **Tap-to-Swap**, and **Clear & Write `1→N²`** controls sending a single `submit_board` action on **Lock sheet — Ready!**.
+  - Pulsing **`SHOUT BINGO!`** bar, compact last-call strip + expandable mobile / persistent desktop called-numbers grid, live opponent `B-I-N-G-O` letter-pip sidebar (or `? ? ? ? ?` in Blind mode) with zero-write schoolyard banter bubbles, `ShowPapers` end-of-round sheet auditor, and `ResultSheet` (`ResultShell` podium + `Intersection Sharp-Eye` award).
+
+
 
 

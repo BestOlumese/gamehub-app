@@ -229,4 +229,25 @@ export const sfx = {
       { f: 587, dur: 0.07, type: "sine", gain: 0.09 },
       { f: 784, at: 0.07, dur: 0.12, type: "sine", gain: 0.09 },
     ]),
+  // Paper Bingo biro-strike & schoolyard cues (zero audio files).
+  bingoCall: () => tones([{ f: 520, dur: 0.055, type: "triangle", gain: 0.09, to: 340 }]),
+  bingoReady: () => tones([{ f: 620, dur: 0.07, type: "sine", gain: 0.08, to: 780 }]),
+  bingoLine: () =>
+    tones([
+      { f: 587, dur: 0.08, type: "triangle", gain: 0.12 },
+      { f: 880, at: 0.07, dur: 0.15, type: "triangle", gain: 0.13 },
+    ]),
+  bingoDouble: () =>
+    tones([
+      { f: 587, dur: 0.07, type: "triangle", gain: 0.13 },
+      { f: 740, at: 0.06, dur: 0.08, type: "triangle", gain: 0.13 },
+      { f: 1175, at: 0.12, dur: 0.22, type: "triangle", gain: 0.15 },
+    ]),
+  bingoShout: () =>
+    tones([
+      { f: 523, dur: 0.09, type: "triangle", gain: 0.14 },
+      { f: 659, at: 0.08, dur: 0.1, type: "triangle", gain: 0.14 },
+      { f: 784, at: 0.16, dur: 0.11, type: "triangle", gain: 0.14 },
+      { f: 1047, at: 0.24, dur: 0.3, type: "triangle", gain: 0.16 },
+    ]),
 };

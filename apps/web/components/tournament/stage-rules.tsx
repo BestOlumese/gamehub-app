@@ -10,6 +10,7 @@ import type { PlotsRules } from "@gamehub/engine/plots";
 import type { RpsRules } from "@gamehub/engine/rps";
 import type { SabiRules } from "@gamehub/engine/sabi";
 import type { ScumRules } from "@gamehub/engine/scum";
+import type { BingoRules } from "@gamehub/engine/bingo";
 import type { SnakesRules } from "@gamehub/engine/snakes";
 import type { TttRules } from "@gamehub/engine/tictactoe";
 import type { WhotRules } from "@gamehub/engine/whot";
@@ -22,6 +23,7 @@ import { PlotsRulesStep } from "@/components/create-room/plots-rules-step";
 import { RpsRulesStep } from "@/components/create-room/rps-rules-step";
 import { SabiRulesStep } from "@/components/create-room/sabi-rules-step";
 import { ScumRulesStep } from "@/components/create-room/scum-rules-step";
+import { BingoRulesStep } from "@/components/create-room/bingo-rules-step";
 import { SnakesRulesStep } from "@/components/create-room/snakes-rules-step";
 import { TttRulesStep } from "@/components/create-room/ttt-rules-step";
 import { WhotRulesStep } from "@/components/create-room/whot-rules-step";
@@ -63,6 +65,8 @@ export function StageRules({
       return <JackpotRulesStep rules={rules as JackpotRules} onChange={onChange} />;
     case "scum":
       return <ScumRulesStep rules={rules as ScumRules} onChange={onChange} />;
+    case "bingo":
+      return <BingoRulesStep rules={rules as BingoRules} onChange={onChange} />;
     default:
       return <TttRulesStep rules={rules as TttRules} onChange={onChange} />;
   }
