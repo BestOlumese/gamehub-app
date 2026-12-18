@@ -1746,7 +1746,7 @@ export class GameRoom extends Server<Env> {
     const now = Date.now();
     const auto = def.autoAdvance(room.state, room.rules);
     if (auto) {
-      d.auto = now + auto.afterMs;
+      d.auto = auto.at ?? now + auto.afterMs;
       return;
     }
     const current = def.currentSeats(room.state);
@@ -1804,10 +1804,6 @@ export class GameRoom extends Server<Env> {
 
     let changed = false;
     if (room.tour || room.quick) changed = await this.tableAlarm();
-    if (room.deadlines.post !== undefined && room.deadlines.post <= Date.now()) {
-      await this.sendOutbox();
-      changed = true;
-    }
     for (let step = 0; step < MAX_ALARM_STEPS; step++) {
       const now = Date.now();
       const d = room.deadlines;
@@ -1886,6 +1882,11 @@ export class GameRoom extends Server<Env> {
         acted = true;
       }
       if (!acted) break;
+      changed = true;
+    }
+    // Deliver outbox (presence, results) AFTER game timers run so network latency never stalls a turn or phase transition.
+    if (room.deadlines.post !== undefined && room.deadlines.post <= Date.now()) {
+      await this.sendOutbox();
       changed = true;
     }
     // Woken early (see persist): nothing happened, so just re-arm; no state write.

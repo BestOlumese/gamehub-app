@@ -238,6 +238,8 @@ export interface MoleState {
   phaseEndsAt: number | null;
   /** Safety max-roam deadline so live rooms always resolve cleanly. */
   roamEndsAt: number | null;
+  /** Seats that clicked "Got it" (role_reveal) or "Ready to Vote" (meeting_discuss). */
+  readySeats: SeatIndex[];
   sabotageReadyAt: number;
   sabotage: MoleSabotage | null;
   bodies: MoleBody[];
@@ -267,6 +269,7 @@ export type MoleAction =
   | { type: "wait" }
   | { type: "clue"; kind: MoleClueKind; target?: SeatIndex; room?: string }
   | { type: "vote"; target: SeatIndex | "skip" }
+  | { type: "ready" }
   | { type: "advance" }
   | { type: "tick" };
 
@@ -321,6 +324,10 @@ export interface MoleView {
   round: number;
   simStep: number;
   phaseEndsAt: number | null;
+  /** How many players tapped ready to skip role_reveal / meeting_discuss early. */
+  readyCount: number;
+  readyTotal: number;
+  myReady: boolean;
   /** Active server sabotage (targetRoom & kind visible to all; `by` hidden until Case File). */
   sabotage: {
     kind: MoleSabotageKind;

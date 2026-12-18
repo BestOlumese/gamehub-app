@@ -34,7 +34,8 @@ describe("mole engine", () => {
       expect(moleRulesSchema.safeParse(preset).success).toBe(true);
     }
     expect(moleActionSchema.safeParse({ type: "advance" }).success).toBe(false);
-    expect(moleActionSchema.safeParse({ type: "tick" }).success).toBe(false);
+    expect(moleActionSchema.safeParse({ type: "tick" }).success).toBe(true);
+    expect(moleActionSchema.safeParse({ type: "ready" }).success).toBe(true);
     expect(moleActionSchema.safeParse({ type: "move", to: "kitchen" }).success).toBe(true);
     expect(moleActionSchema.safeParse({ type: "vote", target: "skip" }).success).toBe(true);
   });
@@ -330,5 +331,94 @@ describe("mole engine", () => {
       const v2 = mole.bots[level](s2, resSeat, rules, seededRng("vote-seed"));
       expect(v1).toEqual(v2);
     }
+  });
+
+  it("pins autoAdvance to phaseEndsAt, allows early ready skip, and closes expired timers cleanly via tick", () => {
+    const rng = seededRng("timers-sync");
+    const rules: MoleRules = { ...moleNaija, discussSeconds: 15, voteSeconds: 20 };
+    let s = mole.setup(4, { rng, rules, now: T0 });
+    expect(s.phase).toBe("role_reveal");
+    const revealEnd = s.phaseEndsAt ?? T0;
+
+    // Early tick before phaseEndsAt is rejected (no timer spoofing!)
+    const early = mole.apply(
+      s,
+      { seat: 0, action: { type: "tick" } },
+      { rng, rules, now: T0 + 1000 },
+    );
+    expect(early.ok).toBe(false);
+
+    // Human taps Ready during role_reveal → bots echo ready via botReply → enters roam immediately!
+    const r0 = mole.apply(s, { seat: 0, action: { type: "ready" } }, { rng, rules, now: T0 + 800 });
+    expect(r0.ok).toBe(true);
+    if (!r0.ok) return;
+    s = r0.state;
+    expect(mole.autoAdvance(s, rules)?.at).toBe(revealEnd); // deadline never drifted!
+    for (let bot = 1; bot < 4; bot++) {
+      const rep = mole.botReply?.(s, bot, rules);
+      expect(rep).toEqual({ type: "ready" });
+      if (!rep) return;
+      const applied = mole.apply(s, { seat: bot, action: rep }, { rng, rules, now: T0 + 800 });
+      expect(applied.ok).toBe(true);
+      if (applied.ok) s = applied.state;
+    }
+    expect(s.phase).toBe("roam");
+
+    // Start emergency meeting → drop a clue 7 s later → autoAdvance.at MUST stay pinned to discussEnd!
+    const em = mole.apply(
+      s,
+      { seat: 0, action: { type: "emergency" } },
+      { rng, rules, now: T0 + 6000 },
+    );
+    expect(em.ok).toBe(true);
+    if (!em.ok) return;
+    s = em.state;
+    const discussEnd = s.phaseEndsAt ?? T0;
+    expect(mole.autoAdvance(s, rules)?.at).toBe(discussEnd);
+
+    const clueRes = mole.apply(
+      s,
+      { seat: 0, action: { type: "clue", kind: "sus", target: 1 } },
+      { rng, rules, now: T0 + 13_000 },
+    );
+    expect(clueRes.ok).toBe(true);
+    if (!clueRes.ok) return;
+    s = clueRes.state;
+    expect(mole.autoAdvance(s, rules)?.at).toBe(discussEnd);
+    expect(mole.autoAdvance(s, rules)?.afterMs).toBe(discussEnd - (T0 + 13_000));
+
+    // Expired discuss tick immediately opens voting!
+    const openVote = mole.apply(
+      s,
+      { seat: 0, action: { type: "tick" } },
+      { rng, rules, now: discussEnd },
+    );
+    expect(openVote.ok).toBe(true);
+    if (!openVote.ok) return;
+    s = openVote.state;
+    expect(s.phase).toBe("meeting_vote");
+    const voteEnd = s.phaseEndsAt ?? discussEnd;
+
+    // Expired vote tick skips unvoted seats and enters eject_reveal immediately!
+    const closeVote = mole.apply(
+      s,
+      { seat: 0, action: { type: "tick" } },
+      { rng, rules, now: voteEnd },
+    );
+    expect(closeVote.ok).toBe(true);
+    if (!closeVote.ok) return;
+    s = closeVote.state;
+    expect(s.phase).toBe("eject_reveal");
+
+    // Expired eject_reveal tick returns cleanly to Round 2 roam!
+    const nextRoam = mole.apply(
+      s,
+      { seat: 0, action: { type: "tick" } },
+      { rng, rules, now: s.phaseEndsAt ?? voteEnd },
+    );
+    expect(nextRoam.ok).toBe(true);
+    if (!nextRoam.ok) return;
+    expect(nextRoam.state.phase).toBe("roam");
+    expect(nextRoam.state.round).toBe(2);
   });
 });

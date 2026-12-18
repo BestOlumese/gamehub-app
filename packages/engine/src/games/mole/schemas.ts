@@ -27,8 +27,9 @@ export const moleRulesSchema: z.ZodType<MoleRules> = z.object({
   roleCruise: z.boolean().default(false),
 });
 
-// Client-permitted actions only. Server-driven `advance` and `tick` are dispatched
-// exclusively by `autoAdvance` / `timeoutAction`, preventing client spoofing.
+// Client-permitted actions. `advance` stays server-only via `autoAdvance`, while `tick` is
+// strictly gated against server `ctx.now >= s.phaseEndsAt` so clients can eliminate DO alarm
+// jitter at 0s without ever rushing or spoofing timers.
 export const moleActionSchema: z.ZodType<MoleAction> = z.discriminatedUnion("type", [
   z.object({ type: z.literal("move"), to: roomIdSchema }),
   z.object({ type: z.literal("complete_task"), taskId: z.string().min(1).max(40) }),
@@ -46,6 +47,8 @@ export const moleActionSchema: z.ZodType<MoleAction> = z.discriminatedUnion("typ
   z.object({ type: z.literal("protect"), target: z.number().int().min(0).max(7) }),
   z.object({ type: z.literal("confront"), target: z.number().int().min(0).max(7) }),
   z.object({ type: z.literal("wait") }),
+  z.object({ type: z.literal("ready") }),
+  z.object({ type: z.literal("tick") }),
   z.object({
     type: z.literal("clue"),
     kind: z.enum([

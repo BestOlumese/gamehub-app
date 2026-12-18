@@ -26,6 +26,7 @@ Original **4–8 player** real-time room-to-room social deduction game (solo vs 
 - **Security CCTV:** Standing in the map's CCTV room lets alive players toggle live feeds of 3 hallway rooms (blocked during Blackout; lights up a red `CAM` badge so Moles know someone is watching).
 - **Meetings & Voting:**
   - Triggered by reporting a knocked-out body (`report`) or ringing the compound **Emergency Bell** (`emergency`, default 1 per player).
+  - **Early Ready & Zero-Jitter Timers:** Players can tap **Got it — Enter Compound** (`role_reveal`) or **Ready to Vote** (`meeting_discuss`) to advance immediately once all alive humans agree (bots echo ready via `botReply` at 0 extra writes). `autoAdvance` pins Durable Object alarms to exact `phaseEndsAt` timestamps so mid-discussion clues never reset the clock, and a server-clock-validated `tick` closes expired timers instantaneously without waiting on DO alarm jitter.
   - **Communication (`chatMode: "meeting_only"`):** Server enforces silence for alive players during roam; meeting chat opens automatically during Discussion & Voting; knocked-out players receive private **Ghost-only chat** that never reaches alive players or spectators.
   - Built-in **2-Tap Quick-Clue Builder** + automatic **bot witness/alibi clues** (`botReply`, 0 extra writes).
   - **Two-Step Confirm Voting:** Tap a suspect (or Skip Vote), then tap Confirm. Supports `confirmEjects` and `anonymousVotes`.

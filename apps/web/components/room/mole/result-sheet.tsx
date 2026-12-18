@@ -81,7 +81,7 @@ function describeTimelineEvent(
   }
 }
 
-/** End-of-match Mole podium, full role reveal, awards, and chronological Case File replay. */
+/** End-of-match Mole podium, illustrated compound artwork, full role reveal, awards, and Case File. */
 export function ResultSheet({ snap, view, avatars, onRematch }: Props) {
   const map = getMoleMap(view.mapId);
   const nameOf = (s: number) => seatName(snap.seats, s);
@@ -120,6 +120,20 @@ export function ResultSheet({ snap, view, avatars, onRematch }: Props) {
       seats={snap.seats}
     >
       <div className="mt-4 space-y-5">
+        {/* Illustrated Compound Diorama Vignette */}
+        <div className="overflow-hidden rounded-card border border-line bg-paper">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/art/mole/compound-banner.webp"
+            width={720}
+            height={405}
+            alt="Lagos Compound case file illustration"
+            className="h-32 w-full object-cover"
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+
         {/* Revealed Roster */}
         <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-paper text-sm">
           {ordered.map((p) => {
@@ -131,7 +145,7 @@ export function ResultSheet({ snap, view, avatars, onRematch }: Props) {
                 key={p.seat}
                 className={`flex items-center justify-between gap-2.5 px-3 py-2.5 ${mine ? "bg-(--g-soft)/70" : ""}`}
               >
-                <div className="flex min-w-0 items-center gap-2.5">
+                <div className="flex min-w-0 flex-1 items-center gap-2.5">
                   <MoleAvatarArt
                     avatarIndex={avatars[p.seat] ?? p.seat}
                     size={32}
@@ -225,7 +239,7 @@ export function ResultSheet({ snap, view, avatars, onRematch }: Props) {
                   <span className="mt-0.5 shrink-0 rounded bg-(--g-soft) px-1.5 py-0.5 font-mono text-[10px] font-bold text-(--g)">
                     R{ev.round}
                   </span>
-                  <span className="text-ink leading-snug">
+                  <span className="leading-snug text-ink">
                     {describeTimelineEvent(ev, nameOf, map)}
                   </span>
                 </li>

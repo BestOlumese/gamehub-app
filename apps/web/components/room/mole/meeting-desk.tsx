@@ -12,6 +12,7 @@ import type { SeatPublic } from "@gamehub/protocol";
 import { Button } from "@gamehub/ui/forms/button";
 import {
   AlertTriangle,
+  ArrowRight,
   Bell,
   Check,
   Clock,
@@ -32,14 +33,26 @@ type Props = {
   secondsLeft: number;
   onClue: (kind: MoleClueKind, target?: number, room?: string) => void;
   onVote: (target: number | "skip") => void;
+  onReady: () => void;
 };
 
 /**
- * Dramatic Meeting & Voting Desk for The Mole:
- * - Discussion countdown, Two-Step Confirm Voting, and Ejection Reveal banner
+ * Illustrated, effortless Meeting & Voting Desk for The Mole:
+ * - Emergency Bell editorial banner art + 3-step stepper (Clues → Vote → Verdict)
+ * - Early "Ready to Vote" skip button during Discussion
+ * - Two-Step Confirm Voting + illustrated Role Portrait reveal on ejection
  * - 2-Tap Quick-Clue Builder + scrollable Witness & Bot Clue feed
  */
-export function MeetingDesk({ view, seats, avatars, you, secondsLeft, onClue, onVote }: Props) {
+export function MeetingDesk({
+  view,
+  seats,
+  avatars,
+  you,
+  secondsLeft,
+  onClue,
+  onVote,
+  onReady,
+}: Props) {
   const meeting = view.meeting;
   const map = getMoleMap(view.mapId);
   const [pendingVote, setPendingVote] = useState<number | "skip" | null>(null);
@@ -69,6 +82,18 @@ export function MeetingDesk({ view, seats, avatars, you, secondsLeft, onClue, on
     ? (MOLE_CLUE_PRESETS.find((p) => p.kind === clueKind) ?? null)
     : null;
 
+  const timerText = isDiscuss
+    ? secondsLeft > 0
+      ? `Discuss · ${secondsLeft}s`
+      : "Opening vote…"
+    : isVote
+      ? secondsLeft > 0
+        ? `Vote · ${secondsLeft}s`
+        : "Tallying votes…"
+      : secondsLeft > 0
+        ? `Next round · ${secondsLeft}s`
+        : "Reopening compound…";
+
   function submitClue() {
     if (!activePreset) return;
     if (activePreset.needsTarget && clueTarget === null) return;
@@ -92,75 +117,145 @@ export function MeetingDesk({ view, seats, avatars, you, secondsLeft, onClue, on
     return out;
   }
 
+  const stepIndex = isDiscuss ? 0 : isVote ? 1 : 2;
+
   return (
     <div className="mx-auto w-full max-w-5xl space-y-4 px-3 py-4 sm:px-5">
-      {/* Meeting header strip */}
+      {/* Illustrated Meeting Header Card */}
       <section className="tile overflow-hidden border-(--g)/35">
-        <div className="flex flex-wrap items-center justify-between gap-3 bg-(--g) px-4 py-3 text-white sm:px-5">
-          <div className="flex min-w-0 items-center gap-3">
-            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white/15">
-              {meeting.kind === "report" ? (
-                <AlertTriangle size={20} aria-hidden="true" />
-              ) : (
-                <Bell size={20} aria-hidden="true" />
-              )}
-            </span>
-            <div className="min-w-0">
-              <p className="text-[11px] font-bold tracking-wider text-white/80 uppercase">
-                Round {meeting.round} ·{" "}
-                {meeting.kind === "report" ? "Body reported" : "Emergency bell"}
-              </p>
-              <h2 className="font-display text-lg leading-snug font-extrabold sm:text-xl">
-                {meeting.kind === "report"
-                  ? `${callerName} found ${bodyName ?? "a body"} in ${bodyRoomName ?? "the compound"}`
-                  : `${callerName} called an emergency meeting`}
-              </h2>
+        <div className="grid grid-cols-1 bg-(--g) text-white sm:grid-cols-[minmax(0,1fr)_220px]">
+          <div className="flex flex-col justify-between gap-3 p-4 sm:p-5">
+            <div className="flex items-start gap-3">
+              <span className="mt-0.5 grid size-10 shrink-0 place-items-center rounded-full bg-white/15">
+                {meeting.kind === "report" ? (
+                  <AlertTriangle size={20} aria-hidden="true" />
+                ) : (
+                  <Bell size={20} aria-hidden="true" />
+                )}
+              </span>
+              <div className="min-w-0">
+                <p className="text-[11px] font-bold tracking-wider text-white/80 uppercase">
+                  Round {meeting.round} ·{" "}
+                  {meeting.kind === "report" ? "Body reported" : "Emergency bell"}
+                </p>
+                <h2 className="font-display text-lg leading-snug font-extrabold sm:text-xl">
+                  {meeting.kind === "report"
+                    ? `${callerName} found ${bodyName ?? "a body"} in ${bodyRoomName ?? "the compound"}`
+                    : `${callerName} rang the compound emergency bell`}
+                </h2>
+              </div>
+            </div>
+
+            {/* Live phase timer + instant Ready to Vote skip */}
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/18 px-3.5 py-1.5 text-xs font-extrabold tabular-nums">
+                <Clock size={14} aria-hidden="true" />
+                {timerText}
+              </span>
+
+              {isDiscuss && myAlive ? (
+                <button
+                  type="button"
+                  disabled={view.myReady}
+                  onClick={onReady}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-extrabold text-(--g) shadow-xs transition-all hover:bg-(--g-soft) active:scale-95 disabled:opacity-75"
+                >
+                  {view.myReady ? (
+                    <>
+                      <Check size={14} aria-hidden="true" />
+                      Ready ({view.readyCount}/{view.readyTotal})
+                    </>
+                  ) : (
+                    <>
+                      Ready to Vote <ArrowRight size={13} aria-hidden="true" />
+                    </>
+                  )}
+                </button>
+              ) : null}
             </div>
           </div>
 
-          <div className="flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-1.5 text-sm font-extrabold tabular-nums">
-            <Clock size={15} aria-hidden="true" />
-            <span>
-              {isDiscuss
-                ? `Discuss · ${secondsLeft}s`
-                : isVote
-                  ? `Vote · ${secondsLeft}s`
-                  : `Next round · ${secondsLeft}s`}
-            </span>
+          {/* Illustrated Emergency Bell studio artwork */}
+          <div className="relative hidden overflow-hidden sm:block">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/art/mole/meeting-bell.webp"
+              width={640}
+              height={360}
+              alt=""
+              className="h-full w-full object-cover"
+              decoding="async"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-(--g) to-transparent"
+            />
           </div>
         </div>
 
-        {/* Ejection Reveal Banner */}
+        {/* Crisp 3-step meeting progress stepper */}
+        <div className="grid grid-cols-3 border-t border-line bg-surface text-center text-xs font-bold">
+          {["1. Share Clues", "2. Cast Vote", "3. Verdict"].map((label, idx) => (
+            <div
+              key={label}
+              className={`px-2 py-2 ${
+                idx === stepIndex
+                  ? "border-b-2 border-(--g) bg-(--g-soft)/55 font-extrabold text-(--g)"
+                  : idx < stepIndex
+                    ? "text-brand-strong"
+                    : "text-ink-3"
+              }`}
+            >
+              {label}
+            </div>
+          ))}
+        </div>
+
+        {/* Dramatic Illustrated Ejection Reveal Banner */}
         {isReveal ? (
-          <div className="border-t border-line bg-(--g-soft) px-4 py-4 text-center sm:px-6">
+          <div className="border-t border-line bg-(--g-soft)/65 px-4 py-4 sm:px-6">
             {meeting.ejected !== null ? (
-              <div className="flex flex-col items-center gap-2">
-                <MoleAvatarArt
-                  avatarIndex={avatars[meeting.ejected] ?? meeting.ejected}
-                  size={52}
-                />
-                <p className="font-display text-xl font-extrabold text-ink">
-                  {nameOf(meeting.ejected)} was ejected!
-                </p>
+              <div className="flex flex-col items-center gap-3 text-center sm:flex-row sm:justify-center sm:text-left">
                 {meeting.ejectedRole ? (
-                  <span
-                    className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold text-white"
-                    style={{ backgroundColor: ROLE_INFO[meeting.ejectedRole].color }}
-                  >
-                    {meeting.ejectedRole === "mole"
-                      ? "They were The Mole!"
-                      : meeting.ejectedRole === "cruise"
-                        ? "They were Cruise — Wildcard Win!"
-                        : `They were ${ROLE_INFO[meeting.ejectedRole].name}.`}
-                  </span>
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={`/art/mole/role-${meeting.ejectedRole}.webp`}
+                    width={84}
+                    height={84}
+                    alt={ROLE_INFO[meeting.ejectedRole].name}
+                    className="size-20 shrink-0 rounded-card border-2 border-white object-cover shadow-md"
+                    decoding="async"
+                  />
                 ) : (
-                  <p className="text-xs font-semibold text-ink-2">
-                    Confirm ejects is off — their role stays secret until Case File.
-                  </p>
+                  <MoleAvatarArt
+                    avatarIndex={avatars[meeting.ejected] ?? meeting.ejected}
+                    size={56}
+                  />
                 )}
+                <div className="space-y-1">
+                  <p className="font-display text-xl font-extrabold text-ink">
+                    {nameOf(meeting.ejected)} was ejected!
+                  </p>
+                  {meeting.ejectedRole ? (
+                    <span
+                      className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold text-white"
+                      style={{ backgroundColor: ROLE_INFO[meeting.ejectedRole].color }}
+                    >
+                      {meeting.ejectedRole === "mole"
+                        ? "They were The Mole!"
+                        : meeting.ejectedRole === "cruise"
+                          ? "They were Cruise — Wildcard Solo Win!"
+                          : `They were ${ROLE_INFO[meeting.ejectedRole].name}.`}
+                    </span>
+                  ) : (
+                    <p className="text-xs font-semibold text-ink-2">
+                      Confirm ejects is off — their role stays secret until Case File.
+                    </p>
+                  )}
+                </div>
               </div>
             ) : (
-              <div className="space-y-1">
+              <div className="space-y-1 text-center">
                 <p className="font-display text-lg font-extrabold text-ink">
                   {meeting.ejectReason === "tie"
                     ? "Tie vote — no one was ejected."
@@ -183,18 +278,19 @@ export function MeetingDesk({ view, seats, avatars, you, secondsLeft, onClue, on
             <div>
               <h3 className="font-display text-base font-extrabold text-ink">
                 {isDiscuss
-                  ? "Share clues before voting opens"
+                  ? "Read the witness clues & share yours"
                   : isVote
                     ? meeting.myVote !== null
-                      ? "Vote locked — waiting for the room"
+                      ? "Your vote is locked — waiting on remaining votes"
                       : myAlive
-                        ? "Tap a suspect, then tap Confirm"
-                        : "Watching the vote"
-                    : "Vote breakdown"}
+                        ? "Who is The Mole? Tap a suspect to vote"
+                        : "Watching the vote live"
+                    : "Final vote tally"}
               </h3>
               <p className="text-xs text-ink-2">
-                {view.players.filter((p) => p.alive && p.hasVoted).length} of{" "}
-                {view.players.filter((p) => p.alive).length} alive players voted
+                {isDiscuss
+                  ? "Tap Ready to Vote once everyone's clue is in."
+                  : `${view.players.filter((p) => p.alive && p.hasVoted).length} of ${view.players.filter((p) => p.alive).length} alive players voted`}
               </p>
             </div>
             {!myAlive && !isSpectator ? (
@@ -225,7 +321,7 @@ export function MeetingDesk({ view, seats, avatars, you, secondsLeft, onClue, on
                         : isMyLocked
                           ? "border-brand bg-brand-soft/60"
                           : selectable
-                            ? "hover:border-line-edge"
+                            ? "hover:border-(--g)/60"
                             : ""
                   }`}
                 >
@@ -237,7 +333,7 @@ export function MeetingDesk({ view, seats, avatars, you, secondsLeft, onClue, on
                   >
                     <MoleAvatarArt
                       avatarIndex={avatars[p.seat] ?? p.seat}
-                      size={40}
+                      size={42}
                       ghost={!p.alive}
                       className="shrink-0"
                     />
@@ -265,8 +361,10 @@ export function MeetingDesk({ view, seats, avatars, you, secondsLeft, onClue, on
                           : p.seat === meeting.caller
                             ? "Called meeting"
                             : p.hasVoted && isVote
-                              ? "Voted"
-                              : "Alive"}
+                              ? "Voted ✓"
+                              : selectable
+                                ? "Tap to vote"
+                                : "Alive"}
                       </p>
                     </div>
 
@@ -288,7 +386,7 @@ export function MeetingDesk({ view, seats, avatars, you, secondsLeft, onClue, on
                       <Button
                         size="md"
                         variant="danger"
-                        className="flex-1 min-h-9 py-1.5 text-xs"
+                        className="min-h-9 flex-1 py-1.5 text-xs"
                         onClick={() => {
                           onVote(p.seat);
                           setPendingVote(null);
@@ -343,7 +441,9 @@ export function MeetingDesk({ view, seats, avatars, you, secondsLeft, onClue, on
                 </span>
                 <div>
                   <p className="text-sm font-extrabold text-ink">Skip Vote</p>
-                  <p className="text-xs text-ink-2">No one gets ejected if Skip leads or ties.</p>
+                  <p className="text-xs text-ink-2">
+                    Not sure yet? No one is ejected if Skip leads or ties.
+                  </p>
                 </div>
               </div>
 
@@ -422,7 +522,7 @@ export function MeetingDesk({ view, seats, avatars, you, secondsLeft, onClue, on
             <div className="max-h-64 space-y-2 overflow-y-auto bg-paper/60 p-3">
               {meeting.clues.length === 0 ? (
                 <p className="py-5 text-center text-xs text-ink-2">
-                  No clues yet. Drop a Quick Clue below or discuss in meeting chat!
+                  No clues yet. Drop a Quick Clue below or open room chat to debate!
                 </p>
               ) : (
                 meeting.clues.map((c) => (
@@ -432,12 +532,12 @@ export function MeetingDesk({ view, seats, avatars, you, secondsLeft, onClue, on
                   >
                     <MoleAvatarArt
                       avatarIndex={avatars[c.by] ?? c.by}
-                      size={24}
+                      size={26}
                       className="mt-0.5 shrink-0"
                     />
                     <div className="min-w-0 flex-1">
                       <p className="font-extrabold text-ink">{nameOf(c.by)}</p>
-                      <p className="text-ink-2 leading-snug">{formatMoleClue(c, nameOf, map)}</p>
+                      <p className="leading-snug text-ink-2">{formatMoleClue(c, nameOf, map)}</p>
                     </div>
                   </div>
                 ))
@@ -473,7 +573,7 @@ export function MeetingDesk({ view, seats, avatars, you, secondsLeft, onClue, on
                             setClueRoom(null);
                           }
                         }}
-                        className={`rounded-control border px-2 py-1.5 text-left text-xs font-bold transition-colors ${
+                        className={`rounded-control border px-2.5 py-1.5 text-left text-xs font-bold transition-colors ${
                           active
                             ? "border-(--g) bg-(--g-soft) text-(--g)"
                             : "border-line bg-paper text-ink hover:border-line-edge"
@@ -558,7 +658,7 @@ export function MeetingDesk({ view, seats, avatars, you, secondsLeft, onClue, on
                 ? "Clues-only mode is on for this room — use Quick Clues above."
                 : !myAlive && !isSpectator
                   ? "Ghost chat is live in the top-bar chat button. Alive players cannot read it."
-                  : "Meeting chat is unlocked! Open the top-bar chat icon to debate freely."}
+                  : "Meeting chat is unlocked! Tap the top-bar chat icon to talk live."}
             </p>
           </div>
         </aside>

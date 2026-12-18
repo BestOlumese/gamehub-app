@@ -29,7 +29,7 @@ import type {
   MoleWinReason,
 } from "./types";
 
-const ROLE_REVEAL_MS = 3_500;
+const ROLE_REVEAL_MS = 5_000;
 const EJECT_REVEAL_MS = 4_500;
 const LIVE_MOVE_COOLDOWN_MS = 1_500;
 const SIM_STEP_MS = 10_000;
@@ -45,6 +45,7 @@ const VISUAL_WINDOW_MS = 6_000;
 function cloneState(s: MoleState): MoleState {
   return {
     ...s,
+    readySeats: [...s.readySeats],
     sabotage: s.sabotage ? { ...s.sabotage, fixedNodes: [...s.sabotage.fixedNodes] } : null,
     bodies: s.bodies.map((b) => ({ ...b })),
     footprints: s.footprints.map((f) => ({ ...f })),
@@ -155,6 +156,7 @@ function enterRoam(d: MoleState, rules: MoleRules, now: number, events: GameEven
   const map = getMoleMap(d.mapId);
   d.phase = "roam";
   d.simStep = 0;
+  d.readySeats = [];
   d.meeting = null;
   d.bodies = [];
   d.footprints = [];
@@ -194,6 +196,7 @@ function startMeeting(
   d.phase = "meeting_discuss";
   d.phaseEndsAt = now + rules.discussSeconds * 1000;
   d.roamEndsAt = null;
+  d.readySeats = [];
   d.sabotage = null;
   for (const b of d.bodies) b.reported = true;
   for (const p of d.roster) {
@@ -536,6 +539,7 @@ function finishMeetingVote(d: MoleState, now: number, events: GameEvent[]) {
 
   d.phase = "eject_reveal";
   d.phaseEndsAt = now + EJECT_REVEAL_MS;
+  d.readySeats = [];
   events.push({
     type: "eject_revealed",
     ejected: m.ejected,
@@ -650,6 +654,7 @@ export const mole: GameDefinition<MoleState, MoleAction, MoleView, MoleRules> = 
       lastNow: now,
       phaseEndsAt: now + ROLE_REVEAL_MS,
       roamEndsAt: null,
+      readySeats: [],
       sabotageReadyAt: now + rules.sabotageCooldownSeconds * 1000,
       sabotage: null,
       bodies: [],
@@ -812,6 +817,7 @@ export const mole: GameDefinition<MoleState, MoleAction, MoleView, MoleRules> = 
         if (d.phase === "meeting_discuss" && d.meeting) {
           d.phase = "meeting_vote";
           d.phaseEndsAt = now + rules.voteSeconds * 1000;
+          d.readySeats = [];
           events.push({ type: "voting_opened" });
           return ok(d, events);
         }
@@ -839,9 +845,91 @@ export const mole: GameDefinition<MoleState, MoleAction, MoleView, MoleRules> = 
         return err("NOT_ALLOWED");
       }
 
+      case "ready": {
+        if (d.phase !== "role_reveal" && d.phase !== "meeting_discuss") {
+          return err("NOT_ALLOWED");
+        }
+        if (!p || !p.alive) return err("NOT_ALLOWED");
+        if (!d.readySeats.includes(seat)) {
+          d.readySeats.push(seat);
+          events.push({ type: "ready_marked", seat });
+        }
+        const allReady = d.roster.every((r) => !r.alive || d.readySeats.includes(r.seat));
+        if (allReady) {
+          if (d.phase === "role_reveal") {
+            enterRoam(d, rules, now, events);
+          } else if (d.phase === "meeting_discuss" && d.meeting) {
+            d.phase = "meeting_vote";
+            d.phaseEndsAt = now + rules.voteSeconds * 1000;
+            d.readySeats = [];
+            events.push({ type: "voting_opened" });
+          }
+        }
+        return ok(d, events);
+      }
+
       case "tick": {
+        // Server-clock-validated phase sync: closes any expired timed phase immediately
+        // if Cloudflare DO alarm jitter hasn't fired yet (never trusts client clock!).
+        if (d.phase === "role_reveal") {
+          if (d.phaseEndsAt !== null && now >= d.phaseEndsAt) {
+            enterRoam(d, rules, now, events);
+            return ok(d, events);
+          }
+          return err("NOT_ALLOWED");
+        }
+        if (d.phase === "meeting_discuss" && d.meeting) {
+          if (d.phaseEndsAt !== null && now >= d.phaseEndsAt) {
+            d.phase = "meeting_vote";
+            d.phaseEndsAt = now + rules.voteSeconds * 1000;
+            d.readySeats = [];
+            events.push({ type: "voting_opened" });
+            return ok(d, events);
+          }
+          return err("NOT_ALLOWED");
+        }
+        if (d.phase === "meeting_vote" && d.meeting) {
+          if (d.phaseEndsAt !== null && now >= d.phaseEndsAt) {
+            for (const r of d.roster) {
+              if (r.alive && d.meeting.votes[r.seat] === undefined) {
+                d.meeting.votes[r.seat] = "skip";
+              }
+            }
+            finishMeetingVote(d, now, events);
+            return ok(d, events);
+          }
+          return err("NOT_ALLOWED");
+        }
+        if (d.phase === "eject_reveal" && d.meeting) {
+          if (d.phaseEndsAt !== null && now >= d.phaseEndsAt) {
+            const ej = d.meeting.ejected;
+            if (ej !== null && d.roster[ej]?.role === "cruise") {
+              endMatch(d, "cruise", "cruise_ejected", [ej], now, events);
+              return ok(d, events);
+            }
+            if (checkWinConditions(d, now, events)) return ok(d, events);
+            if (d.round >= MAX_ROUNDS) {
+              const prog = taskProgressOf(d.roster);
+              const resWins = prog.total > 0 && prog.done * 2 >= prog.total;
+              const team: MoleTeam = resWins ? "residents" : "moles";
+              const winners = d.roster
+                .filter((r) => (resWins ? isResidentTeam(r.role) : isMoleTeam(r.role)))
+                .map((r) => r.seat);
+              endMatch(d, team, "time_limit", winners, now, events);
+              return ok(d, events);
+            }
+            d.round++;
+            enterRoam(d, rules, now, events);
+            return ok(d, events);
+          }
+          return err("NOT_ALLOWED");
+        }
         if (d.phase !== "roam") return err("NOT_ALLOWED");
         if (checkWinConditions(d, now, events)) return ok(d, events);
+        if (d.moveMode === "simultaneous" && d.phaseEndsAt !== null && now >= d.phaseEndsAt) {
+          resolveSimultaneousStep(d, rules, now, events);
+          return ok(d, events);
+        }
         if (d.roamEndsAt !== null && now >= d.roamEndsAt) {
           const prog = taskProgressOf(d.roster);
           const resWins = prog.total > 0 && prog.done * 2 >= prog.total;
@@ -852,7 +940,7 @@ export const mole: GameDefinition<MoleState, MoleAction, MoleView, MoleRules> = 
           endMatch(d, team, "time_limit", winners, now, events);
           return ok(d, events);
         }
-        return ok(d, events);
+        return err("NOT_ALLOWED");
       }
 
       case "clue": {
@@ -959,13 +1047,31 @@ export const mole: GameDefinition<MoleState, MoleAction, MoleView, MoleRules> = 
 
   autoAdvance(s, rules) {
     if (s.phase === "role_reveal") {
-      return { seat: 0, action: { type: "advance" }, afterMs: ROLE_REVEAL_MS };
+      return {
+        seat: 0,
+        action: { type: "advance" },
+        afterMs: s.phaseEndsAt !== null ? Math.max(0, s.phaseEndsAt - s.lastNow) : ROLE_REVEAL_MS,
+        ...(s.phaseEndsAt !== null ? { at: s.phaseEndsAt } : {}),
+      };
     }
     if (s.phase === "meeting_discuss") {
-      return { seat: 0, action: { type: "advance" }, afterMs: rules.discussSeconds * 1000 };
+      return {
+        seat: 0,
+        action: { type: "advance" },
+        afterMs:
+          s.phaseEndsAt !== null
+            ? Math.max(0, s.phaseEndsAt - s.lastNow)
+            : rules.discussSeconds * 1000,
+        ...(s.phaseEndsAt !== null ? { at: s.phaseEndsAt } : {}),
+      };
     }
     if (s.phase === "eject_reveal") {
-      return { seat: 0, action: { type: "advance" }, afterMs: EJECT_REVEAL_MS };
+      return {
+        seat: 0,
+        action: { type: "advance" },
+        afterMs: s.phaseEndsAt !== null ? Math.max(0, s.phaseEndsAt - s.lastNow) : EJECT_REVEAL_MS,
+        ...(s.phaseEndsAt !== null ? { at: s.phaseEndsAt } : {}),
+      };
     }
     return null;
   },
@@ -1120,6 +1226,9 @@ export const mole: GameDefinition<MoleState, MoleAction, MoleView, MoleRules> = 
       round: s.round,
       simStep: s.simStep,
       phaseEndsAt: s.phaseEndsAt,
+      readyCount: s.readySeats.length,
+      readyTotal: s.roster.filter((r) => r.alive).length,
+      myReady: me !== null && s.readySeats.includes(me.seat),
       sabotage: s.sabotage
         ? {
             kind: s.sabotage.kind,

@@ -88,9 +88,11 @@ export interface GameDefinition<S, A, V, R extends RuleConfigBase> {
   timeoutAction(s: S, seat: SeatIndex, rules: R, rng: Rng): A;
   /**
    * A move the server makes on its own after a pause (e.g. "next round" 2.5 s
-   * after a round ends). The room applies it as `seat` once `afterMs` passes.
+   * after a round ends). The room applies it as `seat` once `afterMs` passes
+   * (or at the absolute server timestamp `at` when provided, so mid-phase
+   * actions like dropping clues never push the phase deadline back).
    */
-  autoAdvance(s: S, rules: R): { seat: SeatIndex; action: A; afterMs: number } | null;
+  autoAdvance(s: S, rules: R): { seat: SeatIndex; action: A; afterMs: number; at?: number } | null;
   /**
    * Optional pause (ms) before turn clocks start after an event, so a client-side
    * animation (e.g. the RPS reveal) doesn't eat into the next turn. Keyed by event type.

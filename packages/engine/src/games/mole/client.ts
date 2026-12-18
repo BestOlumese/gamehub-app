@@ -1,5 +1,12 @@
 // Browser-safe The Mole exports (zero zod).
-export { getMoleMap, getRoom, MOLE_MAP_IDS, MOLE_MAPS, ventTargetsFor } from "./maps";
+export {
+  getMoleMap,
+  getRoom,
+  MOLE_MAP_IDS,
+  MOLE_MAPS,
+  nextStepToward,
+  ventTargetsFor,
+} from "./maps";
 export {
   formatMoleClue,
   isMoleTeam,
