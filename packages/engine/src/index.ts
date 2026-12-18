@@ -97,3 +97,18 @@ export {
   bingoRulesSchema,
 } from "./games/bingo";
 export type { BingoAction, BingoBanterId, BingoRules, BingoState, BingoView } from "./games/bingo";
+export {
+  formatMoleClue,
+  getMoleMap,
+  MOLE_AVATARS,
+  MOLE_MAP_IDS,
+  MOLE_MAPS,
+  mole,
+  moleChaos,
+  moleDetective,
+  moleNaija,
+  moleQuick,
+  moleRulesSchema,
+  ROLE_INFO,
+} from "./games/mole";
+export type { MoleAction, MoleMapId, MoleRole, MoleRules, MoleState, MoleView } from "./games/mole";

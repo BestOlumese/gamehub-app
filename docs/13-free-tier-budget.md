@@ -76,6 +76,7 @@ Per move we write **~1–2 rows**: 1 state upsert, plus 1 `setAlarm` only when t
 | Jackpot 4p (Relay / 1-2-3 / Center 4, target 7) | ~45–75 passes, calls & huddles | **~70–115** (ephemeral `tell` signals & bluffs cost **0 SQLite writes**) | ~900 |
 | Master & Scum 4p (5-hand series, interactive tax) | ~90–140 plays, passes & swaps | **~110–170** (ephemeral hostel `banter` pills cost **0 SQLite writes**) | ~650 |
 | Bingo 4p (5×5 1-to-25, single round) | 4 board locks + ~14–19 calls + shout | **~35–50** (local prep shuffles/swaps & schoolyard `banter` cost **0 SQLite writes**) | ~2,000 |
+| The Mole 6p (Lagos Compound, 2–3 meetings) | ~90–140 moves, tasks, clues & votes | **~110–180** (batched bot alarms, meeting/ghost chat & quick-clues stay lean; silenced roam chat = **0 writes**) | ~650 |
 | Tournament 32p, 4 stages (Whot → Ludo → Chess → Football) | — | ≈ 6,500 incl. all tables | ~15 (≈ 6.5 % of the day each) |
 
 Requests: ~1 alarm per action + connects + messages/20 → roughly the same order as rows written, so requests (100k) bind at about the same point.

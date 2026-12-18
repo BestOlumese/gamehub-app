@@ -13,6 +13,7 @@ import { sabiTestBank } from "./games/sabi/test-data";
 import { jackpot, jackpotKemps, jackpotNaija, jackpotQuick } from "./games/jackpot";
 import { scum, scumChaos, scumDaifugo, scumNaija } from "./games/scum";
 import { bingo, bingoChaos, bingoMarathon, bingoNaija, bingoQuick } from "./games/bingo";
+import { mole, moleChaos, moleDetective, moleNaija, moleQuick } from "./games/mole";
 import { snakes } from "./games/snakes";
 import { tictactoe } from "./games/tictactoe";
 import { whot } from "./games/whot";
@@ -210,6 +211,17 @@ const games: Array<[string, Any, RuleConfigBase, number, number, number]> = [
     2,
     8,
     500,
+  ],
+  ["mole naija", mole as unknown as Any, moleNaija as RuleConfigBase, 4, 8, 900],
+  ["mole chaos", mole as unknown as Any, moleChaos as RuleConfigBase, 4, 8, 900],
+  ["mole quick", mole as unknown as Any, moleQuick as RuleConfigBase, 4, 8, 700],
+  [
+    "mole detective (simultaneous)",
+    mole as unknown as Any,
+    moleDetective as RuleConfigBase,
+    4,
+    8,
+    900,
   ],
 ];
 

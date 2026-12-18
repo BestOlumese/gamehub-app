@@ -20,6 +20,7 @@
     "./jackpot": "./src/games/jackpot/client.ts",
     "./scum": "./src/games/scum/client.ts",
     "./bingo": "./src/games/bingo/client.ts",
+    "./mole": "./src/games/mole/client.ts",
     "./tournament": "./src/tournament/bracket.ts",
     "./matchmaking": "./src/matchmaking/queues.ts"
   },

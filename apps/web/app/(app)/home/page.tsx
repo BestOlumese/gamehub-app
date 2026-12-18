@@ -112,7 +112,7 @@ export default function HomePage() {
             >
               Pick a game
             </h2>
-            <p className="text-xs font-semibold text-ink-2">13 live tables</p>
+            <p className="text-xs font-semibold text-ink-2">14 live tables</p>
           </div>
           <GameGrid />
         </section>

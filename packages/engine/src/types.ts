@@ -14,6 +14,7 @@ export const GAME_SLUGS = [
   "jackpot",
   "scum",
   "bingo",
+  "mole",
 ] as const;
 export type GameSlug = (typeof GAME_SLUGS)[number];
 

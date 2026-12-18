@@ -8,6 +8,7 @@ import {
   draughts,
   jackpot,
   ludo,
+  mole,
   plots,
   rps,
   scum,
@@ -50,6 +51,7 @@ const playable = {
   jackpot,
   scum,
   bingo,
+  mole,
 } as const;
 
 export type PlayableSlug = keyof typeof playable;

@@ -27,6 +27,7 @@ export const STAGE_GAMES: Record<
   jackpot: { name: "Jackpot", min: 4, max: 8, evenOnly: true },
   scum: { name: "Master & Scum", min: 3, max: 8 },
   bingo: { name: "Bingo", min: 2, max: 8 },
+  mole: { name: "The Mole", min: 4, max: 8 },
 };
 
 export type StageSpec = {

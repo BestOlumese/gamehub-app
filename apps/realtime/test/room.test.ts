@@ -2,8 +2,11 @@ import {
   bingoNaija,
   bingoQuick,
   footballNaija,
+  moleNaija,
+  moleQuick,
   type BingoView,
   type FootballView,
+  type MoleView,
   chessNaija,
   draughtsNaija,
   jackpotNaija,
@@ -1876,5 +1879,102 @@ describe("bingo", () => {
     expect(info.sheets).toBe(4);
     expect(writes.rows + writes.alarms).toBeLessThan(120);
     void bingoQuick;
+  }, 60_000);
+});
+
+describe("mole", () => {
+  it("enforces Fog of War, hides roles/Case File, silences roam chat, and completes a 6-player game within write budget", async () => {
+    const code = await createRoom({
+      game: "mole",
+      rules: moleQuick,
+      players: 6,
+      botLevel: "medium",
+    });
+    const host = await connect(code, "u-host", "host");
+    host.send({ t: "hello" });
+    await host.next(snapshot);
+
+    host.send({ t: "start" });
+    await host.next((m) => m.t === "snapshot" && m.room.phase === "playing");
+
+    const watcher = await connect(code, "u-watch", "watcher");
+    watcher.send({ t: "hello" });
+    await watcher.next((m) => m.t === "snapshot" && m.you === "spectator");
+
+    const stub = env.Room.getByName(code);
+    // Advance past 3.5 s role reveal into roam
+    await runInDurableObject(stub, (inst) => {
+      const d = (inst as unknown as { room: { deadlines: { auto?: number } } }).room.deadlines;
+      d.auto = 0;
+    });
+    await runDurableObjectAlarm(stub);
+    await until(host, () => (host.last().view as MoleView).phase === "roam", "roam started");
+
+    const hv = host.last().view as MoleView;
+    const wv = watcher.last().view as MoleView;
+    expect(hv.myRole).not.toBeNull();
+    expect(hv.caseFile).toEqual([]);
+    expect(wv.myRole).toBeNull();
+    expect(wv.visibleRooms).toEqual([]);
+    expect(wv.visibleOccupants).toEqual([]);
+    expect(wv.caseFile).toEqual([]);
+
+    // Alive players cannot chat during roam in meeting_only mode (0 writes!)
+    const chatWrites = await countWrites(stub);
+    host.send({ t: "chat", text: "Hello during roam!" });
+    const chatErr = await host.next(
+      (m) => m.t === "chat_error" && m.code === "OFF",
+      "roam chat blocked",
+    );
+    expect(chatErr.t).toBe("chat_error");
+    expect(chatWrites.rows).toBe(0);
+
+    // Let bots finish the 6-player match and verify Case File + write budget
+    host.send({ t: "leave" });
+    await host.closed;
+    watcher.ws.close(1000);
+
+    const writes = await countWrites(stub);
+    type Live = {
+      room: {
+        phase: string;
+        v: number;
+        state: {
+          winners: number[];
+          timeline: unknown[];
+          roster: Array<{ moveReadyAt: number; killReadyAt: number }>;
+          sabotageReadyAt: number;
+        };
+        deadlines: { bot?: number; auto?: number; turns?: Record<number, number> };
+      };
+    };
+    let info = { phase: "playing", winners: [] as number[], timelineLen: 0 };
+    for (let i = 0; i < 400 && info.phase === "playing"; i++) {
+      await runInDurableObject(stub, (inst) => {
+        const r = (inst as unknown as Live).room;
+        if (r.deadlines.bot !== undefined) r.deadlines.bot = 0;
+        if (r.deadlines.auto !== undefined) r.deadlines.auto = 0;
+        // Fast-forward real-time cooldowns to simulate elapsed seconds between bot ticks
+        for (const p of r.state.roster) {
+          p.moveReadyAt = 0;
+          p.killReadyAt = 0;
+        }
+        r.state.sabotageReadyAt = 0;
+      });
+      await runDurableObjectAlarm(stub);
+      info = await runInDurableObject(stub, (inst) => {
+        const r = (inst as unknown as Live).room;
+        return {
+          phase: r.phase,
+          winners: r.state.winners,
+          timelineLen: r.state.timeline.length,
+        };
+      });
+    }
+    expect(info.phase).toBe("ended");
+    expect(info.winners.length).toBeGreaterThanOrEqual(1);
+    expect(info.timelineLen).toBeGreaterThan(0);
+    expect(writes.rows + writes.alarms).toBeLessThan(320);
+    void moleNaija;
   }, 60_000);
 });

@@ -23,6 +23,14 @@ import {
   bingoQuick,
   type BingoRules,
 } from "@gamehub/engine/bingo";
+import {
+  getMoleMap,
+  moleChaos,
+  moleDetective,
+  moleNaija,
+  moleQuick,
+  type MoleRules,
+} from "@gamehub/engine/mole";
 import { sabiNaija, type SabiRules } from "@gamehub/engine/sabi";
 import { BOARDS, snakesNaija, type SnakesRules } from "@gamehub/engine/snakes";
 import { whotNaija, type WhotRules } from "@gamehub/engine/whot";
@@ -41,6 +49,7 @@ export const GAME_NAMES: Record<GameSlug, string> = {
   jackpot: "Jackpot",
   scum: "Master & Scum",
   bingo: "Bingo",
+  mole: "The Mole",
 };
 
 /** Seats each game allows (matches the engines' min/maxPlayers; checked in games.test.ts). */
@@ -58,6 +67,7 @@ export const PLAYER_RANGE: Record<GameSlug, readonly [number, number]> = {
   jackpot: [4, 8],
   scum: [3, 8],
   bingo: [2, 8],
+  mole: [4, 8],
 };
 
 /** Valid seat counts for a game (Jackpot is pairs-only: 4, 6, or 8). */
@@ -67,8 +77,9 @@ export function playerCountsFor(game: GameSlug): number[] {
   return Array.from({ length: max - min + 1 }, (_, k) => min + k);
 }
 
-/** RPS players throw together, so nobody "goes first". */
-export const hasFirstPlayer = (game: GameSlug) => game !== "rps" && game !== "football";
+/** RPS, Football Draft, and The Mole act together, so nobody "goes first". */
+export const hasFirstPlayer = (game: GameSlug) =>
+  game !== "rps" && game !== "football" && game !== "mole";
 
 /** `whiteHint`: the same choice in chess, where going first means playing White. */
 export const FIRST_PLAYER: Record<
@@ -536,6 +547,55 @@ export function describeBingoRules(raw: BingoRules): string {
   ].join(" · ");
 }
 
+/** The Mole rules that differ from Naija Standard, in plain words. */
+export function moleRuleChanges(raw: MoleRules): string[] {
+  const r = { ...moleNaija, ...raw };
+  const n = moleNaija;
+  const out: string[] = [];
+  if (r.moveMode === "simultaneous") out.push("10 s simultaneous rounds");
+  if (r.moles !== "auto") out.push(`${r.moles} ${r.moles === 1 ? "Mole" : "Moles"}`);
+  if (r.tasksPerResident !== n.tasksPerResident) out.push(`${r.tasksPerResident} tasks`);
+  if (r.taskStyle === "hold") out.push("3 s hold tasks");
+  else if (r.taskStyle === "instant") out.push("1-tap tasks");
+  if (!r.visualTasks) out.push("No visual tasks");
+  if (r.killCooldownSeconds !== n.killCooldownSeconds)
+    out.push(`${r.killCooldownSeconds} s knock-out cd`);
+  if (!r.confirmEjects) out.push("Hidden ejections");
+  if (r.anonymousVotes) out.push("Anonymous votes");
+  if (r.chatMode === "always") out.push("Chat always on");
+  else if (r.chatMode === "clues_only") out.push("Quick clues only");
+  const roles = [
+    r.roleWatchman && "Watchman",
+    r.roleAmebo && "Amebo",
+    r.roleGuard && "Guard",
+    r.roleCruise && "Cruise",
+  ].filter(Boolean);
+  if (roles.length) out.push(roles.join(" + "));
+  return out;
+}
+
+export function describeMoleRules(raw: MoleRules): string {
+  const r = { ...moleNaija, ...raw };
+  const s = JSON.stringify(r);
+  const preset =
+    s === JSON.stringify(moleNaija)
+      ? "Naija Standard"
+      : s === JSON.stringify(moleChaos)
+        ? "Hostel Chaos"
+        : s === JSON.stringify(moleQuick)
+          ? "Quick Blitz"
+          : s === JSON.stringify(moleDetective)
+            ? "Detective Manor"
+            : null;
+  const mapName = getMoleMap(r.map).name;
+  const changes = moleRuleChanges(r);
+  return [
+    mapName,
+    r.moveMode === "live" ? "Live walk" : "10 s rounds",
+    ...(preset ? [preset] : changes.length ? changes.slice(0, 4) : ["Naija Standard"]),
+  ].join(" · ");
+}
+
 export function describeRules(game: GameSlug, rules: unknown): string {
   if (game === "tictactoe") return describeTttRules(rules as TttRules);
   if (game === "rps") return describeRpsRules(rules as RpsRules);
@@ -551,5 +611,6 @@ export function describeRules(game: GameSlug, rules: unknown): string {
   if (game === "jackpot") return describeJackpotRules(rules as JackpotRules);
   if (game === "scum") return describeScumRules(rules as ScumRules);
   if (game === "bingo") return describeBingoRules(rules as BingoRules);
+  if (game === "mole") return describeMoleRules(rules as MoleRules);
   return "";
 }

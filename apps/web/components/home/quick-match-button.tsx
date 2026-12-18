@@ -114,7 +114,7 @@ export function QuickMatchButton({ game }: { game: GameSlug }) {
             ) : null}
             <p className="rounded-control bg-surface-2 px-4 py-3 text-sm text-ink-2">
               {q.ranked
-                ? `Naija Standard rules${game === "chess" && preset ? `, ${timeLabel(preset)} clock` : game === "draughts" ? ", 5+3 clock" : game === "sabi" ? ", 15 s turns" : game === "jackpot" ? ", 10 s passes (2v2 pairs)" : game === "scum" ? ", 5 hands · 15 s turns" : game === "bingo" ? ", 5×5 sheet · 20 s calls" : ", 30 s turns"}. Ranked when everyone is a person; if nobody comes in 20 s, bots fill in and it isn't ranked.`
+                ? `Naija Standard rules${game === "chess" && preset ? `, ${timeLabel(preset)} clock` : game === "draughts" ? ", 5+3 clock" : game === "sabi" ? ", 15 s turns" : game === "jackpot" ? ", 10 s passes (2v2 pairs)" : game === "scum" ? ", 5 hands · 15 s turns" : game === "bingo" ? ", 5×5 sheet · 20 s calls" : game === "mole" ? ", Lagos Compound · 6p live walk" : ", 30 s turns"}. Ranked when everyone is a person; if nobody comes in 20 s, bots fill in and it isn't ranked.`
                 : "Naija Standard rules. Not ranked. If nobody comes in 20 s, bots fill in."}
             </p>
             <Button block onClick={find}>

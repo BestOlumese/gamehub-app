@@ -92,4 +92,11 @@ export const games: readonly GameInfo[] = [
     blurb:
       "Classic 1-to-25 paper Bingo. Arrange your hidden 5×5 sheet, take turns calling numbers, strike 5 lines to spell B-I-N-G-O and shout first.",
   },
+  {
+    slug: "mole",
+    name: "The Mole",
+    players: "4–8 players",
+    blurb:
+      "Social deduction across 4 live maps — Lagos Compound, Hostel, Outpost 9 & Manor. Finish tasks, watch CCTV, survive NEPA blackouts and vote out the Mole.",
+  },
 ];

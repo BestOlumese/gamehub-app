@@ -346,6 +346,17 @@ Rebuilt the visual language and UX across every marketing, auth, signed-in, lobb
   - `PrepPanel`: zero-write local **Shuffle**, **Tap-to-Swap**, and **Clear & Write `1→N²`** controls sending a single `submit_board` action on **Lock sheet — Ready!**.
   - Pulsing **`SHOUT BINGO!`** bar, compact last-call strip + expandable mobile / persistent desktop called-numbers grid, live opponent `B-I-N-G-O` letter-pip sidebar (or `? ? ? ? ?` in Blind mode) with zero-write schoolyard banter bubbles, `ShowPapers` end-of-round sheet auditor, and `ResultSheet` (`ResultShell` podium + `Intersection Sharp-Eye` award).
 
+### The Mole architectural studio UI (Dec 2026)
+
+- **Colour & identity:** Case-File Crimson (`#A61E4D` / `--g-soft: #FCEBF1`) on crisp daylight architectural blueprint drafting surfaces — expressive, high-contrast studio whodunit look with zero dark-theme inversion.
+- **Responsive table (`apps/web/components/room/mole/`):**
+  - Top HUD with map & round label, shared **Compound Task Bar**, simultaneous-step countdown badge, and tap-to-hide **Secret Role Pill** (shoulder-peek protection).
+  - `FloorplanMap`: 600×420 pure inline SVG 2.5D architectural blueprint across all 4 maps (`Lagos Compound`, `Campus Hostel`, `Outpost 9`, `Grand Manor`) with room furniture props, Fog of War veils, NEPA Blackout dimming, pulsing `FIX!` crisis beacons, red `CAM` CCTV indicators, Mole dashed shortcut routes, visual-task `★ CLEAR!` proof bursts, and smooth 680 ms animated character medallions.
+  - `MoleAvatarArt`: 8 distinct lobby-selectable character accessories (`Red Cap`, `Emerald Specs`, `Gold Gele`, `Cobalt Beats`, `Teal Bucket`, `Plum Crown`, `Copper Scarf`, `Rose Visor`) reusing `seat.token`.
+  - `TaskModal`: 5 tactile 3-second micro-puzzles (NEPA Fuse Box, Coloured Wires, Generator Fuel Gauge, Estate Gate Pass Swipe, Sticky-Note Keypad) + Hold/Visual tasks.
+  - `MeetingDesk`: Discussion/Voting countdown header, Two-Step Confirm Voting suspect grid, Ejection Reveal banner, scrollable Witness & Bot Clue feed, and 2-Tap Quick-Clue Builder.
+  - `ResultSheet`: `ResultShell` victory banner, full role-revealed roster, Match Awards, and chronological **Case File Replay** timeline.
+
 
 
 

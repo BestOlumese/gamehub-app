@@ -147,6 +147,11 @@
   --g-soft: #edf3fc;
   --g-pat: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22 width=%2240%22 height=%2240%22%3E%3Cpath d=%22M0 20h40M20 0v40M5 5l10 10M25 25l10 10%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.8%22 stroke-linecap=%22round%22/%3E%3C/svg%3E");
 }
+.tone-mole {
+  --g: #a61e4d;
+  --g-soft: #fcebf1;
+  --g-pat: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22 width=%2240%22 height=%2240%22%3E%3Ccircle cx=%2215%22 cy=%2215%22 r=%226%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222.2%22/%3E%3Cpath d=%22M20 20l6 6M28 8h6v6M6 28v6h6%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22/%3E%3C/svg%3E");
+}
 .tone-trophy {
   --g: #9e620a;
   --g-soft: #fdf4df;
@@ -1046,6 +1051,21 @@
   animation: bingo-stamp 280ms var(--ease-standard) both;
 }
 
+/* ── The Mole: subtle crisis / report alarm ring ── */
+@keyframes mole-alarm {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(185 43 39 / 0.35);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgb(185 43 39 / 0);
+  }
+}
+
+.mole-alarm {
+  animation: mole-alarm 1.15s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .jp-wink,
   .jp-blink,
@@ -1060,7 +1080,8 @@
   .scum-play,
   .scum-burn,
   .bingo-slash,
-  .bingo-stamp {
+  .bingo-stamp,
+  .mole-alarm {
     animation: none;
   }
 }

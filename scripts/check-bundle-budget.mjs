@@ -51,6 +51,7 @@ const gameMarkers = {
   Jackpot: "Private partner huddle",
   "Master & Scum": "Tax exchange",
   Bingo: "Lock sheet — Ready!",
+  "The Mole": "Case File Replay",
 };
 
 function gameChunks() {

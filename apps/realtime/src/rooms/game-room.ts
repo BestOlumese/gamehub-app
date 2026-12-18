@@ -40,6 +40,8 @@ import {
   bingoBanterText,
   type BingoRules,
   type JackpotRules,
+  type MoleRules,
+  type MoleState,
   type SabiRules,
   type SabiState,
   type ScumRules,
@@ -365,7 +367,7 @@ export class GameRoom extends Server<Env> {
 
     const size = normalizeRoomSize(
       game,
-      parsed.data.players ?? (game === "jackpot" ? 4 : def.maxPlayers),
+      parsed.data.players ?? (game === "jackpot" ? 4 : game === "mole" ? 6 : def.maxPlayers),
       def.minPlayers,
       def.maxPlayers,
     );
@@ -712,6 +714,24 @@ export class GameRoom extends Server<Env> {
     const publicGame = !!room.quick;
     if (msg.t === "chat") {
       if (this.chatOff(st)) return this.send(conn, { t: "chat_error", code: "OFF" });
+      // The Mole: enforce Meeting-only silence for alive players & Ghost-only private channel.
+      let ghostOnly = false;
+      if (room.game === "mole" && room.phase === "playing" && room.state) {
+        const ms = room.state as MoleState;
+        const mr = room.rules as MoleRules;
+        if (mr.chatMode === "clues_only") return this.send(conn, { t: "chat_error", code: "OFF" });
+        if (st.seat === "spectator") return this.send(conn, { t: "chat_error", code: "OFF" });
+        const senderAlive = ms.roster[st.seat]?.alive ?? false;
+        if (!senderAlive) {
+          ghostOnly = true;
+        } else if (
+          mr.chatMode === "meeting_only" &&
+          ms.phase !== "meeting_discuss" &&
+          ms.phase !== "meeting_vote"
+        ) {
+          return this.send(conn, { t: "chat_error", code: "OFF" });
+        }
+      }
       const r = await this.chat.line(st, msg.text);
       if ("error" in r)
         return this.send(conn, {
@@ -719,15 +739,31 @@ export class GameRoom extends Server<Env> {
           code: r.error,
           ...(r.until ? { until: r.until } : {}),
         });
-      for (const c of this.getConnections<ConnState>())
-        if (c.state && ChatDesk.delivers(c.state, st.userId, publicGame)) this.send(c, r.msg);
+      const ms = room.game === "mole" && room.state ? (room.state as MoleState) : null;
+      for (const c of this.getConnections<ConnState>()) {
+        if (!c.state || !ChatDesk.delivers(c.state, st.userId, publicGame)) continue;
+        if (ghostOnly && ms) {
+          if (c.state.seat === "spectator" || ms.roster[c.state.seat]?.alive) continue;
+        }
+        this.send(c, r.msg);
+      }
       return;
     }
     if (msg.t === "emote") {
       const e = this.chat.emote(st, msg.id);
       if (!e) return;
-      for (const c of this.getConnections<ConnState>())
-        if (c.state && !c.state.blocked?.includes(st.userId)) this.send(c, e);
+      const ms =
+        room.game === "mole" && room.phase === "playing" && room.state
+          ? (room.state as MoleState)
+          : null;
+      const ghostSender = !!ms && st.seat !== "spectator" && !(ms.roster[st.seat]?.alive ?? true);
+      for (const c of this.getConnections<ConnState>()) {
+        if (!c.state || c.state.blocked?.includes(st.userId)) continue;
+        if (ghostSender && ms) {
+          if (c.state.seat === "spectator" || ms.roster[c.state.seat]?.alive) continue;
+        }
+        this.send(c, e);
+      }
       return;
     }
     // A report: about someone at this table (or watching), with the line if it's really theirs.

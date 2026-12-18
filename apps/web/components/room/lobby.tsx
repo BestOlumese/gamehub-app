@@ -7,6 +7,7 @@ import {
   teamOf,
   type JackpotRules,
 } from "@gamehub/engine/jackpot";
+import { MOLE_AVATARS } from "@gamehub/engine/mole";
 import type { BotLevel, ClientRoomMsg } from "@gamehub/protocol";
 import { Avatar } from "@gamehub/ui/data-display/avatar";
 import { Alert } from "@gamehub/ui/forms/alert";
@@ -19,6 +20,7 @@ import type { CreatableGame } from "@/components/create-room/create-room-sheet";
 import { describeRules, FIRST_PLAYER, GAME_NAMES, hasFirstPlayer } from "@/lib/game-meta";
 import type { Snapshot } from "@/lib/room/store";
 import { TOKEN_NAMES, TokenArt, tokensFor } from "./plots/tokens";
+import { MoleAvatarArt, moleAvatarsFor } from "./mole/avatar-art";
 import { InviteFriendsButton } from "@/components/presence/invite-sheet";
 import { SharePanel } from "./share-panel";
 
@@ -35,11 +37,12 @@ export function Lobby({ snap, send, notice }: Props) {
   const [editing, setEditing] = useState(false);
   const [swapFrom, setSwapFrom] = useState<number | null>(null);
   const me = snap.you === "spectator" ? null : snap.seats[snap.you];
-  // Naija Plots: everyone's token (picked, or the first free one).
+  // Naija Plots & The Mole: everyone's token/character look (picked, or first free one).
   const plots = snap.room.game === "plots";
+  const isMole = snap.room.game === "mole";
   const isJackpot = snap.room.game === "jackpot";
   const jpRules = isJackpot ? (snap.room.rules as JackpotRules) : null;
-  const tokens = plots ? tokensFor(snap.seats) : [];
+  const tokens = plots ? tokensFor(snap.seats) : isMole ? moleAvatarsFor(snap.seats) : [];
   const isHost = !!me?.host;
   const host = snap.seats.find((s) => s.host);
   const filled = snap.seats.filter((s) => s.status !== "empty").length;
@@ -179,6 +182,12 @@ export function Lobby({ snap, send, notice }: Props) {
                           {TOKEN_NAMES[tokens[seat.index] ?? 0]}
                         </span>
                       ) : null}
+                      {isMole && seat.status !== "empty" ? (
+                        <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold whitespace-nowrap text-ink-2">
+                          <MoleAvatarArt avatarIndex={tokens[seat.index] ?? 0} size={20} />
+                          {MOLE_AVATARS[tokens[seat.index] ?? 0]?.name}
+                        </span>
+                      ) : null}
                     </p>
                     <p className="mt-0.5 text-sm text-ink-2">
                       {seat.status === "connected"
@@ -286,6 +295,12 @@ export function Lobby({ snap, send, notice }: Props) {
               : "Partners sit opposite each other. Tap Sit here or Swap to pick your partner before starting."}
           </p>
         ) : null}
+        {isMole ? (
+          <p className="mt-2 px-1 text-sm text-ink-2">
+            Playing with friends? Hop on a WhatsApp call and mute during tasks — or use built-in
+            Meeting Chat &amp; Quick Clues.
+          </p>
+        ) : null}
         {isHost && filled < snap.room.size ? (
           <p className="mt-2 px-1 text-sm text-ink-2">
             Tap Easy, Medium or Hard to put a bot in an empty seat.
@@ -293,13 +308,13 @@ export function Lobby({ snap, send, notice }: Props) {
         ) : null}
       </section>
 
-      {plots && me ? (
+      {(plots || isMole) && me ? (
         <section aria-labelledby="token-h">
           <h2 id="token-h" className="eyebrow mb-2 px-1">
-            Your token
+            {isMole ? "Your look" : "Your token"}
           </h2>
           <div className="grid grid-cols-4 gap-2" role="radiogroup" aria-labelledby="token-h">
-            {TOKEN_NAMES.map((name, token) => {
+            {(isMole ? MOLE_AVATARS.map((a) => a.name) : TOKEN_NAMES).map((name, token) => {
               const holder = snap.seats.find((x) => x.index !== snap.you && x.token === token);
               const mine = tokens[me.index] === token;
               return (
@@ -312,7 +327,11 @@ export function Lobby({ snap, send, notice }: Props) {
                   onClick={() => send({ t: "token", token })}
                   className={`flex flex-col items-center gap-1 rounded-control border px-1.5 py-2 text-xs font-semibold transition-[border-color,background-color,box-shadow] duration-(--dur-press) disabled:opacity-40 ${mine ? "border-brand bg-brand-soft/60 shadow-sm ring-1 ring-brand/25" : "border-line bg-surface hover:border-line-edge"}`}
                 >
-                  <TokenArt token={token} size={34} />
+                  {isMole ? (
+                    <MoleAvatarArt avatarIndex={token} size={34} />
+                  ) : (
+                    <TokenArt token={token} size={34} />
+                  )}
                   <span className="max-w-full truncate">{holder ? `@${holder.name}` : name}</span>
                 </button>
               );

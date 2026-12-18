@@ -30,6 +30,7 @@ const SabiTable = dynamic(() => import("./sabi/sabi-table"));
 const JackpotTable = dynamic(() => import("./jackpot/jackpot-table"));
 const ScumTable = dynamic(() => import("./scum/scum-table"));
 const BingoTable = dynamic(() => import("./bingo/bingo-table"));
+const MoleTable = dynamic(() => import("./mole/mole-table"));
 const ChatDock = dynamic(() => import("../chat/chat-dock"));
 const soundOn = () => useRoom.getState().soundOn;
 
@@ -167,6 +168,8 @@ export function RoomScreen({
               <ScumTable snap={snap} send={send} />
             ) : snap.room.game === "bingo" ? (
               <BingoTable snap={snap} send={send} />
+            ) : snap.room.game === "mole" ? (
+              <MoleTable snap={snap} send={send} />
             ) : (
               <TttTable snap={snap} send={send} />
             )}

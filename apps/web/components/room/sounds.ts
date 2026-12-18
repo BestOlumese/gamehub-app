@@ -250,4 +250,33 @@ export const sfx = {
       { f: 784, at: 0.16, dur: 0.11, type: "triangle", gain: 0.14 },
       { f: 1047, at: 0.24, dur: 0.3, type: "triangle", gain: 0.16 },
     ]),
+  // The Mole: footsteps, task chime, knock-out thud, sabotage siren, meeting bell, eject reveal.
+  moleStep: () => tones([{ f: 240, dur: 0.045, type: "triangle", gain: 0.07, to: 170 }]),
+  moleTask: () =>
+    tones([
+      { f: 587, dur: 0.08, type: "triangle", gain: 0.11 },
+      { f: 880, at: 0.07, dur: 0.14, type: "triangle", gain: 0.12 },
+    ]),
+  moleKill: () =>
+    tones([
+      { f: 165, dur: 0.1, type: "sawtooth", gain: 0.08, to: 72 },
+      { f: 110, at: 0.08, dur: 0.18, type: "triangle", gain: 0.14, to: 58 },
+    ]),
+  moleAlarm: () =>
+    tones([
+      { f: 620, dur: 0.12, type: "triangle", gain: 0.09, to: 880 },
+      { f: 880, at: 0.12, dur: 0.12, type: "triangle", gain: 0.09, to: 580 },
+      { f: 620, at: 0.25, dur: 0.14, type: "triangle", gain: 0.08, to: 880 },
+    ]),
+  moleMeeting: () =>
+    tones([
+      { f: 784, dur: 0.1, type: "triangle", gain: 0.14 },
+      { f: 523, at: 0.09, dur: 0.14, type: "triangle", gain: 0.14 },
+      { f: 784, at: 0.22, dur: 0.22, type: "triangle", gain: 0.14 },
+    ]),
+  moleEject: () =>
+    tones([
+      { f: 392, dur: 0.14, type: "triangle", gain: 0.11, to: 262 },
+      { f: 262, at: 0.15, dur: 0.24, type: "sine", gain: 0.11, to: 196 },
+    ]),
 };

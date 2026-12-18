@@ -78,6 +78,13 @@
       "when": 1797521081734,
       "tag": "0010_famous_living_mummy",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797599112770,
+      "tag": "0011_spooky_spectrum",
+      "breakpoints": true
     }
   ]
 }
